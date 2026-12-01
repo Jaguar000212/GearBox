@@ -2,6 +2,8 @@ package com.jaguar.gearbox.ui.tools
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,6 +64,7 @@ import com.jaguar.gearbox.ui.components.rememberToolHistory
 private const val KEY_NAMES = "team_picker.names"
 private const val NAME_DELIMITER = "\n"
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TeamPickerScreen(onNavigateBack: () -> Unit) {
     val context = LocalContext.current
@@ -212,20 +215,27 @@ fun TeamPickerScreen(onNavigateBack: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 mode == "pick",
                 { mode = "pick" },
-                label = { Text(context.getString(R.string.game_pick_a_name)) })
+                label = { Text(context.getString(R.string.game_pick_a_name)) }
+            )
             FilterChip(
                 mode == "teams",
                 { mode = "teams" },
-                label = { Text(context.getString(R.string.game_make_teams)) })
+                label = { Text(context.getString(R.string.game_make_teams)) }
+            )
+            FilterChip(
+                mode == "weighted",
+                { mode = "weighted" },
+                label = { Text(context.getString(R.string.weighted_mode)) }
+            )
         }
-        FilterChip(
-            mode == "weighted",
-            { mode = "weighted" },
-            label = { Text(context.getString(R.string.weighted_mode)) })
+        OutlinedButton(onClick = { editing = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(context.getString(R.string.game_participants_1_s_edit, names.size))
+        }
+
         if (mode == "weighted") {
             Text(context.getString(R.string.weighted_help))
             if (!weightedValid) Text(context.getString(R.string.weighted_invalid))
@@ -252,10 +262,6 @@ fun TeamPickerScreen(onNavigateBack: () -> Unit) {
                     onShare = { context.shareText(result) })
             }
         }
-        OutlinedButton(onClick = { editing = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(context.getString(R.string.game_participants_1_s_edit, names.size))
-        }
-
         if (names.isNotEmpty() && mode != "weighted") {
             if (mode == "pick") {
                 Spacer(Modifier.height(20.dp))

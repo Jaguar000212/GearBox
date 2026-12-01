@@ -66,6 +66,26 @@ class DecisionMatrixScreenTest {
     }
 
     @Test
+    fun tiedFirstPlaceDoesNotPickAWinner() {
+        val pending = mutableStateOf<ToolImport?>(
+            ToolImport(Tools.ROUTE_DECISION_MATRIX, inputs + ("scores" to "5\n5\n1"))
+        )
+        compose.setContent {
+            isolated.Provide {
+                MaterialTheme {
+                    CompositionLocalProvider(
+                        LocalToolImport provides pending.value,
+                        LocalConsumeToolImport provides { pending.value = null }
+                    ) { DecisionMatrixScreen({}) }
+                }
+            }
+        }
+        compose.onNodeWithText(isolated.getString(R.string.matrix_compare)).performScrollTo().performClick()
+        compose.onNodeWithText(isolated.getString(R.string.matrix_tied_lead)).assertExists()
+        compose.onNodeWithText(isolated.getString(R.string.matrix_tied_lead_count, 2)).assertExists()
+    }
+
+    @Test
     fun sensitiveDefaultsDoNotStoreComparison() {
         val store = ToolMemoryStore(isolated)
         store.saveSettings(ToolMemorySettings(historyEnabled = true, rememberResults = true))

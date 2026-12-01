@@ -110,9 +110,11 @@ fun DiceRollScreen(onNavigateBack: () -> Unit) {
                     }
                     Text(
                         context.getString(R.string.game_dice_count, diceCount, diceLabel),
-                        style = MaterialTheme.typography.headlineMedium,
+                        style = MaterialTheme.typography.titleLarge,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         modifier = Modifier
-                            .padding(horizontal = 24.dp)
+                            .weight(1f)
+                            .padding(horizontal = 8.dp)
                             .semantics {
                                 contentDescription = context.getString(
                                     R.string.game_1_s_2_s_selected,
@@ -131,6 +133,19 @@ fun DiceRollScreen(onNavigateBack: () -> Unit) {
                     }
                 }
             }
+        }
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = {
+            runId = java.util.UUID.randomUUID().toString(); values =
+            List(diceCount) { Random.nextInt(1, 7) }
+        }, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Filled.Casino, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                if (values.isEmpty()) context.getString(R.string.game_roll) else context.getString(
+                    R.string.game_roll_again
+                )
+            )
         }
         Spacer(Modifier.height(16.dp))
         Card(Modifier.fillMaxWidth()) {
@@ -185,18 +200,6 @@ fun DiceRollScreen(onNavigateBack: () -> Unit) {
             }
         }
         Spacer(Modifier.height(16.dp))
-        Button(onClick = {
-            runId = java.util.UUID.randomUUID().toString(); values =
-            List(diceCount) { Random.nextInt(1, 7) }
-        }, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Filled.Casino, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(
-                if (values.isEmpty()) context.getString(R.string.game_roll) else context.getString(
-                    R.string.game_roll_again
-                )
-            )
-        }
         ToolActions(
             onCopy = {
                 result?.let {

@@ -71,4 +71,9 @@
         <item>check sensor availability</item>
         <item>inspect sensor readings</item>
     </string-array>
+    <string name="checker_unavailable_option">Unavailable</string>
+    <string name="checker_live_readings">Live readings</string>
+    <string name="checker_ready_hint">Tap Start to see readings from the selected sensor.</string>
+    <string name="checker_scalar_reading">%1$s %2$s</string>
+    <string name="checker_sensor_option_unavailable">%1$s · %2$s</string>
 </resources>

@@ -56,4 +56,14 @@
         <item>view battery information</item>
         <item>check charging status</item>
     </string-array>
+    <string name="battery_level_label">Charge level</string>
+    <string name="battery_temperature_label">Temperature</string>
+    <string name="battery_voltage_label">Voltage</string>
+    <string name="battery_health_label">System health status</string>
+    <string name="battery_celsius_value">%1$s °C</string>
+    <string name="battery_volts_value">%1$s V</string>
+    <string name="battery_milliamps_value">%1$s mA</string>
+    <string name="battery_milliamp_hours_value">%1$s mAh</string>
+    <string name="battery_current_detail">Current: %1$s</string>
+    <string name="battery_charge_detail">Reported charge counter: %1$s</string>
 </resources>

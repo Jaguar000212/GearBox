@@ -1034,6 +1034,8 @@ regional workday calendar.
 
 ### Reconstructed Battery Information
 
+- On the refreshed screen, confirm the percentage is centered in the ring and readable at large font sizes. A reported 0% is a real reading; a missing percentage or no battery never implies zero. Check that current, charge counter and caveats are available under **Tool information**.
+
 - Verify foreground-only updates, background/disposal unregister and clear, and stale callback
   rejection. Fake-source lifecycle tests do not establish actual OEM broadcast delivery.
 - Missing values must read unknown; EXTRA_PRESENT=false must suppress all readings, not show a
@@ -1046,6 +1048,8 @@ regional workday calendar.
   remain manual validation.
 
 ## Reconstructed Sensor Checker
+
+- In the sensor picker, unavailable options are marked and cannot be started. Start a supported sensor, look for the live value or axis readings, then use the single **Stop** control. Changing selection or backgrounding clears the reading and does not auto-start another sensor.
 
 - Fixed inventory: accelerometer, gyroscope, magnetometer, light, pressure, proximity, gravity,
   linear acceleration and rotation vector. No permission-sensitive sensor types or fingerprint

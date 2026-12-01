@@ -139,6 +139,7 @@ fun HomeScreen(
                         trailingIcon = { Icon(Icons.Default.ExpandMore, null) })
                 }
                 Text(pluralStringResource(R.plurals.home_tool_count, filtered.size, filtered.size),
+                    modifier = Modifier.align(Alignment.CenterVertically),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

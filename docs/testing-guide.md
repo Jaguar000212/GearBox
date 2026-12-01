@@ -1,6 +1,6 @@
 # GearBox refresh testing guide
 
-This guide grows with each implementation phase. Automated CI builds app/test APKs, runs JVM tests and lint; it does **not** execute Android instrumentation or hands-on device tests. Those remain with the owner.
+This guide grows with each implementation phase. Automated CI builds app/test APKs, runs JVM tests and lint; PRs touching Image Studio also run a focused API 30 emulator suite. The full instrumentation suite and hands-on device checks are separate.
 
 ## Safe installation
 
@@ -15,6 +15,8 @@ For current hands-on testing, download the **current APK linked in the public [P
 
 ## Tool information footers
 
+These checks need a build from commit `b4bb704` or later. Preview 6 (`3ff6c80`) does not contain the footers.
+
 - Check Aspect Ratio, Business-day Planner, Bill Splitter, Decision Matrix, Deadline Planner, Structured Formatter, Text Diff, Focus Timer, Scientific Calculator, Unit Converter (Batch), Color Blend, Time Zone Converter, Image Studio, Barcode Scanner, Sensor Checker, and Magnifier. **Tool information** should be the last section and collapsed by default. Expand it, check the original details and collapse it again. Calculations, live controls, inline validation and results must stay usable regardless of footer state.
 - Check narrow portrait, wide layout, large fonts and TalkBack. Where reference material varies by mode (e.g. Simple/Shared Bill or JSON/XML/HTML/CSS), it must follow the active mode. Verify live warnings and essential context remain visible, including timer alerts, camera/export review, scanner trust warnings, and date/DST or result caveats.
 
@@ -23,7 +25,8 @@ For current hands-on testing, download the **current APK linked in the public [P
 - Find a tool using a natural task in both Home and Choose tools in Favorites, e.g. `split a bill`. The Favorites picker must only select a tool and keep its Add/Cancel behavior. Home should show a description beside its category. Browse by task as a secondary filter and verify the tool still lives in its original category. Search for `colro blend` and use its suggested search; this must not launch the tool. When scope hides matches, **Search all tools** must retain the query and clear both filters. Check the consistent star icon and existing remove/Undo behavior.
 
 ### Home and Favorites
-- Confirm all 41 tools appear once across seven categories. Search by tool name and task phrases.
+- Confirm all 62 tools appear once in their primary categories. Search by tool name and task phrases.
+- At normal size, the result count should center vertically beside the filter chips. On a narrow screen or with large text, it should wrap without clipping. Open Ratios and Workbench from Home in portrait and landscape; each toolbar should clear the system bars without an extra status-bar-height gap. Check that the keyboard and navigation bar do not cover inputs or actions.
 - Select Money, search Counter, then Search all tools: query remains, category scope clears.
 - Add several favorites, reorder using drag and accessible arrows, remove then Undo. Original position returns without duplicates.
 - Back exits Favorites Edit before navigating away. Dismiss Choose tools without applying and check nothing changed.

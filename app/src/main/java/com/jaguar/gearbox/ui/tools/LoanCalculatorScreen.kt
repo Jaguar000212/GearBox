@@ -18,6 +18,7 @@ import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.logic.computeLoanResult
 import com.jaguar.gearbox.ui.components.AdaptiveToolLayout
 import com.jaguar.gearbox.ui.components.DecimalField
+import com.jaguar.gearbox.ui.components.InstrumentReadout
 import com.jaguar.gearbox.ui.components.ResultCard
 import com.jaguar.gearbox.ui.components.ToolActions
 import com.jaguar.gearbox.ui.components.ToolScaffold
@@ -70,7 +71,7 @@ fun LoanCalculatorScreen(onNavigateBack: () -> Unit) {
     ) {
         AdaptiveToolLayout(input = {
             Text(
-                stringResource(R.string.calc_monthly_repayment_estimate),
+                stringResource(R.string.calc_loan_input_heading),
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
@@ -100,12 +101,18 @@ fun LoanCalculatorScreen(onNavigateBack: () -> Unit) {
                 errorText = timeError,
             )
         }, result = {
-            val displayResult =
-                result?.let { localizedLoanResult(context, it, interestShareLabel = true) }
-            if (displayResult != null) {
+            if (result != null) {
+                val displayResult = localizedLoanResult(context, result, interestShareLabel = true)
                 Spacer(Modifier.height(16.dp))
+                // The calculation's stable export format is retained for Copy, Share and History.
+                val installment = result.lineSequence().first().substringAfter(":").trim()
+                InstrumentReadout(
+                    label = stringResource(R.string.calc_monthly_repayment_estimate),
+                    value = installment,
+                    status = stringResource(R.string.calc_loan_input_currency)
+                )
                 ResultCard(
-                    text = displayResult,
+                    text = displayResult.substringAfter('\n'),
                     onCopy = {
                         context.copyToClipboard(
                             context.getString(R.string.calc_loan_calculator),

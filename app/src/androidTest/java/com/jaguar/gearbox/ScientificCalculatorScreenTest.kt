@@ -64,6 +64,18 @@ class ScientificCalculatorScreenTest {
     }
 
     @Test
+    fun starterExpressionDoesNotCalculateUntilAsked() {
+        compose.setContent { isolated.Provide { MaterialTheme { ScientificCalculatorScreen({}) } } }
+        compose.onNodeWithText(isolated.getString(R.string.scientific_try_example)).performScrollTo().performClick()
+        val example = isolated.getString(R.string.scientific_example_expression)
+        val expected = isolated.getString(R.string.scientific_output, example, "DEG", "11.0")
+        compose.onNodeWithText(isolated.getString(R.string.scientific_expression)).assertTextContains(example)
+        compose.onNodeWithText(expected).assertDoesNotExist()
+        compose.onNodeWithText(isolated.getString(R.string.scientific_calculate)).performScrollTo().performClick()
+        compose.onNodeWithText(expected).assertExists()
+    }
+
+    @Test
     fun rememberedResultHydratesWithoutReplayingHistory() {
         val store = ToolMemoryStore(isolated)
         assertTrue(

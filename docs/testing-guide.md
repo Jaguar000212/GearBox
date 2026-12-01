@@ -1255,3 +1255,10 @@ regional workday calendar.
 - Gate, partial-load ownership and fake-picker regression tests are added. Local Gradle execution is
   blocked by distribution-download networking; Android tests and real picker/provider/low-memory
   behavior remain unexecuted. Run those checks before claiming device validation.
+
+## Calculator and conversion UI sweep
+
+- Base Converter: enter decimal 10 and find the separately labeled binary (1010), octal (12), decimal (10), and hex (A) values. Copy/Share should still carry all four values; clearing input hides the results.
+- Loan Calculator: confirm the monthly installment is the headline while the total, interest, and assumptions remain visible. Invalid input cannot show an old result. Check that Copy/Share still include the installment and loan terms.
+- Scientific Calculator: tap **Try an example**; it should populate the expression but not calculate or save it yet. Tap Calculate, check the result and angle mode, then edit and confirm the old result disappears.
+- Run a valid and invalid input through the remaining calculators and converters. Check field labels, result units, warnings, primary action, and Copy/Share in narrow and wide layouts and with enlarged text.

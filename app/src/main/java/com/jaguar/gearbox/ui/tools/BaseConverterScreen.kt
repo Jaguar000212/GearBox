@@ -1,12 +1,17 @@
 package com.jaguar.gearbox.ui.tools
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -25,7 +30,8 @@ import androidx.compose.ui.unit.dp
 import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.ui.components.CompactChoiceSelector
-import com.jaguar.gearbox.ui.components.ResultCard
+import com.jaguar.gearbox.ui.components.ToolActions
+import com.jaguar.gearbox.ui.components.ValueRow
 import com.jaguar.gearbox.ui.components.ToolScaffold
 import com.jaguar.gearbox.ui.components.rememberToolHistory
 
@@ -137,25 +143,28 @@ fun BaseConverterScreen(onNavigateBack: () -> Unit) {
                 style = MaterialTheme.typography.titleMedium
             )
             Spacer(Modifier.height(8.dp))
-            val summary = NumberBase.entries.joinToString("\n\n") { base ->
-                val value =
-                    parsed.toString(base.radix).let { if (base.radix == 16) it.uppercase() else it }
-                context.getString(
-                    R.string.calc_1_s_base_2_s_n_3_s,
-                    context.getString(base.label),
-                    base.radix,
-                    value
-                )
+            val values = NumberBase.entries.associateWith { base ->
+                parsed.toString(base.radix).let { if (base.radix == 16) it.uppercase() else it }
             }
-            ResultCard(
-                text = summary,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
-                onCopy = {
-                    context.copyToClipboard(
-                        context.getString(R.string.calc_base_conversion),
-                        summary
-                    )
-                },
+            val summary = values.entries.joinToString("\n\n") { (base, value) ->
+                context.getString(R.string.calc_1_s_base_2_s_n_3_s, context.getString(base.label), base.radix, value)
+            }
+            Card(Modifier.fillMaxWidth()) {
+                SelectionContainer {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        values.forEach { (base, value) ->
+                            ValueRow(
+                                label = stringResource(R.string.calc_1_s_base_2_s, stringResource(base.label), base.radix),
+                                value = value,
+                                valueStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace)
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            ToolActions(
+                onCopy = { context.copyToClipboard(context.getString(R.string.calc_base_conversion), summary) },
                 onShare = { context.shareText(summary) },
             )
         } else if (input.isBlank()) {

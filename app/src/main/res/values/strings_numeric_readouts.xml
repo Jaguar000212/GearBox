@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calc_loan_input_heading">Loan details</string>
+    <string name="calc_loan_input_currency">Same currency as your loan amount</string>
+    <string name="scientific_example_expression" translatable="false">2^3 + sqrt(9)</string>
+    <string name="scientific_try_example">Try an example</string>
+</resources>

@@ -1,10 +1,12 @@
 package com.jaguar.gearbox.ui.tools
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,7 +23,7 @@ import com.jaguar.gearbox.logic.ScientificError
 import com.jaguar.gearbox.logic.evaluateScientific
 import com.jaguar.gearbox.ui.components.AdaptiveToolLayout
 import com.jaguar.gearbox.ui.components.CompactChoiceSelector
-import com.jaguar.gearbox.ui.components.ResultCard
+import com.jaguar.gearbox.ui.components.InstrumentReadout
 import com.jaguar.gearbox.ui.components.ToolActions
 import com.jaguar.gearbox.ui.components.ToolReferenceFooter
 import com.jaguar.gearbox.ui.components.ToolScaffold
@@ -91,12 +93,19 @@ fun ScientificCalculatorScreen(onNavigateBack: () -> Unit) {
                 expression,
                 { expression = it; edited() },
                 label = { Text(stringResource(R.string.scientific_expression)) },
+                placeholder = { Text(stringResource(R.string.scientific_example_expression)) },
                 minLines = 2,
                 maxLines = 6,
                 isError = expression.length > 512,
                 supportingText = { if (expression.length > 512) Text(stringResource(R.string.scientific_limit)) },
                 modifier = Modifier.fillMaxWidth()
             )
+            if (expression.isBlank()) {
+                val example = stringResource(R.string.scientific_example_expression)
+                TextButton(onClick = { expression = example; edited() }) {
+                    Text(stringResource(R.string.scientific_try_example))
+                }
+            }
             CompactChoiceSelector(
                 stringResource(R.string.scientific_angle_mode), mode, ScientificAngleMode.entries,
                 { context.getString(if (it == ScientificAngleMode.DEG) R.string.scientific_degrees else R.string.scientific_radians) },
@@ -131,11 +140,15 @@ fun ScientificCalculatorScreen(onNavigateBack: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall
             )
         }, result = {
-            Text(
-                stringResource(R.string.scientific_result_heading),
-                style = MaterialTheme.typography.titleLarge
-            )
-            if (output != null) ResultCard(output) else Text(stringResource(R.string.scientific_empty))
+            if (output != null && value != null) {
+                InstrumentReadout(
+                    label = stringResource(R.string.scientific_result_heading),
+                    value = value.toString(),
+                    status = context.getString(if (mode == ScientificAngleMode.DEG) R.string.scientific_degrees else R.string.scientific_radians)
+                ) {
+                    SelectionContainer { Text(output, style = MaterialTheme.typography.bodyMedium) }
+                }
+            } else Text(stringResource(R.string.scientific_empty))
             ToolActions(
                 onCopy = {
                 output?.let {

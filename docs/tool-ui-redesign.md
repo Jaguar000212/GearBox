@@ -37,3 +37,7 @@ Barometer shows air pressure before the optional altitude estimate. Proximity ma
 ### Image and color tools
 
 Image Studio starts with the source picker; collage sources stay in one compact gallery and the generated file gets a distinct Export preview card. Color Picker keeps the active swatch and current HEX up front and lets editing come before the saved palette. Color Blend gives the output swatch visual emphasis without changing the explicit Blend step or invalidation.
+
+### Calculators and converters
+
+Reviewed the 18 number and conversion routes. Base Converter now gives each base its own labeled value; Loan Calculator makes the estimated monthly repayment prominent; Scientific Calculator offers an optional starter expression and separates the answer from its full calculation summary. The shared label/value row stacks when narrow or at large text. The other 15 screens already distinguish their inputs and result or explicit calculation step: keep their current flows and verify those patterns in the testing guide. Formulas, rounding, history and copied/shared payloads are unchanged.

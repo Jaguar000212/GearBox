@@ -4,6 +4,8 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
@@ -11,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Timelapse
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -24,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -32,6 +36,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -234,47 +239,48 @@ fun FocusTimerScreen(onNavigateBack: () -> Unit) {
                     Text(stringResource(R.string.focus_reset))
                 }
             } else {
-                Text(
-                    stringResource(
-                        when (current.status) {
-                            FocusStatus.IDLE -> R.string.focus_status_idle
-                            FocusStatus.RUNNING -> R.string.focus_status_running
-                            FocusStatus.PAUSED -> R.string.focus_status_paused
-                            FocusStatus.FINISHED -> R.string.focus_status_finished
-                            FocusStatus.INTERRUPTED -> R.string.focus_status_interrupted
-                        }
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                if (current.status != FocusStatus.IDLE) {
-                    Text(context.getString(if (current.config.mode == FocusMode.POMODORO) R.string.focus_pomodoro else R.string.focus_intervals))
-                    Text(
-                        stringResource(
-                            when (current.phase.kind) {
-                                FocusPhaseKind.WORK -> R.string.focus_phase_work
-                                FocusPhaseKind.SHORT_BREAK -> R.string.focus_phase_short
-                                FocusPhaseKind.LONG_BREAK -> R.string.focus_phase_long
-                            }
-                        ), style = MaterialTheme.typography.headlineSmall,
+                val statusText = stringResource(
+                    when (current.status) {
+                        FocusStatus.IDLE -> R.string.focus_status_idle
+                        FocusStatus.RUNNING -> R.string.focus_status_running
+                        FocusStatus.PAUSED -> R.string.focus_status_paused
+                        FocusStatus.FINISHED -> R.string.focus_status_finished
+                        FocusStatus.INTERRUPTED -> R.string.focus_status_interrupted
+                    }
+                )
+                if (current.status == FocusStatus.IDLE) {
+                    Text(statusText, style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                    Text(
-                        stringResource(
-                            R.string.focus_round,
-                            current.phase.round,
-                            current.config.rounds
-                        )
-                    )
-                    val seconds = (current.remainingMillis.coerceAtLeast(0) + 999) / 1000
-                    // No live region on the ticking value: screen readers must not announce every second.
-                    Text(
-                        stringResource(
-                            R.string.focus_remaining,
-                            seconds / 3600,
-                            seconds % 3600 / 60,
-                            seconds % 60
-                        ),
-                        style = MaterialTheme.typography.headlineMedium
-                    )
+                } else {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            val phaseText = stringResource(
+                                when (current.phase.kind) {
+                                    FocusPhaseKind.WORK -> R.string.focus_phase_work
+                                    FocusPhaseKind.SHORT_BREAK -> R.string.focus_phase_short
+                                    FocusPhaseKind.LONG_BREAK -> R.string.focus_phase_long
+                                }
+                            )
+                            Text(phaseText, style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                            val seconds = (current.remainingMillis.coerceAtLeast(0) + 999) / 1000
+                            // Do not announce every tick.
+                            Text(
+                                stringResource(R.string.focus_remaining, seconds / 3600, seconds % 3600 / 60, seconds % 60),
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center
+                            )
+                            Text(statusText, style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                            Text(stringResource(R.string.focus_round, current.phase.round, current.config.rounds))
+                            Text(stringResource(if (current.config.mode == FocusMode.POMODORO) R.string.focus_pomodoro else R.string.focus_intervals))
+                        }
+                    }
                 }
                 when (current.status) {
                     FocusStatus.RUNNING -> Button(

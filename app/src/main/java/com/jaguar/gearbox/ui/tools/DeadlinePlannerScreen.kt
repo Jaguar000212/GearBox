@@ -38,12 +38,15 @@ import com.jaguar.gearbox.logic.parseDeadlineDate
 import com.jaguar.gearbox.logic.planBackwardDeadline
 import com.jaguar.gearbox.logic.validDeadlineLabel
 import com.jaguar.gearbox.ui.components.AdaptiveToolLayout
+import com.jaguar.gearbox.ui.components.InstrumentReadout
 import com.jaguar.gearbox.ui.components.ResultCard
 import com.jaguar.gearbox.ui.components.SensitiveTextShareDialog
 import com.jaguar.gearbox.ui.components.ToolActions
 import com.jaguar.gearbox.ui.components.ToolReferenceFooter
 import com.jaguar.gearbox.ui.components.ToolScaffold
 import com.jaguar.gearbox.ui.components.rememberToolHistory
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 private class DeadlineRemoval(val id: Int)
 
@@ -261,6 +264,13 @@ fun DeadlinePlannerScreen(onNavigateBack: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall
             )
             if (output != null) {
+                result?.earliestStart?.let { start ->
+                    InstrumentReadout(
+                        label = stringResource(R.string.deadline_start_readout),
+                        value = start.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
+                        status = stringResource(R.string.deadline_start_readout_note)
+                    )
+                }
                 ResultCard(output, selectable = false)
                 if (!ToolMemoryPolicy.validRecord(
                         inputs,

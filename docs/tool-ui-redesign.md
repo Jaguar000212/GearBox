@@ -41,3 +41,7 @@ Image Studio starts with the source picker; collage sources stay in one compact 
 ### Calculators and converters
 
 Reviewed the 18 number and conversion routes. Base Converter now gives each base its own labeled value; Loan Calculator makes the estimated monthly repayment prominent; Scientific Calculator offers an optional starter expression and separates the answer from its full calculation summary. The shared label/value row stacks when narrow or at large text. The other 15 screens already distinguish their inputs and result or explicit calculation step: keep their current flows and verify those patterns in the testing guide. Formulas, rounding, history and copied/shared payloads are unchanged.
+
+### Date and timer tools
+
+Reviewed Date Calculator, Days Until, Deadline Planner, Time Zone Converter, Business-day Planner, Focus Timer, and Timer / Stopwatch. Focus Timer puts the current phase and countdown together; Deadline Planner surfaces the planned start date; Time Zone Converter makes the destination time and calendar date prominent, retaining the day-shift label and full conversion. Date Calculator, Days Until, Business-day Planner, and Timer / Stopwatch already keep the date/result or live clock visible with contextual controls. No changes to timer state, reminder scheduling, DST handling, or retention.

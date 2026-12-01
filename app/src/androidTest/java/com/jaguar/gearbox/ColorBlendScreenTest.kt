@@ -57,15 +57,19 @@ class ColorBlendScreenTest {
 
     @Test fun namedColorsRequireNoHexAndStillRequireExplicitBlend() {
         compose.setContent { isolated.Provide { MaterialTheme { ColorBlendScreen({}) } } }
-        compose.onNodeWithText(isolated.getString(R.string.blend_choose_first)).performScrollTo().performClick()
+        fun picker(slot: Int, color: Int) =
+            isolated.getString(R.string.blend_picker_selection, isolated.getString(slot), isolated.getString(color))
+        compose.onNodeWithText(picker(R.string.blend_choose_first, R.string.blend_preset_red)).performScrollTo().performClick()
         compose.onNodeWithText(isolated.getString(R.string.blend_preset_black)).performClick()
-        compose.onNodeWithText(isolated.getString(R.string.blend_choose_second)).performScrollTo().performClick()
+        compose.onNodeWithText(picker(R.string.blend_choose_second, R.string.blend_preset_blue)).performScrollTo().performClick()
         compose.onNodeWithText(isolated.getString(R.string.blend_preset_white)).performClick()
+        compose.onNodeWithText(picker(R.string.blend_choose_first, R.string.blend_preset_black)).assertExists()
+        compose.onNodeWithText(picker(R.string.blend_choose_second, R.string.blend_preset_white)).assertExists()
         val result = isolated.getString(R.string.blend_output, "#808080", 128, 128, 128)
         compose.onNodeWithText(result).assertDoesNotExist()
         compose.onNodeWithText(isolated.getString(R.string.blend_action)).performScrollTo().performClick()
         compose.onNodeWithText(result).assertExists()
-        compose.onNodeWithText(isolated.getString(R.string.blend_choose_first)).performScrollTo().performClick()
+        compose.onNodeWithText(picker(R.string.blend_choose_first, R.string.blend_preset_black)).performScrollTo().performClick()
         compose.onNodeWithText(isolated.getString(R.string.blend_preset_red)).performClick()
         compose.onNodeWithText(result).assertDoesNotExist()
     }

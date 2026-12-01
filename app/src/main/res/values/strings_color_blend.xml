@@ -21,6 +21,7 @@
     <string name="blend_intro">Pick two colors or type their color codes, then choose how much of each to mix.</string>
     <string name="blend_choose_first">Pick first color</string>
     <string name="blend_choose_second">Pick second color</string>
+    <string name="blend_picker_selection">%1$s: %2$s</string>
     <string name="blend_mix_ratio">Mix balance</string>
     <string name="blend_show_details">How blending works</string>
     <string name="blend_hide_details">Hide blending details</string>

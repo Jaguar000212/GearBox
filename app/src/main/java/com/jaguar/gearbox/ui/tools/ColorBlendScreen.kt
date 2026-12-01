@@ -132,8 +132,16 @@ private fun BlendColorInput(
     onChange: (String) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val chosen = color?.let { current ->
+        val canonicalHex = colorBlendHex(current)
+        blendStarterColors.firstOrNull { it.hex == canonicalHex }
+    }
+    val pickerLabel = stringResource(chooseLabel)
     Box {
-        TextButton(onClick = { expanded = true }) { Text(stringResource(chooseLabel)) }
+        TextButton(onClick = { expanded = true }) {
+            Text(if (chosen == null) pickerLabel else
+                stringResource(R.string.blend_picker_selection, pickerLabel, stringResource(chosen.name)))
+        }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             blendStarterColors.forEach { preset ->
                 DropdownMenuItem(

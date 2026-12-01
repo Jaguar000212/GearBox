@@ -18,6 +18,15 @@ class SoundMeterTest {
         assertEquals(level.rmsDbfs, level.peakDbfs, 0.0)
         assertArrayEquals(original, samples)
     }
+    @Test fun visualSignalIsBoundedAndIncreasesTowardFullScale() {
+        assertEquals(0f, soundMeterBarFraction(Double.NEGATIVE_INFINITY), 0f)
+        assertEquals(0f, soundMeterBarFraction(-80.0), 0f)
+        assertEquals(0.5f, soundMeterBarFraction(-30.0), 0f)
+        assertEquals(1f, soundMeterBarFraction(0.0), 0f)
+        assertEquals(1f, soundMeterBarFraction(5.0), 0f)
+        assertEquals(0f, soundMeterBarFraction(Double.NaN), 0f)
+        assertTrue(soundMeterBarFraction(-12.0) > soundMeterBarFraction(-24.0))
+    }
     @Test fun noRetentionEvenWithExplicitOverrides() {
         val route = "tool/sound_level_meter"
         assertFalse(ToolMemoryPolicy.permitsRoute(route))

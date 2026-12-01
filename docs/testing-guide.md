@@ -418,6 +418,10 @@ This tool must actually schedule backwards from the target date, not merely list
 
 
 ### Reconstructed Sound-level Meter
+
+- Deny microphone access twice, confirm the retry and app Settings actions are visible, then allow access in Settings. Returning or granting access must never begin capture without an explicit Start tap.
+
+- The bar shows relative digital microphone signal on that phone, not ambient dB SPL. Confirm it moves toward 0 dBFS as the signal increases, average and peak remain readable with TalkBack, and there is no stale reading after Stop or leave. Zero digital samples must not imply a silent room.
 - Explicit Start requests microphone permission; a grant must not start capture until another Start. Denial, delayed permission result, background and navigation must never start/resume capture.
 - Verify RMS/peak relative dBFS, digital silence −∞, Stop/background/disposal clear readings and microphone indicator, no files/history, rapid stop/start and busy microphone failures. Not calibrated SPL or a hearing-safety instrument.
 - Authored JVM math/privacy fixtures and injected-source Android controller cleanup/permission tests. These are not executed here: local Gradle bootstrap cannot download its distribution. Real microphone/OEM and lifecycle behavior still require device testing.

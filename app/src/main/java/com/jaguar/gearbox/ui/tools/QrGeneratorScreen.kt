@@ -5,7 +5,10 @@ import android.content.ClipData
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -37,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.jaguar.gearbox.R
@@ -51,12 +56,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.net.URI
 import android.graphics.Color as AndroidColor
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun QrGeneratorScreen(onNavigateBack: () -> Unit) {
     val context = LocalContext.current
     var input by rememberSaveable { mutableStateOf("") }
+    var websiteMode by rememberSaveable { mutableStateOf(false) }
     var shareError by remember { mutableStateOf<String?>(null) }
     var sharing by remember { mutableStateOf(false) }
     var shareReview by remember { mutableStateOf<Pair<String, Bitmap>?>(null) }
@@ -65,11 +73,12 @@ fun QrGeneratorScreen(onNavigateBack: () -> Unit) {
     var restoredInput by rememberSaveable { mutableStateOf(false) }
     var renderedInput by remember { mutableStateOf<String?>(null) }
     var renderedBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(input, restoredInput) {
+    val invalidWebsite = websiteMode && input.isNotEmpty() && !isQrWebsite(input)
+    LaunchedEffect(input, restoredInput, invalidWebsite) {
         val requestedInput = input
         renderedInput = null
         renderedBitmap = null
-        if (requestedInput.isNotEmpty() && !restoredInput) {
+        if (requestedInput.isNotEmpty() && !restoredInput && !invalidWebsite) {
             delay(150)
             val result = withContext(Dispatchers.Default) {
                 generateQrMatrix(requestedInput)?.let { matrixToBitmap(it) }
@@ -79,8 +88,8 @@ fun QrGeneratorScreen(onNavigateBack: () -> Unit) {
         renderedInput = requestedInput
     }
     // Never display or share an obsolete payload while the latest input is processing.
-    val bitmap = renderedBitmap.takeIf { renderedInput == input }
-    val generating = !restoredInput && input.isNotEmpty() && renderedInput != input
+    val bitmap = renderedBitmap.takeIf { !invalidWebsite && renderedInput == input }
+    val generating = !restoredInput && !invalidWebsite && input.isNotEmpty() && renderedInput != input
 
     val history = rememberToolHistory(
         Tools.ROUTE_QR_GENERATOR,
@@ -91,7 +100,7 @@ fun QrGeneratorScreen(onNavigateBack: () -> Unit) {
         ) else null,
         resultRequiresExplicitAction = true,
         onRestore = { values ->
-            input = values["text"].orEmpty(); restoredInput = true
+            input = values["text"].orEmpty(); websiteMode = false; restoredInput = true
             renderedInput = null; renderedBitmap = null; shareError = null
         })
 
@@ -101,14 +110,35 @@ fun QrGeneratorScreen(onNavigateBack: () -> Unit) {
         onNavigateBack = onNavigateBack,
         history = history,
     ) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = !websiteMode,
+                onClick = { websiteMode = false; shareError = null },
+                label = { Text(stringResource(R.string.qr_mode_text)) },
+                enabled = !sharing
+            )
+            FilterChip(
+                selected = websiteMode,
+                onClick = { websiteMode = true; shareError = null },
+                label = { Text(stringResource(R.string.qr_mode_website)) },
+                enabled = !sharing
+            )
+        }
         OutlinedTextField(
             value = input,
             onValueChange = { input = it; shareError = null; restoredInput = false },
-            label = { Text(context.getString(R.string.special_text_or_url)) },
-            placeholder = { Text(context.getString(R.string.special_e_g_https_example_com)) },
+            label = {
+                Text(stringResource(if (websiteMode) R.string.qr_website_address else R.string.special_text_or_url))
+            },
+            placeholder = {
+                Text(stringResource(if (websiteMode) R.string.special_e_g_https_example_com else R.string.qr_text_example))
+            },
             readOnly = sharing,
             maxLines = 6,
-            supportingText = { Text(context.getString(R.string.special_your_code_updates_as_you_type_text_and_links_are_both_supported)) },
+            isError = invalidWebsite,
+            supportingText = if (invalidWebsite) {
+                { Text(stringResource(R.string.qr_website_invalid)) }
+            } else null,
             modifier = Modifier.fillMaxWidth(),
         )
 
@@ -130,6 +160,7 @@ fun QrGeneratorScreen(onNavigateBack: () -> Unit) {
                 )
                 Spacer(Modifier.height(16.dp))
                 when {
+                    invalidWebsite -> Text(stringResource(R.string.qr_preview_waiting_for_website))
                     restoredInput && input.isNotEmpty() -> {
                         Text(context.getString(R.string.special_inputs_restored_generate_a_fresh_code_when_you_are_ready))
                         Button(onClick = {
@@ -165,8 +196,6 @@ fun QrGeneratorScreen(onNavigateBack: () -> Unit) {
                             context.getString(R.string.special_your_qr_code_will_appear_here),
                             style = MaterialTheme.typography.titleMedium
                         )
-                        Spacer(Modifier.height(8.dp))
-                        Text(context.getString(R.string.special_enter_text_or_a_link_above_to_get_started))
                     }
 
                     else -> Text(
@@ -205,7 +234,7 @@ fun QrGeneratorScreen(onNavigateBack: () -> Unit) {
     }
     shareReview?.let { snapshot ->
         val isCurrent =
-            !restoredInput && input == snapshot.first && renderedInput == snapshot.first && renderedBitmap === snapshot.second
+            !restoredInput && !invalidWebsite && input == snapshot.first && renderedInput == snapshot.first && renderedBitmap === snapshot.second
         if (!isCurrent) {
             LaunchedEffect(snapshot) { shareReview = null }
         } else SensitiveTextShareDialog(
@@ -232,6 +261,13 @@ fun QrGeneratorScreen(onNavigateBack: () -> Unit) {
             },
         )
     }
+}
+
+/** The website choice validates format only; it never opens, resolves or rewrites the address. */
+internal fun isQrWebsite(value: String): Boolean {
+    val address = runCatching { URI(value) }.getOrNull() ?: return false
+    return (address.scheme.equals("https", ignoreCase = true) ||
+        address.scheme.equals("http", ignoreCase = true)) && !address.host.isNullOrBlank()
 }
 
 internal fun matrixToBitmap(matrix: com.google.zxing.common.BitMatrix): Bitmap {

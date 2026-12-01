@@ -9,18 +9,18 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -50,6 +49,8 @@ import com.jaguar.gearbox.camera.MagnifierExportSelection
 import com.jaguar.gearbox.camera.MagnifierStatus
 import com.jaguar.gearbox.camera.writeMagnifierPng
 import com.jaguar.gearbox.data.Tools
+import com.jaguar.gearbox.ui.components.CameraStage
+import com.jaguar.gearbox.ui.components.CameraStagePlaceholder
 import com.jaguar.gearbox.ui.components.ToolReferenceFooter
 import com.jaguar.gearbox.ui.components.ToolScaffold
 import com.jaguar.gearbox.ui.components.rememberMagnifier
@@ -59,6 +60,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MagnifierScreen(onNavigateBack: () -> Unit) {
     val context = LocalContext.current;
@@ -106,9 +108,10 @@ fun MagnifierScreen(onNavigateBack: () -> Unit) {
             }
         }
     DisposableEffect(Unit) { onDispose { active = false; pending.clear(); review = null } }
+    val icon = Tools.byRoute(Tools.ROUTE_MAGNIFIER)!!.icon
     ToolScaffold(
         stringResource(R.string.magnifier_title),
-        Tools.byRoute(Tools.ROUTE_MAGNIFIER)!!.icon,
+        icon,
         onNavigateBack
     ) {
         val state = camera.state
@@ -117,46 +120,35 @@ fun MagnifierScreen(onNavigateBack: () -> Unit) {
             MagnifierStatus.STARTING,
             MagnifierStatus.FROZEN
         )
-        val maxFrame = with(LocalDensity.current) { 1000.toDp() }
-        if (cameraSurface) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Surface(
-                    modifier = Modifier
-                        .widthIn(max = maxFrame)
-                        .fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                ) {
-                    if (state.status == MagnifierStatus.FROZEN) {
-                        state.frozen?.let {
-                            Image(
-                                it.asImageBitmap(), stringResource(R.string.magnifier_frozen),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(max = maxFrame)
-                            )
-                        }
-                    } else {
-                        AndroidView(
-                            factory = { camera.previewView },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .aspectRatio(4f / 3f)
-                        )
+        val maxFrame = minOf(480.dp, with(LocalDensity.current) { 1000.toDp() })
+        val needsPermission = denied || state.status == MagnifierStatus.PERMISSION_REQUIRED
+        val status = stringArrayResource(R.array.magnifier_statuses)[state.status.ordinal]
+        CameraStage(if (cameraSurface) maxFrame else 480.dp) {
+            when {
+                state.status == MagnifierStatus.FROZEN -> state.frozen?.let {
+                    Image(
+                        it.asImageBitmap(), stringResource(R.string.magnifier_frozen),
+                        modifier = Modifier.fillMaxWidth().heightIn(max = maxFrame)
+                    )
+                } ?: Unit
+                cameraSurface -> AndroidView(
+                    factory = { camera.previewView },
+                    modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f)
+                )
+                else -> CameraStagePlaceholder(
+                    icon,
+                    if (state.status == MagnifierStatus.STOPPED && !needsPermission)
+                        stringResource(R.string.magnifier_stage_heading) else status,
+                    when {
+                        needsPermission -> stringResource(R.string.magnifier_permission_denied)
+                        state.status == MagnifierStatus.STOPPED -> stringResource(R.string.magnifier_stage_hint)
+                        else -> null
                     }
-                }
+                )
             }
         }
-        Text(
-            stringArrayResource(R.array.magnifier_statuses)[state.status.ordinal],
-            style = MaterialTheme.typography.titleMedium
-        )
+        if (cameraSurface) Text(status, style = MaterialTheme.typography.titleMedium)
         if (!cameraSurface && state.status != MagnifierStatus.UNAVAILABLE) {
-            val needsPermission = denied || state.status == MagnifierStatus.PERMISSION_REQUIRED
-            Text(
-                stringResource(if (needsPermission) R.string.magnifier_permission_denied else R.string.magnifier_ready),
-                style = MaterialTheme.typography.bodyMedium
-            )
             Button(enabled = !saving, onClick = {
                 failure = false
                 settingsFailed = false
@@ -187,40 +179,39 @@ fun MagnifierScreen(onNavigateBack: () -> Unit) {
             }
         }
         if (state.status == MagnifierStatus.LIVE) {
+            Text(stringResource(R.string.magnifier_zoom, state.zoom), style = MaterialTheme.typography.labelLarge)
             if (state.maxZoom > state.minZoom) MagnifierZoomSlider(
-                state.zoom,
-                state.minZoom,
-                state.maxZoom,
-                camera.zoom
+                state.zoom, state.minZoom, state.maxZoom, camera.zoom
             )
-            Text(stringResource(R.string.magnifier_zoom, state.zoom))
-            if (state.torchAvailable) TextButton(onClick = camera.torch) {
-                Text(stringResource(if (state.torch) R.string.magnifier_torch_off else R.string.magnifier_torch_on))
-            }
-            Button(onClick = camera.freeze) { Text(stringResource(R.string.magnifier_freeze)) }
         }
-        if (state.status == MagnifierStatus.FROZEN) {
-            Button(onClick = { review = null; camera.resume() }, enabled = !saving) {
-                Text(stringResource(R.string.magnifier_resume))
-            }
-            OutlinedButton(onClick = {
-                if (active && latest.frozen === state.frozen) review = state.frozen
-            }, enabled = !saving) {
-                Text(stringResource(R.string.magnifier_export))
-            }
-        }
-        if (cameraSurface) OutlinedButton(
-            onClick = { review = null; camera.stop() },
-            enabled = !saving
+        if (cameraSurface) FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(R.string.magnifier_stop))
+            if (state.status == MagnifierStatus.LIVE) {
+                Button(onClick = camera.freeze) { Text(stringResource(R.string.magnifier_freeze)) }
+                if (state.torchAvailable) OutlinedButton(onClick = camera.torch) {
+                    Text(stringResource(if (state.torch) R.string.magnifier_torch_off else R.string.magnifier_torch_on))
+                }
+            }
+            if (state.status == MagnifierStatus.FROZEN) {
+                Button(onClick = { review = null; camera.resume() }, enabled = !saving) {
+                    Text(stringResource(R.string.magnifier_resume))
+                }
+                OutlinedButton(onClick = {
+                    if (active && latest.frozen === state.frozen) review = state.frozen
+                }, enabled = !saving) {
+                    Text(stringResource(R.string.magnifier_export))
+                }
+            }
+            TextButton(onClick = { review = null; camera.stop() }, enabled = !saving) {
+                Text(stringResource(R.string.magnifier_stop))
+            }
         }
         if (failure) Text(
             stringResource(R.string.magnifier_export_failed),
             color = MaterialTheme.colorScheme.error
         )
-        Text(stringResource(R.string.magnifier_warning), style = MaterialTheme.typography.bodySmall)
-        ToolReferenceFooter(R.string.magnifier_privacy)
+        ToolReferenceFooter(R.string.magnifier_warning, R.string.magnifier_privacy)
 
     }
     review?.let { frame ->

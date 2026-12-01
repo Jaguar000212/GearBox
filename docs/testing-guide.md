@@ -1066,6 +1066,8 @@ regional workday calendar.
 
 ## Reconstructed Magnifier
 
+- Check the preview appears before controls on narrow and wide screens. Use zoom, torch, Freeze, Resume and Stop; controls wrap at larger text sizes, and Export is offered only for a frozen frame.
+
 - Explicit Start and camera permission are required; permission response does not start capture. Use
   a back camera with supported zoom/torch; camera ownership, preview streaming, permission
   revocation, missing/busy hardware and repeated Start/Stop require physical-device checks.
@@ -1085,6 +1087,9 @@ regional workday calendar.
   behavior remain unrun locally.
 
 ## Reconstructed Barcode / QR Scanner
+
+- Confirm the camera preview and aim guide only appear after Start, that finding a result stops the camera, and that Copy, Share or Review and open link still need explicit actions. The aim guide does not crop scanning. Try a wide barcode as well as a QR code.
+- In QR Generator, try Text and Website. Website mode should show a field error for a missing scheme and withhold the image; a valid full address encodes exactly as entered. Switching modes keeps your draft; restoring a record still requires explicit generation. Confirm Share always reviews the current payload.
 
 - Explicit Start and a second Start after permission grant. Only owned CameraX Preview/Analysis use
   cases; KEEP_ONLY_LATEST analysis targets 640×480 and rejects frames beyond 1,280 pixels per

@@ -3,7 +3,8 @@
 The countdown uses an Android `AlarmManager` alarm and a one-shot completion notification.
 There is no foreground service or permanent notification, and no ongoing notification controls.
 
-- Android 13+ notification permission is requested only from the explanatory button on the timer screen.
+- Android 13+ notification permission is requested only from the explanatory button on the timer
+  screen.
   System/channel notification settings must also permit the alert.
 - Android 12+ precise-alarm access is requested through the system Alarms & reminders settings,
   after explaining its purpose. With access, `setExactAndAllowWhileIdle` is used. Without access,

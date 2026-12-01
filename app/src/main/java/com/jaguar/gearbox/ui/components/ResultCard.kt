@@ -1,20 +1,13 @@
 package com.jaguar.gearbox.ui.components
 
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -43,14 +36,14 @@ fun ResultCard(
     Column(modifier = modifier) {
         Card(modifier = Modifier.fillMaxWidth()) {
             val resultText: @Composable () -> Unit = {
-            Text(
-                text = text,
-                style = textStyle,
-                textAlign = textAlign,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-            )
+                Text(
+                    text = text,
+                    style = textStyle,
+                    textAlign = textAlign,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                )
             }
             if (selectable) SelectionContainer { resultText() } else resultText()
         }

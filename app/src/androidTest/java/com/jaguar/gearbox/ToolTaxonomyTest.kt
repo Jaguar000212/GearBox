@@ -7,7 +7,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ToolTaxonomyTest {
-    @Test fun everyToolHasOneHomeAndRoutesStayUnique() {
+    @Test
+    fun everyToolHasOneHomeAndRoutesStayUnique() {
         assertEquals(62, Tools.all.size)
         assertEquals(62, Tools.all.map { it.route }.distinct().size)
         assertEquals(7, ToolCategory.entries.size)

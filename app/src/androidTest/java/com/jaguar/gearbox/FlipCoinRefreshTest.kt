@@ -1,16 +1,24 @@
 package com.jaguar.gearbox
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.*
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.jaguar.gearbox.ui.tools.FlipCoinScreen
 import org.junit.Rule
 import org.junit.Test
 
 class FlipCoinRefreshTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
 
-    @Test fun flipRevealsResultThenClearRestoresIdle() {
+    @Test
+    fun flipRevealsResultThenClearRestoresIdle() {
         rule.setContent { MaterialTheme { FlipCoinScreen {} } }
         rule.onNodeWithText("Copy").performScrollTo().assertIsNotEnabled()
         rule.onNodeWithText("Flip coin").performScrollTo().performClick()
@@ -22,7 +30,8 @@ class FlipCoinRefreshTest {
         rule.onNodeWithText("Copy").assertIsNotEnabled()
     }
 
-    @Test fun animationDisablesFlipAndResultActions() {
+    @Test
+    fun animationDisablesFlipAndResultActions() {
         rule.setContent { MaterialTheme { FlipCoinScreen {} } }
         rule.mainClock.autoAdvance = false
         rule.onNodeWithText("Flip coin").performClick()

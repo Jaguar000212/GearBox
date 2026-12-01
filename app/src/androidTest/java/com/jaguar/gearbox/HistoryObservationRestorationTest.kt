@@ -12,24 +12,30 @@ import com.jaguar.gearbox.data.ToolMemorySettings
 import com.jaguar.gearbox.data.ToolMemoryStore
 import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.ui.components.rememberToolHistory
-import java.io.File
-import java.util.UUID
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
+import java.util.UUID
 
 class HistoryObservationRestorationTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
     private val base = InstrumentationRegistry.getInstrumentation().targetContext
     private val directory = File(base.cacheDir, "observation-memory-${UUID.randomUUID()}")
     private val isolated = object : ContextWrapper(base) {
         override fun getApplicationContext(): Context = this
         override fun getNoBackupFilesDir(): File = directory.also { it.mkdirs() }
     }
-    @After fun cleanup() { directory.deleteRecursively() }
 
-    @Test fun clearedCalculatedResultIsNotReplayedAfterRecreationButEditsRecord() {
+    @After
+    fun cleanup() {
+        directory.deleteRecursively()
+    }
+
+    @Test
+    fun clearedCalculatedResultIsNotReplayedAfterRecreationButEditsRecord() {
         val route = Tools.ROUTE_COMPASS
         val store = ToolMemoryStore(isolated)
         store.saveSettings(ToolMemorySettings(historyEnabled = true))
@@ -37,8 +43,10 @@ class HistoryObservationRestorationTest {
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
             CompositionLocalProvider(LocalContext provides isolated) {
-                rememberToolHistory(route, mapOf("input" to input.value), "Result ${input.value}", {},
-                    recordingDelayMillis = 0L, restoreLastResult = false)
+                rememberToolHistory(
+                    route, mapOf("input" to input.value), "Result ${input.value}", {},
+                    recordingDelayMillis = 0L, restoreLastResult = false
+                )
             }
         }
         compose.waitUntil(5_000) { store.history(route).size == 1 }
@@ -52,15 +60,18 @@ class HistoryObservationRestorationTest {
         compose.waitUntil(5_000) { store.history(route).singleOrNull()?.output == "Result 2" }
     }
 
-    @Test fun explicitRunIdentityStillRecordsIdenticalOutputs() {
+    @Test
+    fun explicitRunIdentityStillRecordsIdenticalOutputs() {
         val route = Tools.ROUTE_COMPASS
         val store = ToolMemoryStore(isolated)
         store.saveSettings(ToolMemorySettings(historyEnabled = true))
         val run = mutableStateOf("first")
         compose.setContent {
             CompositionLocalProvider(LocalContext provides isolated) {
-                rememberToolHistory(route, mapOf("_run" to run.value), "Same output", {},
-                    recordingDelayMillis = 0L, restoreLastResult = false)
+                rememberToolHistory(
+                    route, mapOf("_run" to run.value), "Same output", {},
+                    recordingDelayMillis = 0L, restoreLastResult = false
+                )
             }
         }
         compose.waitUntil(5_000) { store.history(route).size == 1 }
@@ -68,7 +79,8 @@ class HistoryObservationRestorationTest {
         compose.waitUntil(5_000) { store.history(route).size == 2 }
     }
 
-    @Test fun clearedModeIsNotReplayedAfterRecreationButConfigurationChangesSave() {
+    @Test
+    fun clearedModeIsNotReplayedAfterRecreationButConfigurationChangesSave() {
         val route = Tools.ROUTE_SCREEN_RULER
         val store = ToolMemoryStore(isolated)
         store.saveSettings(ToolMemorySettings(rememberModes = true))
@@ -76,8 +88,10 @@ class HistoryObservationRestorationTest {
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
             CompositionLocalProvider(LocalContext provides isolated) {
-                rememberToolHistory(route, emptyMap(), null, {},
-                    modeInputs = mapOf("unit" to unit.value), restoreLastResult = false)
+                rememberToolHistory(
+                    route, emptyMap(), null, {},
+                    modeInputs = mapOf("unit" to unit.value), restoreLastResult = false
+                )
             }
         }
         compose.waitUntil(5_000) { store.loadMode(route)["unit"] == "cm" }
@@ -91,7 +105,8 @@ class HistoryObservationRestorationTest {
     }
 
 
-    @Test fun transientLoadingAfterRecreationDoesNotReplayClearedAsyncResult() {
+    @Test
+    fun transientLoadingAfterRecreationDoesNotReplayClearedAsyncResult() {
         val route = Tools.ROUTE_COMPASS
         val store = ToolMemoryStore(isolated)
         store.saveSettings(ToolMemorySettings(historyEnabled = true))
@@ -99,8 +114,10 @@ class HistoryObservationRestorationTest {
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
             CompositionLocalProvider(LocalContext provides isolated) {
-                rememberToolHistory(route, mapOf("input" to "unchanged"), output.value, {},
-                    recordingDelayMillis = 0L, restoreLastResult = false)
+                rememberToolHistory(
+                    route, mapOf("input" to "unchanged"), output.value, {},
+                    recordingDelayMillis = 0L, restoreLastResult = false
+                )
             }
         }
         compose.waitUntil(5_000) { store.history(route).size == 1 }

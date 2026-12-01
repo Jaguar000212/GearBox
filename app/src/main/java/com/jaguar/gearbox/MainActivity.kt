@@ -1,9 +1,6 @@
 package com.jaguar.gearbox
 
 import android.content.Intent
-import com.jaguar.gearbox.sharing.IncomingTextInbox
-import com.jaguar.gearbox.sharing.IncomingTextShare
-import com.jaguar.gearbox.sharing.parseIncomingTextShare
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -42,15 +39,18 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.jaguar.gearbox.data.EXTRA_SHORTCUT_ROUTE
+import com.jaguar.gearbox.data.FavoritesStore
 import com.jaguar.gearbox.data.LaunchScreen
 import com.jaguar.gearbox.data.LaunchScreenStore
-import com.jaguar.gearbox.data.FavoritesStore
 import com.jaguar.gearbox.data.RecentToolsStore
 import com.jaguar.gearbox.data.SimplePrefsStore
 import com.jaguar.gearbox.data.Tool
-import com.jaguar.gearbox.data.Tools
-import com.jaguar.gearbox.data.ToolSearchOperation
 import com.jaguar.gearbox.data.ToolSearchCatalog
+import com.jaguar.gearbox.data.ToolSearchOperation
+import com.jaguar.gearbox.data.Tools
+import com.jaguar.gearbox.sharing.IncomingTextInbox
+import com.jaguar.gearbox.sharing.IncomingTextShare
+import com.jaguar.gearbox.sharing.parseIncomingTextShare
 import com.jaguar.gearbox.ui.screens.FavoritesScreen
 import com.jaguar.gearbox.ui.screens.HomeScreen
 import com.jaguar.gearbox.ui.screens.SettingsScreen
@@ -90,7 +90,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             val context = LocalContext.current
             val prefs = remember { SimplePrefsStore(context) }
-            val launchScreenStore = remember { LaunchScreenStore(context.getSharedPreferences("gearbox_prefs", MODE_PRIVATE)) }
+            val launchScreenStore = remember {
+                LaunchScreenStore(
+                    context.getSharedPreferences(
+                        "gearbox_prefs",
+                        MODE_PRIVATE
+                    )
+                )
+            }
             var launchScreen by remember { mutableStateOf(launchScreenStore.load()) }
             var themeMode by remember {
                 mutableStateOf(
@@ -206,7 +213,12 @@ fun GearBoxApp(
     val recentTools = remember { RecentToolsStore(context) }
     val recentEvents = remember(recentTools) {
         com.jaguar.gearbox.data.RecentToolEventQueue { route, generation ->
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { recentTools.recordOpened(route, expectedGeneration = generation) }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                recentTools.recordOpened(
+                    route,
+                    expectedGeneration = generation
+                )
+            }
         }
     }
     LaunchedEffect(recentEvents) { recentEvents.consume() }
@@ -222,10 +234,12 @@ fun GearBoxApp(
         navigationRequests.invalidate()
         clockNavigationTarget.value = null
     }
+
     fun navigateBack() {
         userNavigation()
         navController.popBackStack()
     }
+
     fun navigateToTool(tool: Tool, switching: Boolean = false) {
         userNavigation()
         val sourceRoute = navController.currentDestination?.route
@@ -244,29 +258,39 @@ fun GearBoxApp(
             }
         }
     }
+
     val openTool: (Tool) -> Unit = { navigateToTool(it) }
     incomingShare?.let { share ->
         androidx.compose.runtime.key(share.id) {
-            com.jaguar.gearbox.sharing.IncomingTextShareDialog(share,
+            com.jaguar.gearbox.sharing.IncomingTextShareDialog(
+                share,
                 onDismiss = { onIncomingShareConsumed(share.id) },
                 onImport = { route, inputs ->
-                    Tools.byRoute(route)?.takeIf { onIncomingShareConsumed(share.id) }?.let { tool ->
-                        toolImport = com.jaguar.gearbox.ui.components.ToolImport(route, inputs, suppressInitialRetention = true)
-                        navigateToTool(tool, switching = true)
-                    }
+                    Tools.byRoute(route)?.takeIf { onIncomingShareConsumed(share.id) }
+                        ?.let { tool ->
+                            toolImport = com.jaguar.gearbox.ui.components.ToolImport(
+                                route,
+                                inputs,
+                                suppressInitialRetention = true
+                            )
+                            navigateToTool(tool, switching = true)
+                        }
                 })
         }
     }
     var pendingOperation by remember { mutableStateOf<Pair<Tool, ToolSearchOperation>?>(null) }
     val openOperation: (Tool, ToolSearchOperation) -> Unit = { selected, operation ->
         // Only the catalog's canonical operation may supply a mode map. No user input is imported.
-        ToolSearchCatalog.resolveOperation(context, operation.id)?.takeIf { it.tool.route == selected.route }?.let {
+        ToolSearchCatalog.resolveOperation(context, operation.id)
+            ?.takeIf { it.tool.route == selected.route }?.let {
             pendingOperation = it.tool to requireNotNull(it.operation)
         }
     }
     LaunchedEffect(currentRoute) { pendingOperation = null }
     LaunchedEffect(incomingShare?.id) {
-        if (incomingShare != null) { userNavigation(); pendingOperation = null }
+        if (incomingShare != null) {
+            userNavigation(); pendingOperation = null
+        }
     }
 
 
@@ -276,7 +300,8 @@ fun GearBoxApp(
         val request = navigationRequests.begin()
         val originEntry = navController.currentBackStackEntry?.id
         fun requestStillCurrent() = navigationRequests.isCurrent(request) &&
-            (originEntry == null || navController.currentBackStackEntry?.id == originEntry)
+                (originEntry == null || navController.currentBackStackEntry?.id == originEntry)
+
         val tileLaunch = com.jaguar.gearbox.tiles.ClockTileLaunch.fromRoute(requestedRoute)
         clockNavigationTarget.value = tileLaunch?.route ?: when (requestedRoute) {
             com.jaguar.gearbox.timer.TimerStatusNotification.COUNTDOWN_ROUTE -> "TIMER"
@@ -294,7 +319,10 @@ fun GearBoxApp(
             if (requestedRoute == com.jaguar.gearbox.timer.StopwatchStatusNotification.RESET_ROUTE) requestedRoute else Tools.ROUTE_TIMER_STOPWATCH
         } else requestedRoute
         if (requestStillCurrent() && (Tools.byRoute(route) != null || route == com.jaguar.gearbox.timer.StopwatchStatusNotification.RESET_ROUTE)) {
-            recentEvents.enqueue(if (route == com.jaguar.gearbox.timer.StopwatchStatusNotification.RESET_ROUTE) Tools.ROUTE_TIMER_STOPWATCH else route, recentTools.generation())
+            recentEvents.enqueue(
+                if (route == com.jaguar.gearbox.timer.StopwatchStatusNotification.RESET_ROUTE) Tools.ROUTE_TIMER_STOPWATCH else route,
+                recentTools.generation()
+            )
             navController.navigate(route)
         }
         onPendingRouteConsumed()
@@ -304,7 +332,11 @@ fun GearBoxApp(
         topBar = {
             if (isTopLevel) {
                 TopAppBar(title = { Text(stringForRoute(currentRoute)) }, actions = {
-                    androidx.compose.material3.TextButton(onClick = { userNavigation(); navController.navigate("workbench") { launchSingleTop = true } }) {
+                    androidx.compose.material3.TextButton(onClick = {
+                        userNavigation(); navController.navigate(
+                        "workbench"
+                    ) { launchSingleTop = true }
+                    }) {
                         Text(androidx.compose.ui.res.stringResource(R.string.screen_workbench))
                     }
                 })
@@ -315,24 +347,38 @@ fun GearBoxApp(
         },
     ) { padding ->
         // The root has already applied these insets; nested tool app bars must not add them again.
-        Box(modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
+        Box(modifier = Modifier
+            .padding(padding)
+            .consumeWindowInsets(padding)) {
             NavHost(navController = navController, startDestination = sessionStartRoute) {
                 composable(com.jaguar.gearbox.timer.StopwatchStatusNotification.RESET_ROUTE) {
                     CompositionLocalProvider(com.jaguar.gearbox.ui.tools.LocalClockNavigationTarget provides clockNavigationTarget) {
                         com.jaguar.gearbox.ui.tools.TimerStopwatchScreen(
-                            onNavigateBack = ::navigateBack, requestStopwatchReset = true)
+                            onNavigateBack = ::navigateBack, requestStopwatchReset = true
+                        )
                     }
                 }
-                composable("workbench?presets={presets}", arguments = listOf(
-                    androidx.navigation.navArgument("presets") { type = androidx.navigation.NavType.BoolType; defaultValue = false },
-                )) { entry ->
+                composable(
+                    "workbench?presets={presets}", arguments = listOf(
+                        androidx.navigation.navArgument("presets") {
+                            type = androidx.navigation.NavType.BoolType; defaultValue = false
+                        },
+                    )
+                ) { entry ->
                     com.jaguar.gearbox.ui.screens.WorkbenchScreen(
                         initialPresetsSelected = entry.arguments?.getBoolean("presets") ?: false,
                         onNavigateBack = ::navigateBack,
-                        onOpen = { route, inputs, isPreset -> Tools.byRoute(route)?.let { tool ->
-                            toolImport = com.jaguar.gearbox.ui.components.ToolImport(route, inputs, modeOnly = isPreset, confirmDraftReplacement = true)
-                            openTool(tool)
-                        } },
+                        onOpen = { route, inputs, isPreset ->
+                            Tools.byRoute(route)?.let { tool ->
+                                toolImport = com.jaguar.gearbox.ui.components.ToolImport(
+                                    route,
+                                    inputs,
+                                    modeOnly = isPreset,
+                                    confirmDraftReplacement = true
+                                )
+                                openTool(tool)
+                            }
+                        },
                     )
                 }
                 composable(ROUTE_HOME) {
@@ -350,12 +396,21 @@ fun GearBoxApp(
                         favorites = favorites,
                         onOpenTool = openTool,
                         onManagePresets = {
-                            userNavigation(); navController.navigate("workbench?presets=true") { launchSingleTop = true }
+                            userNavigation(); navController.navigate("workbench?presets=true") {
+                            launchSingleTop = true
+                        }
                         },
-                        onOpenPreset = { route, inputs -> Tools.byRoute(route)?.let { tool ->
-                            toolImport = com.jaguar.gearbox.ui.components.ToolImport(route, inputs, modeOnly = true, confirmDraftReplacement = true)
-                            openTool(tool)
-                        } },
+                        onOpenPreset = { route, inputs ->
+                            Tools.byRoute(route)?.let { tool ->
+                                toolImport = com.jaguar.gearbox.ui.components.ToolImport(
+                                    route,
+                                    inputs,
+                                    modeOnly = true,
+                                    confirmDraftReplacement = true
+                                )
+                                openTool(tool)
+                            }
+                        },
                     )
                 }
                 composable(ROUTE_SETTINGS) {
@@ -380,26 +435,44 @@ fun GearBoxApp(
                             com.jaguar.gearbox.ui.tools.LocalClockNavigationTarget provides clockNavigationTarget,
                             com.jaguar.gearbox.ui.components.LocalToolHandoff provides { route: String, inputs: Map<String, String> ->
                                 Tools.byRoute(route)?.takeIf {
-                                    com.jaguar.gearbox.data.ToolMemoryPolicy.permitsRoute(route) && com.jaguar.gearbox.data.ToolMemoryPolicy.validInputs(inputs)
+                                    com.jaguar.gearbox.data.ToolMemoryPolicy.permitsRoute(route) && com.jaguar.gearbox.data.ToolMemoryPolicy.validInputs(
+                                        inputs
+                                    )
                                 }?.let { selected ->
-                                    toolImport = com.jaguar.gearbox.ui.components.ToolImport(route, inputs)
+                                    toolImport =
+                                        com.jaguar.gearbox.ui.components.ToolImport(route, inputs)
                                     openTool(selected)
                                 }
                             },
                             com.jaguar.gearbox.ui.components.LocalToolImport provides toolImport,
-                            com.jaguar.gearbox.ui.components.LocalConsumeToolImport provides { toolImport = null },
+                            com.jaguar.gearbox.ui.components.LocalConsumeToolImport provides {
+                                toolImport = null
+                            },
                             com.jaguar.gearbox.ui.components.LocalWorkbenchOpener provides {
-                                userNavigation(); navController.navigate("workbench") { launchSingleTop = true }
+                                userNavigation(); navController.navigate("workbench") {
+                                launchSingleTop = true
+                            }
                             },
                             com.jaguar.gearbox.ui.components.LocalToolPresetOpener provides { inputs: Map<String, String> ->
                                 userNavigation()
-                                if (com.jaguar.gearbox.data.ToolMemoryPolicy.permitsRoute(tool.route) && com.jaguar.gearbox.data.ToolMemoryPolicy.validInputs(inputs)) {
-                                    toolImport = com.jaguar.gearbox.ui.components.ToolImport(tool.route, inputs, modeOnly = true, confirmDraftReplacement = true)
+                                if (com.jaguar.gearbox.data.ToolMemoryPolicy.permitsRoute(tool.route) && com.jaguar.gearbox.data.ToolMemoryPolicy.validInputs(
+                                        inputs
+                                    )
+                                ) {
+                                    toolImport = com.jaguar.gearbox.ui.components.ToolImport(
+                                        tool.route,
+                                        inputs,
+                                        modeOnly = true,
+                                        confirmDraftReplacement = true
+                                    )
                                 }
                             },
                             com.jaguar.gearbox.ui.components.LocalToolOperationOpener provides openOperation,
                             com.jaguar.gearbox.ui.components.LocalToolOpener provides { selected: Tool ->
-                                if (selected.route != tool.route) navigateToTool(selected, switching = true)
+                                if (selected.route != tool.route) navigateToTool(
+                                    selected,
+                                    switching = true
+                                )
                             },
                         ) { tool.content { navigateBack() } }
                     }
@@ -412,36 +485,52 @@ fun GearBoxApp(
             onDismissRequest = { pendingOperation = null },
             title = { Text(context.getString(R.string.operation_open_title, operation.label)) },
             text = { Text(context.getString(R.string.operation_mode_only_notice, selected.name)) },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = {
-                pendingOperation = null
-                // Re-resolve at the action boundary; never trust a copied/transformed mode map.
-                ToolSearchCatalog.resolveOperation(context, operation.id)?.takeIf { it.tool.route == selected.route }?.let { canonical ->
-                    val modes = canonical.operation?.modeInputs ?: return@let
-                    if (com.jaguar.gearbox.data.ToolMemoryPolicy.permitsRoute(canonical.tool.route) &&
-                        com.jaguar.gearbox.data.ToolMemoryPolicy.validInputs(modes)) {
-                        userNavigation()
-                        toolImport = com.jaguar.gearbox.ui.components.ToolImport(canonical.tool.route, modes, modeOnly = true)
-                        if (navController.currentDestination?.route != canonical.tool.route)
-                            navigateToTool(canonical.tool, switching = true)
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    pendingOperation = null
+                    // Re-resolve at the action boundary; never trust a copied/transformed mode map.
+                    ToolSearchCatalog.resolveOperation(context, operation.id)
+                        ?.takeIf { it.tool.route == selected.route }?.let { canonical ->
+                        val modes = canonical.operation?.modeInputs ?: return@let
+                        if (com.jaguar.gearbox.data.ToolMemoryPolicy.permitsRoute(canonical.tool.route) &&
+                            com.jaguar.gearbox.data.ToolMemoryPolicy.validInputs(modes)
+                        ) {
+                            userNavigation()
+                            toolImport = com.jaguar.gearbox.ui.components.ToolImport(
+                                canonical.tool.route,
+                                modes,
+                                modeOnly = true
+                            )
+                            if (navController.currentDestination?.route != canonical.tool.route)
+                                navigateToTool(canonical.tool, switching = true)
+                        }
                     }
+                }) { Text(context.getString(R.string.operation_select_mode)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { pendingOperation = null }) {
+                    Text(context.getString(R.string.operation_cancel))
                 }
-            }) { Text(context.getString(R.string.operation_select_mode)) } },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { pendingOperation = null }) {
-                Text(context.getString(R.string.operation_cancel))
-            } },
+            },
         )
     }
 }
 
 @Composable
-private fun stringForRoute(route: String?): String = androidx.compose.ui.res.stringResource(when (route) {
-    ROUTE_FAVORITES -> R.string.screen_tab_favorites
-    ROUTE_SETTINGS -> R.string.screen_tab_settings
-    else -> R.string.screen_brand_name
-})
+private fun stringForRoute(route: String?): String = androidx.compose.ui.res.stringResource(
+    when (route) {
+        ROUTE_FAVORITES -> R.string.screen_tab_favorites
+        ROUTE_SETTINGS -> R.string.screen_tab_settings
+        else -> R.string.screen_brand_name
+    }
+)
 
 @Composable
-private fun BottomNavigationBar(navController: NavController, currentRoute: String?, onUserNavigation: () -> Unit) {
+private fun BottomNavigationBar(
+    navController: NavController,
+    currentRoute: String?,
+    onUserNavigation: () -> Unit
+) {
     NavigationBar {
         tabs.forEach { tab ->
             NavigationBarItem(
@@ -457,7 +546,12 @@ private fun BottomNavigationBar(navController: NavController, currentRoute: Stri
                     }
                 },
                 label = { Text(androidx.compose.ui.res.stringResource(tab.title)) },
-                icon = { Icon(tab.icon, contentDescription = androidx.compose.ui.res.stringResource(tab.title)) },
+                icon = {
+                    Icon(
+                        tab.icon,
+                        contentDescription = androidx.compose.ui.res.stringResource(tab.title)
+                    )
+                },
             )
         }
     }

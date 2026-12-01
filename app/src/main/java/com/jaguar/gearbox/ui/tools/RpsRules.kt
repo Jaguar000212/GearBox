@@ -12,7 +12,8 @@ internal enum class RpsOutcome(val message: String) {
 internal fun rpsOutcome(player: RpsMove, computer: RpsMove): RpsOutcome = when {
     player == computer -> RpsOutcome.DRAW
     player == RpsMove.ROCK && computer == RpsMove.SCISSORS ||
-        player == RpsMove.PAPER && computer == RpsMove.ROCK ||
-        player == RpsMove.SCISSORS && computer == RpsMove.PAPER -> RpsOutcome.WIN
+            player == RpsMove.PAPER && computer == RpsMove.ROCK ||
+            player == RpsMove.SCISSORS && computer == RpsMove.PAPER -> RpsOutcome.WIN
+
     else -> RpsOutcome.LOSS
 }

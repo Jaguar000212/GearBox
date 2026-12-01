@@ -1,14 +1,19 @@
 package com.jaguar.gearbox
 
 import com.jaguar.gearbox.logic.SessionUndoRedo
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SessionUndoRedoTest {
     private fun history(steps: Int = 20, bytes: Long = 65536) =
         SessionUndoRedo<String>({ it.length.toLong() * 2 }, steps, bytes)
 
-    @Test fun roundTripSnapshotsAndBranchInvalidatesRedo() {
+    @Test
+    fun roundTripSnapshotsAndBranchInvalidatesRedo() {
         val initial = history().record("a", "b").record("b", "c")
         val undo = initial.undo("c")!!
         assertEquals("b", undo.value)
@@ -19,7 +24,9 @@ class SessionUndoRedoTest {
         assertEquals("b", undo.history.record("b", "d").undo("d")!!.value)
         assertEquals(2, initial.undoCount) // immutable originals are unchanged
     }
-    @Test fun noOpKeepsRedoAndResetErasesBothStacks() {
+
+    @Test
+    fun noOpKeepsRedoAndResetErasesBothStacks() {
         val undone = history().record("a", "b").undo("b")!!.history
         assertSame(undone, undone.record("a", "a"))
         val reset = undone.reset()
@@ -29,7 +36,9 @@ class SessionUndoRedoTest {
         assertNull(reset.undo("a"))
         assertNull(reset.redo("a"))
     }
-    @Test fun stepAndPayloadLimitsEvictOldestAndClampRequestedLimits() {
+
+    @Test
+    fun stepAndPayloadLimitsEvictOldestAndClampRequestedLimits() {
         var stack = history(100, Long.MAX_VALUE)
         repeat(30) { stack = stack.record("$it", "${it + 1}") }
         assertEquals(20, stack.undoCount)
@@ -46,14 +55,18 @@ class SessionUndoRedoTest {
         assertEquals(8L, bounded.retainedBytes)
         assertEquals(8L, bounded.undo("dd")!!.history.retainedBytes)
     }
-    @Test fun oversizedEditsClearRatherThanRetainUnboundedPayload() {
+
+    @Test
+    fun oversizedEditsClearRatherThanRetainUnboundedPayload() {
         val stack = history(bytes = 8).record("a", "b")
         assertFalse(stack.record("b", "large").canUndo)
         assertFalse(stack.record("large", "b").canUndo)
         assertFalse(history(steps = 0).record("a", "b").canUndo)
         assertFalse(SessionUndoRedo<String>({ -1 }).record("a", "b").canUndo)
     }
-    @Test fun unequalSizedUndoRedoStayWithinCombinedBudget() {
+
+    @Test
+    fun unequalSizedUndoRedoStayWithinCombinedBudget() {
         val stack = history(bytes = 10).record("a", "bb").record("bb", "cccc")
         val undone = stack.undo("cccc")!!
         assertTrue(undone.history.retainedBytes <= 10)

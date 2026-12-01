@@ -4,7 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class RpsRulesTest {
-    @Test fun allNineMatchups() {
+    @Test
+    fun allNineMatchups() {
         val expected = listOf(
             listOf(RpsOutcome.DRAW, RpsOutcome.LOSS, RpsOutcome.WIN),
             listOf(RpsOutcome.WIN, RpsOutcome.DRAW, RpsOutcome.LOSS),

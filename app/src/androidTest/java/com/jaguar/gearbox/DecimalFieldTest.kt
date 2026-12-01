@@ -18,9 +18,11 @@ import org.junit.Rule
 import org.junit.Test
 
 class DecimalFieldTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
 
-    @Test fun errorsWaitForActualFocusThenBlur() {
+    @Test
+    fun errorsWaitForActualFocusThenBlur() {
         rule.setContent {
             MaterialTheme {
                 val focus = LocalFocusManager.current

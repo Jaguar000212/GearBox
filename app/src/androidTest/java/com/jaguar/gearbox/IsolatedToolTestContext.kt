@@ -26,10 +26,12 @@ internal class IsolatedToolTestContext : ContextWrapper(
         preferenceNames += isolatedName
         return storage.getSharedPreferences(isolatedName, mode)
     }
+
     override fun getSystemService(name: String): Any? =
         if (name == Context.SHORTCUT_SERVICE) null else super.getSystemService(name)
 
-    @Composable fun Provide(content: @Composable () -> Unit) {
+    @Composable
+    fun Provide(content: @Composable () -> Unit) {
         CompositionLocalProvider(LocalContext provides this, content = content)
     }
 

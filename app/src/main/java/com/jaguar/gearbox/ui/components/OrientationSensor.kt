@@ -1,13 +1,11 @@
 package com.jaguar.gearbox.ui.components
 
 import android.content.Context
-import android.view.Surface
-import com.jaguar.gearbox.logic.DisplayGravity
-import com.jaguar.gearbox.logic.normalizedDisplayGravity
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.view.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -18,7 +16,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.jaguar.gearbox.logic.DisplayGravity
 import com.jaguar.gearbox.logic.OrientationSnapshot
+import com.jaguar.gearbox.logic.normalizedDisplayGravity
 import com.jaguar.gearbox.logic.smoothOrientation
 
 enum class OrientationStatus { WAITING, UNAVAILABLE, FAILED, UNRELIABLE, READY }
@@ -55,11 +55,15 @@ fun rememberOrientationState(): OrientationState {
             previousRotation = null
             state = OrientationState(continuity = continuity)
         }
+
         fun start() {
             if (listener != null) return
             if (manager == null || sensor == null) {
                 continuity = continuityCounter.incrementAndGet()
-                state = OrientationState(status = OrientationStatus.UNAVAILABLE, continuity = continuity)
+                state = OrientationState(
+                    status = OrientationStatus.UNAVAILABLE,
+                    continuity = continuity
+                )
                 return
             }
             val token = ++epoch
@@ -73,36 +77,58 @@ fun rememberOrientationState(): OrientationState {
                     if (!isOrientationAccuracyUsable(event.accuracy)) {
                         smoothed = null
                         continuity = continuityCounter.incrementAndGet()
-                        state = OrientationState(status = OrientationStatus.UNRELIABLE, continuity = continuity)
+                        state = OrientationState(
+                            status = OrientationStatus.UNRELIABLE,
+                            continuity = continuity
+                        )
                         return
                     }
                     try {
                         val displayRotation = context.display?.rotation ?: Surface.ROTATION_0
-                        if (previousRotation != displayRotation) { smoothed = null; continuity = continuityCounter.incrementAndGet() }
+                        if (previousRotation != displayRotation) {
+                            smoothed = null; continuity = continuityCounter.incrementAndGet()
+                        }
                         previousRotation = displayRotation
                         val matrix = FloatArray(9)
                         SensorManager.getRotationMatrixFromVector(matrix, event.values)
                         val remapped = remapDisplayRotation(matrix, displayRotation)
                         val angles = FloatArray(3)
                         SensorManager.getOrientation(remapped, angles)
-                        val gravity = normalizedDisplayGravity(remapped[6].toDouble(), remapped[7].toDouble(), remapped[8].toDouble())
+                        val gravity = normalizedDisplayGravity(
+                            remapped[6].toDouble(),
+                            remapped[7].toDouble(),
+                            remapped[8].toDouble()
+                        )
                         check(angles.all { it.isFinite() } && gravity != null)
                         val raw = OrientationSnapshot(angles[0], angles[1], angles[2])
-                        val next = smoothed?.let { smoothOrientation(it,raw) } ?: raw
+                        val next = smoothed?.let { smoothOrientation(it, raw) } ?: raw
                         smoothed = next
-                        state = OrientationState(next, OrientationStatus.READY, gravity, displayRotation, continuity)
+                        state = OrientationState(
+                            next,
+                            OrientationStatus.READY,
+                            gravity,
+                            displayRotation,
+                            continuity
+                        )
                     } catch (_: RuntimeException) {
                         smoothed = null
                         continuity = continuityCounter.incrementAndGet()
-                        state = OrientationState(status = OrientationStatus.FAILED, continuity = continuity)
+                        state = OrientationState(
+                            status = OrientationStatus.FAILED,
+                            continuity = continuity
+                        )
                     }
                 }
+
                 override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
                     if (token != epoch || listener !== this) return
                     if (!isOrientationAccuracyUsable(accuracy)) {
                         smoothed = null
                         continuity = continuityCounter.incrementAndGet()
-                        state = OrientationState(status = OrientationStatus.UNRELIABLE, continuity = continuity)
+                        state = OrientationState(
+                            status = OrientationStatus.UNRELIABLE,
+                            continuity = continuity
+                        )
                     } else if (state.status != OrientationStatus.READY) {
                         smoothed = null
                         state = OrientationState(continuity = continuity)
@@ -110,11 +136,18 @@ fun rememberOrientationState(): OrientationState {
                 }
             }
             listener = callback
-            if (!runCatching { manager.registerListener(callback,sensor,SensorManager.SENSOR_DELAY_UI) }.getOrDefault(false)) {
+            if (!runCatching {
+                    manager.registerListener(
+                        callback,
+                        sensor,
+                        SensorManager.SENSOR_DELAY_UI
+                    )
+                }.getOrDefault(false)) {
                 stop()
                 state = OrientationState(status = OrientationStatus.FAILED, continuity = continuity)
             }
         }
+
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_START -> start()
@@ -138,12 +171,21 @@ internal fun isOrientationAccuracyUsable(accuracy: Int): Boolean =
 /** Display X points right, display Y toward the top; Z points out of the screen. */
 internal fun remapDisplayRotation(matrix: FloatArray, rotation: Int): FloatArray {
     require(matrix.size == 9 && matrix.all { it.isFinite() })
-    val axes = when(rotation) {
+    val axes = when (rotation) {
         Surface.ROTATION_0 -> SensorManager.AXIS_X to SensorManager.AXIS_Y
         Surface.ROTATION_90 -> SensorManager.AXIS_Y to SensorManager.AXIS_MINUS_X
         Surface.ROTATION_180 -> SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Y
         Surface.ROTATION_270 -> SensorManager.AXIS_MINUS_Y to SensorManager.AXIS_X
         else -> error("Unsupported display rotation")
     }
-    return FloatArray(9).also { check(SensorManager.remapCoordinateSystem(matrix, axes.first, axes.second, it)) }
+    return FloatArray(9).also {
+        check(
+            SensorManager.remapCoordinateSystem(
+                matrix,
+                axes.first,
+                axes.second,
+                it
+            )
+        )
+    }
 }

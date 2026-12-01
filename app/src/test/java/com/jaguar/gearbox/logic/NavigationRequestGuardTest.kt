@@ -4,11 +4,13 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import org.junit.Assert.*
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NavigationRequestGuardTest {
-    @Test fun newerIntentAndManualNavigationInvalidateOlderRequests() {
+    @Test
+    fun newerIntentAndManualNavigationInvalidateOlderRequests() {
         val guard = NavigationRequestGuard()
         val first = guard.begin()
         assertTrue(guard.isCurrent(first))
@@ -19,7 +21,8 @@ class NavigationRequestGuardTest {
         assertFalse(guard.isCurrent(second))
     }
 
-    @Test fun manualNavigationWhileAnIntentAwaitsIoPreventsLateNavigation() = runBlocking {
+    @Test
+    fun manualNavigationWhileAnIntentAwaitsIoPreventsLateNavigation() = runBlocking {
         val guard = NavigationRequestGuard()
         val request = guard.begin()
         val started = CompletableDeferred<Unit>()

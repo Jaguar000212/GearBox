@@ -1,22 +1,9 @@
 package com.jaguar.gearbox.ui.tools
 
-import androidx.compose.ui.res.stringResource
-import com.jaguar.gearbox.R
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.platform.LocalContext
-import com.jaguar.gearbox.ui.components.ResultCard
-import com.jaguar.gearbox.ui.components.DecimalField
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,14 +11,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.logic.formatTrimmed
 import com.jaguar.gearbox.ui.components.AdaptiveToolLayout
+import com.jaguar.gearbox.ui.components.CompactChoiceSelector
+import com.jaguar.gearbox.ui.components.DecimalField
+import com.jaguar.gearbox.ui.components.ResultCard
 import com.jaguar.gearbox.ui.components.ToolActions
 import com.jaguar.gearbox.ui.components.ToolScaffold
-import com.jaguar.gearbox.ui.components.CompactChoiceSelector
 import com.jaguar.gearbox.ui.components.rememberToolHistory
 import kotlin.math.PI
 import kotlin.math.sqrt
@@ -56,14 +47,21 @@ fun GeometryCalculatorScreen(onNavigateBack: () -> Unit) {
 
     val history = rememberToolHistory(
         route = Tools.ROUTE_GEOMETRY,
-        inputs = mapOf("shape" to shape, "field1" to field1, "field2" to field2, "field3" to field3),
+        inputs = mapOf(
+            "shape" to shape,
+            "field1" to field1,
+            "field2" to field2,
+            "field3" to field3
+        ),
         output = computeResult(context, selectedShape, field1, field2, field3),
         modeInputs = mapOf("shape" to shape),
         onRestoreMode = { saved ->
-            shape = Shape.entries.firstOrNull { it.name == saved["shape"] }?.name ?: Shape.CIRCLE.name
+            shape =
+                Shape.entries.firstOrNull { it.name == saved["shape"] }?.name ?: Shape.CIRCLE.name
         },
         onRestore = { saved ->
-            shape = Shape.entries.firstOrNull { it.name == saved["shape"] }?.name ?: Shape.CIRCLE.name
+            shape =
+                Shape.entries.firstOrNull { it.name == saved["shape"] }?.name ?: Shape.CIRCLE.name
             field1 = saved["field1"] ?: ""
             field2 = saved["field2"] ?: ""
             field3 = saved["field3"] ?: ""
@@ -78,12 +76,22 @@ fun GeometryCalculatorScreen(onNavigateBack: () -> Unit) {
     ) {
         AdaptiveToolLayout(input = {
             CompactChoiceSelector(
-                label = context.getString(R.string.calc_shape), selected = selectedShape, choices = Shape.entries,
-                choiceLabel = { context.getString(it.label) }, onSelect = { if (shape != it.name) { field1 = ""; field2 = ""; field3 = "" }; shape = it.name },
+                label = context.getString(R.string.calc_shape),
+                selected = selectedShape,
+                choices = Shape.entries,
+                choiceLabel = { context.getString(it.label) },
+                onSelect = {
+                    if (shape != it.name) {
+                        field1 = ""; field2 = ""; field3 = ""
+                    }; shape = it.name
+                },
             )
 
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.calc_use_the_same_unit_for_every_measurement_area_is_in_squa), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.calc_use_the_same_unit_for_every_measurement_area_is_in_squa),
+                style = MaterialTheme.typography.bodyMedium
+            )
             Spacer(Modifier.height(16.dp))
 
             when (selectedShape) {
@@ -117,22 +125,41 @@ fun GeometryCalculatorScreen(onNavigateBack: () -> Unit) {
             }
             if (result != null) {
                 Spacer(Modifier.height(20.dp))
-                Text(context.getString(R.string.calc_1_s_results, context.getString(selectedShape.label)), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    context.getString(
+                        R.string.calc_1_s_results,
+                        context.getString(selectedShape.label)
+                    ), style = MaterialTheme.typography.titleMedium
+                )
                 Spacer(Modifier.height(8.dp))
-                val summary = context.getString(R.string.calc_1_s_n_2_s_nmeasurements_use_a_common_input_unit, context.getString(selectedShape.label), result)
-                ResultCard(text = result, textStyle = MaterialTheme.typography.headlineSmall,
-                    onCopy = { context.copyToClipboard(context.getString(R.string.calc_geometry), summary) },
+                val summary = context.getString(
+                    R.string.calc_1_s_n_2_s_nmeasurements_use_a_common_input_unit,
+                    context.getString(selectedShape.label),
+                    result
+                )
+                ResultCard(
+                    text = result, textStyle = MaterialTheme.typography.headlineSmall,
+                    onCopy = {
+                        context.copyToClipboard(
+                            context.getString(R.string.calc_geometry),
+                            summary
+                        )
+                    },
                     onShare = { context.shareText(summary) })
             } else if (requiredFieldsFilled) {
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = context.getString(R.string.calc_enter_valid_positive_measurements) + if (selectedShape == Shape.TRIANGLE) context.getString(R.string.calc_that_form_a_valid_triangle) else ".",
+                    text = context.getString(R.string.calc_enter_valid_positive_measurements) + if (selectedShape == Shape.TRIANGLE) context.getString(
+                        R.string.calc_that_form_a_valid_triangle
+                    ) else ".",
                     color = MaterialTheme.colorScheme.error,
                 )
             }
             Spacer(Modifier.height(8.dp))
-            ToolActions(onClear = { field1 = ""; field2 = ""; field3 = "" },
-                clearEnabled = field1.isNotEmpty() || field2.isNotEmpty() || field3.isNotEmpty())
+            ToolActions(
+                onClear = { field1 = ""; field2 = ""; field3 = "" },
+                clearEnabled = field1.isNotEmpty() || field2.isNotEmpty() || field3.isNotEmpty()
+            )
         })
     }
 }
@@ -140,13 +167,21 @@ fun GeometryCalculatorScreen(onNavigateBack: () -> Unit) {
 @Composable
 private fun NumberField(label: String, value: String, onValueChange: (String) -> Unit) {
     val context = LocalContext.current
-    DecimalField(value = value, onValueChange = onValueChange, label = label,
+    DecimalField(
+        value = value, onValueChange = onValueChange, label = label,
         placeholder = context.getString(R.string.calc_e_g_5), errorText = if (value.isNotBlank() &&
-            (value.toDoubleOrNull()?.let { it.isFinite() && it > 0 } != true)) context.getString(R.string.calc_enter_a_positive_measurement) else null)
+            (value.toDoubleOrNull()?.let { it.isFinite() && it > 0 } != true)
+        ) context.getString(R.string.calc_enter_a_positive_measurement) else null)
 
 }
 
-private fun computeResult(context: android.content.Context, shape: Shape, f1: String, f2: String, f3: String): String? {
+private fun computeResult(
+    context: android.content.Context,
+    shape: Shape,
+    f1: String,
+    f2: String,
+    f3: String
+): String? {
     fun fmt(value: Double) = formatTrimmed(value, decimals = 4)
 
     return when (shape) {
@@ -156,7 +191,11 @@ private fun computeResult(context: android.content.Context, shape: Shape, f1: St
             val area = PI * r * r
             val circumference = 2 * PI * r
             if (!area.isFinite() || area <= 0 || !circumference.isFinite()) return null
-            context.getString(R.string.calc_area_1_s_square_units_ncircumference_2_s_units, fmt(area), fmt(circumference))
+            context.getString(
+                R.string.calc_area_1_s_square_units_ncircumference_2_s_units,
+                fmt(area),
+                fmt(circumference)
+            )
         }
 
         Shape.RECTANGLE -> {
@@ -166,7 +205,11 @@ private fun computeResult(context: android.content.Context, shape: Shape, f1: St
             val area = w * h
             val perimeter = 2 * (w + h)
             if (!area.isFinite() || area <= 0 || !perimeter.isFinite()) return null
-            context.getString(R.string.calc_area_1_s_square_units_nperimeter_2_s_units, fmt(area), fmt(perimeter))
+            context.getString(
+                R.string.calc_area_1_s_square_units_nperimeter_2_s_units,
+                fmt(area),
+                fmt(perimeter)
+            )
         }
 
         Shape.TRIANGLE -> {
@@ -179,7 +222,11 @@ private fun computeResult(context: android.content.Context, shape: Shape, f1: St
             val s = perimeter / 2
             val area = sqrt(s * (s - a) * (s - b) * (s - c))
             if (!area.isFinite() || area <= 0 || !perimeter.isFinite()) return null
-            context.getString(R.string.calc_area_1_s_square_units_nperimeter_2_s_units, fmt(area), fmt(perimeter))
+            context.getString(
+                R.string.calc_area_1_s_square_units_nperimeter_2_s_units,
+                fmt(area),
+                fmt(perimeter)
+            )
         }
     }
 }

@@ -26,9 +26,19 @@ fun SensitiveTextShareDialog(
         onDismissRequest = onDismiss,
         title = { Text(context.getString(com.jaguar.gearbox.R.string.shared_review_before_sharing)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(disclosure ?: context.getString(com.jaguar.gearbox.R.string.shared_the_external_app_you_choose_will_receive_this_text_it_may_contain_secr))
-                Text(previewLabel ?: context.getString(com.jaguar.gearbox.R.string.shared_text_to_share), style = MaterialTheme.typography.titleSmall)
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    disclosure
+                        ?: context.getString(com.jaguar.gearbox.R.string.shared_the_external_app_you_choose_will_receive_this_text_it_may_contain_secr)
+                )
+                Text(
+                    previewLabel
+                        ?: context.getString(com.jaguar.gearbox.R.string.shared_text_to_share),
+                    style = MaterialTheme.typography.titleSmall
+                )
                 Text(text)
             }
         },

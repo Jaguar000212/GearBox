@@ -2,7 +2,8 @@ package com.jaguar.gearbox.data
 
 /** Bounded inert editor inputs. Parsing this envelope never evaluates or executes expression text. */
 data class ScientificSnapshot(val expression: String, val angleMode: String) {
-    fun toInputs(): Map<String, String> = mapOf("expression" to expression, "angleMode" to angleMode)
+    fun toInputs(): Map<String, String> =
+        mapOf("expression" to expression, "angleMode" to angleMode)
 }
 
 /** Arithmetic syntax/domain validation remains with the bounded scientific engine on Calculate or

@@ -2,8 +2,6 @@ package com.jaguar.gearbox.ui.screens
 
 import android.content.Intent
 import android.os.Build
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -21,33 +21,32 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
-import com.jaguar.gearbox.data.RecentToolsStore
-import com.jaguar.gearbox.data.LaunchScreen
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.jaguar.gearbox.R
+import com.jaguar.gearbox.data.LaunchScreen
+import com.jaguar.gearbox.data.RecentToolsStore
 import com.jaguar.gearbox.ui.theme.ThemeMode
 
 private const val GITHUB_USERNAME = "Jaguar000212"
@@ -82,15 +81,28 @@ fun SettingsScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
     ) {
-        Text(context.getString(R.string.screen_make_it_yours), style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp))
-        Text(context.getString(R.string.screen_your_toolbox_your_preferences_history_presets_and_workbench_saves),
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp))
+        Text(
+            context.getString(R.string.screen_make_it_yours),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
+        )
+        Text(
+            context.getString(R.string.screen_your_toolbox_your_preferences_history_presets_and_workbench_saves),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
         SectionHeader(stringResource(R.string.launch_section))
         ListItem(
             headlineContent = { Text(stringResource(R.string.launch_screen_title)) },
-            supportingContent = { Text(stringResource(R.string.launch_screen_summary, launchLabel(launchScreen))) },
+            supportingContent = {
+                Text(
+                    stringResource(
+                        R.string.launch_screen_summary,
+                        launchLabel(launchScreen)
+                    )
+                )
+            },
             modifier = Modifier.clickable { showLaunchChoice = true },
         )
         HorizontalDivider()
@@ -144,7 +156,14 @@ fun SettingsScreen(
         SectionHeader(context.getString(R.string.screen_about))
         ListItem(
             headlineContent = { Text(context.getString(R.string.screen_brand_name)) },
-            supportingContent = { Text(context.getString(R.string.screen_version_1_s, versionName)) },
+            supportingContent = {
+                Text(
+                    context.getString(
+                        R.string.screen_version_1_s,
+                        versionName
+                    )
+                )
+            },
             leadingContent = { Icon(Icons.Filled.Info, contentDescription = null) },
         )
         GitHubCredit(username = GITHUB_USERNAME, profileUrl = GITHUB_PROFILE_URL)
@@ -157,17 +176,30 @@ fun SettingsScreen(
             text = {
                 Column(Modifier.selectableGroup()) {
                     ThemeMode.entries.forEach { mode ->
-                        Row(Modifier.fillMaxWidth().selectable(
-                            selected = themeMode == mode, role = Role.RadioButton,
-                            onClick = { onThemeModeChange(mode); showThemeChoice = false },
-                        ).padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = themeMode == mode, role = Role.RadioButton,
+                                    onClick = { onThemeModeChange(mode); showThemeChoice = false },
+                                )
+                                .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             RadioButton(selected = themeMode == mode, onClick = null)
-                            Text(context.getString(mode.labelResource()), Modifier.padding(start = 12.dp))
+                            Text(
+                                context.getString(mode.labelResource()),
+                                Modifier.padding(start = 12.dp)
+                            )
                         }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showThemeChoice = false }) { Text(context.getString(R.string.screen_close)) } },
+            confirmButton = {
+                TextButton(onClick = {
+                    showThemeChoice = false
+                }) { Text(context.getString(R.string.screen_close)) }
+            },
         )
     }
     if (showLaunchChoice) {
@@ -179,11 +211,16 @@ fun SettingsScreen(
                     Text(stringResource(R.string.launch_screen_help))
                     LaunchScreen.entries.forEach { screen ->
                         Row(
-                            modifier = Modifier.fillMaxWidth()
-                                .selectable(selected = screen == launchScreen, role = Role.RadioButton) {
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = screen == launchScreen,
+                                    role = Role.RadioButton
+                                ) {
                                     onLaunchScreenChange(screen)
                                     showLaunchChoice = false
-                                }.padding(vertical = 12.dp),
+                                }
+                                .padding(vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RadioButton(selected = screen == launchScreen, onClick = null)
@@ -269,7 +306,10 @@ internal fun WidgetDiscoveryPreference() {
         onDismissRequest = { open = false },
         title = { Text(context.getString(R.string.screen_home_screen_widgets)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Text(context.getString(R.string.screen_counter_view_and_change_the_same_count_used_in_the_app))
                 Text(context.getString(R.string.screen_timer_stopwatch_view_the_selected_clock_and_use_its_controls_the))
                 Text(context.getString(R.string.screen_to_add_one_long_press_an_empty_area_of_your_android_home_screen_c))
@@ -277,7 +317,11 @@ internal fun WidgetDiscoveryPreference() {
                 Text(context.getString(R.string.screen_this_guide_does_not_add_a_widget_or_change_any_running_clock_widg))
             }
         },
-        confirmButton = { TextButton(onClick = { open = false }) { Text(context.getString(R.string.screen_got_it)) } },
+        confirmButton = {
+            TextButton(onClick = {
+                open = false
+            }) { Text(context.getString(R.string.screen_got_it)) }
+        },
     )
 }
 
@@ -301,6 +345,10 @@ internal fun QuickTileDiscoveryPreference() {
         onDismissRequest = { open = false },
         title = { Text(stringResource(R.string.quick_tile_settings_title)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(stringResource(R.string.quick_tile_manual_help)) } },
-        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.screen_got_it)) } },
+        confirmButton = {
+            TextButton(onClick = {
+                open = false
+            }) { Text(stringResource(R.string.screen_got_it)) }
+        },
     )
 }

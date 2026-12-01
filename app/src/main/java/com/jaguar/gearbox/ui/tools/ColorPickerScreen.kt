@@ -18,23 +18,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BookmarkAdd
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import com.jaguar.gearbox.ui.components.ToolActions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -43,27 +39,30 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.semantics
-import com.jaguar.gearbox.R
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.SimplePrefsStore
 import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.logic.hslToRgb
 import com.jaguar.gearbox.logic.parseHex
 import com.jaguar.gearbox.logic.rgbToHsl
 import com.jaguar.gearbox.ui.components.StringListSaver
+import com.jaguar.gearbox.ui.components.ToolActions
 import com.jaguar.gearbox.ui.components.ToolScaffold
-import com.jaguar.gearbox.ui.components.rememberToolHistory
 import com.jaguar.gearbox.ui.components.ValueRow
+import com.jaguar.gearbox.ui.components.rememberToolHistory
 import kotlin.math.roundToInt
 
 private const val MAX_RECENT_COLORS = 8
@@ -117,14 +116,19 @@ fun ColorPickerScreen(onNavigateBack: () -> Unit) {
 
     val rgbText = "rgb(${red.roundToInt()}, ${green.roundToInt()}, ${blue.roundToInt()})"
     val hslText = "hsl(${hsl.first}, ${hsl.second}%, ${hsl.third}%)"
-    val history = rememberToolHistory(Tools.ROUTE_COLOR_PICKER, mapOf("hex" to hex),
+    val history = rememberToolHistory(
+        Tools.ROUTE_COLOR_PICKER, mapOf("hex" to hex),
         if (parseHex(hexInput) != null) "$hex\n$rgbText\n$hslText" else null,
-        onRestore = { saved -> parseHex(saved["hex"].orEmpty())?.let { (r, g, b) ->
-            red = r.toFloat(); green = g.toFloat(); blue = b.toFloat()
-            hexInput = saved.getValue("hex"); hexError = ""
-            resetHslDraft(r, g, b)
-        } }, modeInputs = mapOf("view" to view),
-        onRestoreMode = { saved -> view = saved["view"]?.takeIf { it in listOf("HEX", "RGB", "HSL") } ?: "HEX" })
+        onRestore = { saved ->
+            parseHex(saved["hex"].orEmpty())?.let { (r, g, b) ->
+                red = r.toFloat(); green = g.toFloat(); blue = b.toFloat()
+                hexInput = saved.getValue("hex"); hexError = ""
+                resetHslDraft(r, g, b)
+            }
+        }, modeInputs = mapOf("view" to view),
+        onRestoreMode = { saved ->
+            view = saved["view"]?.takeIf { it in listOf("HEX", "RGB", "HSL") } ?: "HEX"
+        })
     ToolScaffold(
         title = stringResource(R.string.color_picker_title),
         icon = Tools.byRoute(Tools.ROUTE_COLOR_PICKER)!!.icon,
@@ -151,13 +155,19 @@ fun ColorPickerScreen(onNavigateBack: () -> Unit) {
                     savedNotice = context.getString(R.string.color_saved_notice, hex)
                 },
             ) {
-                Icon(Icons.Filled.BookmarkAdd, contentDescription = stringResource(R.string.color_save, hex))
+                Icon(
+                    Icons.Filled.BookmarkAdd,
+                    contentDescription = stringResource(R.string.color_save, hex)
+                )
             }
         }
 
         if (recentColors.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.color_saved_palette), style = MaterialTheme.typography.labelLarge)
+            Text(
+                stringResource(R.string.color_saved_palette),
+                style = MaterialTheme.typography.labelLarge
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -167,7 +177,8 @@ fun ColorPickerScreen(onNavigateBack: () -> Unit) {
                 recentColors.forEach { savedHex ->
                     val parsed = parseHex(savedHex)
                     if (parsed != null) {
-                        val swatchDescription = stringResource(R.string.color_saved_swatch, savedHex)
+                        val swatchDescription =
+                            stringResource(R.string.color_saved_swatch, savedHex)
                         val selectLabel = stringResource(R.string.color_select_swatch, savedHex)
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -187,11 +198,19 @@ fun ColorPickerScreen(onNavigateBack: () -> Unit) {
                                 },
                         ) {
                             Box(
-                                Modifier.size(48.dp)
-                                    .background(Color(parsed.first / 255f, parsed.second / 255f, parsed.third / 255f), CircleShape)
+                                Modifier
+                                    .size(48.dp)
+                                    .background(
+                                        Color(
+                                            parsed.first / 255f,
+                                            parsed.second / 255f,
+                                            parsed.third / 255f
+                                        ), CircleShape
+                                    )
                                     .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
                             )
-                            Text(savedHex, style = MaterialTheme.typography.labelSmall,
+                            Text(
+                                savedHex, style = MaterialTheme.typography.labelSmall,
                                 modifier = Modifier.clearAndSetSemantics { })
                         }
                     }
@@ -206,54 +225,77 @@ fun ColorPickerScreen(onNavigateBack: () -> Unit) {
             }
         }
         fun updateDraft() {
-            hexInput = String.format("#%02X%02X%02X", red.roundToInt(), green.roundToInt(), blue.roundToInt())
+            hexInput = String.format(
+                "#%02X%02X%02X",
+                red.roundToInt(),
+                green.roundToInt(),
+                blue.roundToInt()
+            )
             hexError = ""
         }
         if (view == "RGB") {
-        ColorSlider(stringResource(R.string.color_red), red) { red = it; updateDraft() }
-        ColorSlider(stringResource(R.string.color_green), green) { green = it; updateDraft() }
-        ColorSlider(stringResource(R.string.color_blue), blue) { blue = it; updateDraft() }
+            ColorSlider(stringResource(R.string.color_red), red) { red = it; updateDraft() }
+            ColorSlider(stringResource(R.string.color_green), green) { green = it; updateDraft() }
+            ColorSlider(stringResource(R.string.color_blue), blue) { blue = it; updateDraft() }
 
-        Spacer(Modifier.height(16.dp))
-        HorizontalDivider()
-        Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(16.dp))
+            HorizontalDivider()
+            Spacer(Modifier.height(16.dp))
 
         }
         if (view == "HEX") {
-        OutlinedTextField(
-            value = hexInput,
-            onValueChange = { value ->
-                hexInput = value
-                val parsed = parseHex(value)
-                if (parsed != null) {
-                    red = parsed.first.toFloat()
-                    green = parsed.second.toFloat()
-                    blue = parsed.third.toFloat()
-                }
-                // Don't flag an error while the user is still mid-keystroke (e.g. "#FF0" on the
-                // way to "#FF0000") - only validate once the field loses focus, below.
-                hexError = ""
-            },
-            label = { Text(stringResource(R.string.color_hex)) },
-            isError = hexError.isNotEmpty(),
-            supportingText = { Text(hexError.ifEmpty { stringResource(R.string.color_draft_help) }) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("colorHexInput")
-                .onFocusChanged { focusState ->
-                    if (!focusState.isFocused && hexInput.isNotBlank() && parseHex(hexInput) == null) {
-                        hexError = context.getString(R.string.color_hex_error)
+            OutlinedTextField(
+                value = hexInput,
+                onValueChange = { value ->
+                    hexInput = value
+                    val parsed = parseHex(value)
+                    if (parsed != null) {
+                        red = parsed.first.toFloat()
+                        green = parsed.second.toFloat()
+                        blue = parsed.third.toFloat()
                     }
+                    // Don't flag an error while the user is still mid-keystroke (e.g. "#FF0" on the
+                    // way to "#FF0000") - only validate once the field loses focus, below.
+                    hexError = ""
                 },
-        )
+                label = { Text(stringResource(R.string.color_hex)) },
+                isError = hexError.isNotEmpty(),
+                supportingText = { Text(hexError.ifEmpty { stringResource(R.string.color_draft_help) }) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("colorHexInput")
+                    .onFocusChanged { focusState ->
+                        if (!focusState.isFocused && hexInput.isNotBlank() && parseHex(hexInput) == null) {
+                            hexError = context.getString(R.string.color_hex_error)
+                        }
+                    },
+            )
 
-        Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(16.dp))
         }
         if (view == "HSL") {
-            Text(context.getString(R.string.special_edit_hsl_then_apply_preview_history_palette_copy_and_share_use_th), style = MaterialTheme.typography.bodySmall)
-            HslField(context.getString(R.string.special_hue_0_360), "colorHueInput", hueInput, hslError) { hueInput = it; hslError = false }
-            HslField(context.getString(R.string.special_saturation_0_100), "colorSaturationInput", saturationInput, hslError) { saturationInput = it; hslError = false }
-            HslField(context.getString(R.string.special_lightness_0_100), "colorLightnessInput", lightnessInput, hslError) { lightnessInput = it; hslError = false }
+            Text(
+                context.getString(R.string.special_edit_hsl_then_apply_preview_history_palette_copy_and_share_use_th),
+                style = MaterialTheme.typography.bodySmall
+            )
+            HslField(
+                context.getString(R.string.special_hue_0_360),
+                "colorHueInput",
+                hueInput,
+                hslError
+            ) { hueInput = it; hslError = false }
+            HslField(
+                context.getString(R.string.special_saturation_0_100),
+                "colorSaturationInput",
+                saturationInput,
+                hslError
+            ) { saturationInput = it; hslError = false }
+            HslField(
+                context.getString(R.string.special_lightness_0_100),
+                "colorLightnessInput",
+                lightnessInput,
+                hslError
+            ) { lightnessInput = it; hslError = false }
             OutlinedButton(onClick = {
                 val parsed = hueInput.trim().toDoubleOrNull()?.let { h ->
                     saturationInput.trim().toDoubleOrNull()?.let { s ->
@@ -262,14 +304,20 @@ fun ColorPickerScreen(onNavigateBack: () -> Unit) {
                 }
                 if (parsed == null) hslError = true
                 else {
-                    red = parsed.first.toFloat(); green = parsed.second.toFloat(); blue = parsed.third.toFloat()
+                    red = parsed.first.toFloat(); green = parsed.second.toFloat(); blue =
+                        parsed.third.toFloat()
                     updateDraft()
                     hslError = false
                 }
             }) { Text(context.getString(R.string.special_apply_hsl)) }
-            if (hslError) Text(context.getString(R.string.special_enter_finite_numbers_hue_0_360_saturation_and_lightness_0_100_use),
-                color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            Text(context.getString(R.string.special_360_equals_0_colors_are_rounded_to_8_bit_rgb_displayed_hsl_is_rou), style = MaterialTheme.typography.bodySmall)
+            if (hslError) Text(
+                context.getString(R.string.special_enter_finite_numbers_hue_0_360_saturation_and_lightness_0_100_use),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            Text(
+                context.getString(R.string.special_360_equals_0_colors_are_rounded_to_8_bit_rgb_displayed_hsl_is_rou),
+                style = MaterialTheme.typography.bodySmall
+            )
             Spacer(Modifier.height(16.dp))
         }
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -282,8 +330,12 @@ fun ColorPickerScreen(onNavigateBack: () -> Unit) {
                     "RGB" -> ColorValue(stringResource(R.string.color_rgb), rgbText)
                     "HSL" -> {
                         ColorValue(stringResource(R.string.color_hsl), hslText)
-                        Text(context.getString(R.string.special_equivalent_hsl_of_the_applied_color), style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            context.getString(R.string.special_equivalent_hsl_of_the_applied_color),
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
+
                     else -> ColorValue(stringResource(R.string.color_hex), hex)
                 }
             }
@@ -291,14 +343,23 @@ fun ColorPickerScreen(onNavigateBack: () -> Unit) {
 
         Spacer(Modifier.height(12.dp))
         ToolActions(
-            onCopy = { context.copyToClipboard(context.getString(R.string.color_copy_label), "$hex\n$rgbText\n$hslText") },
+            onCopy = {
+                context.copyToClipboard(
+                    context.getString(R.string.color_copy_label),
+                    "$hex\n$rgbText\n$hslText"
+                )
+            },
             onShare = { context.shareText("$hex\n$rgbText\n$hslText") },
         )
         if (savedNotice.isNotEmpty()) {
             Text(savedNotice, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
         Spacer(Modifier.height(20.dp))
-        com.jaguar.gearbox.ui.components.ColorInspection(red.roundToInt(), green.roundToInt(), blue.roundToInt())
+        com.jaguar.gearbox.ui.components.ColorInspection(
+            red.roundToInt(),
+            green.roundToInt(),
+            blue.roundToInt()
+        )
         Spacer(Modifier.height(20.dp))
         com.jaguar.gearbox.ui.components.LocalImageColorSampler { r, g, b ->
             red = r.toFloat(); green = g.toFloat(); blue = b.toFloat()
@@ -329,14 +390,25 @@ private fun ColorSlider(label: String, value: Float, onValueChange: (Float) -> U
         Text(label, style = MaterialTheme.typography.bodyMedium)
         Text(value.roundToInt().toString(), style = MaterialTheme.typography.bodyMedium)
     }
-    Slider(value = value, onValueChange = onValueChange, valueRange = 0f..255f,
+    Slider(
+        value = value, onValueChange = onValueChange, valueRange = 0f..255f,
         modifier = Modifier.semantics { contentDescription = label })
 }
 
 @Composable
-private fun HslField(label: String, tag: String, value: String, isError: Boolean, onChange: (String) -> Unit) {
-    OutlinedTextField(value = value, onValueChange = onChange, label = { Text(label) },
+private fun HslField(
+    label: String,
+    tag: String,
+    value: String,
+    isError: Boolean,
+    onChange: (String) -> Unit
+) {
+    OutlinedTextField(
+        value = value, onValueChange = onChange, label = { Text(label) },
         singleLine = true, isError = isError,
         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
-        modifier = Modifier.fillMaxWidth().testTag(tag))
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(tag)
+    )
 }

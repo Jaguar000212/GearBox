@@ -12,10 +12,12 @@ import com.google.zxing.qrcode.QRCodeWriter
 fun generateQrMatrix(text: String, size: Int = 512): BitMatrix? {
     if (text.isEmpty() || size <= 0) return null
     return runCatching {
-        QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size, mapOf(
-            // Include the quiet zone in the bitmap itself, including exported PNGs.
-            EncodeHintType.MARGIN to 4,
-            EncodeHintType.CHARACTER_SET to "UTF-8",
-        ))
+        QRCodeWriter().encode(
+            text, BarcodeFormat.QR_CODE, size, size, mapOf(
+                // Include the quiet zone in the bitmap itself, including exported PNGs.
+                EncodeHintType.MARGIN to 4,
+                EncodeHintType.CHARACTER_SET to "UTF-8",
+            )
+        )
     }.getOrNull()
 }

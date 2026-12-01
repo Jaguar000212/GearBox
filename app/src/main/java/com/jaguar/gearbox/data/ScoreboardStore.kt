@@ -16,7 +16,8 @@ data class ScorePlayer(val name: String, val score: Int)
  * `rememberSaveable` (which is lost once the process is killed from Recents rather than merely
  * rotated), this survives fully closing and reopening the app — the point of a scoreboard.
  */
-class ScoreboardStore(context: Context, private val key: String,
+class ScoreboardStore(
+    context: Context, private val key: String,
     private val sessionPolicy: GameSessionPolicy = GameSessionPolicy(context),
 ) {
 

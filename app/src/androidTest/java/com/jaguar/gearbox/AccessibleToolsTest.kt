@@ -3,12 +3,9 @@ package com.jaguar.gearbox
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
-import java.io.File
-import java.util.UUID
-import org.junit.After
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -23,11 +20,15 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jaguar.gearbox.ui.tools.ColorPickerScreen
 import com.jaguar.gearbox.ui.tools.TicTacToeScreen
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
+import java.util.UUID
 
 class AccessibleToolsTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
     private val base = InstrumentationRegistry.getInstrumentation().targetContext
     private val prefix = "accessible_tools_${UUID.randomUUID()}_"
     private val directory = File(base.cacheDir, prefix)
@@ -37,12 +38,15 @@ class AccessibleToolsTest {
         override fun getSharedPreferences(name: String, mode: Int): SharedPreferences =
             base.getSharedPreferences(prefix + name, mode)
     }
-    @After fun cleanup() {
+
+    @After
+    fun cleanup() {
         directory.deleteRecursively()
         base.deleteSharedPreferences(prefix + "gearbox_prefs")
     }
 
-    @Test fun allNineCellsHavePositionsAndWinningCellsAreDisabled() {
+    @Test
+    fun allNineCellsHavePositionsAndWinningCellsAreDisabled() {
         rule.setContent {
             CompositionLocalProvider(LocalContext provides isolated) { MaterialTheme { TicTacToeScreen {} } }
         }
@@ -57,11 +61,17 @@ class AccessibleToolsTest {
         rule.onNodeWithText("X wins!").assertExists()
         rule.onNodeWithTag("tic_cell_0")
             .assertIsNotEnabled()
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "X, winning cell"))
+            .assert(
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.StateDescription,
+                    "X, winning cell"
+                )
+            )
         rule.onNodeWithTag("tic_cell_8").assertIsNotEnabled()
     }
 
-    @Test fun savedSwatchHasHexNameAndSlidersHaveChannelNames() {
+    @Test
+    fun savedSwatchHasHexNameAndSlidersHaveChannelNames() {
         rule.setContent {
             CompositionLocalProvider(LocalContext provides isolated) { MaterialTheme { ColorPickerScreen {} } }
         }

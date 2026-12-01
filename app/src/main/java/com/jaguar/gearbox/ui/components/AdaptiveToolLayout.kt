@@ -1,6 +1,11 @@
 package com.jaguar.gearbox.ui.components
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -22,8 +27,12 @@ fun AdaptiveToolLayout(
     BoxWithConstraints(modifier.fillMaxWidth()) {
         if (useSideBySideToolLayout(maxWidth.value, fontScale)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                Column(Modifier.weight(1f).semantics { isTraversalGroup = true }, content = input)
-                Column(Modifier.weight(1f).semantics { isTraversalGroup = true }, content = result)
+                Column(Modifier
+                    .weight(1f)
+                    .semantics { isTraversalGroup = true }, content = input)
+                Column(Modifier
+                    .weight(1f)
+                    .semantics { isTraversalGroup = true }, content = result)
             }
         } else {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {

@@ -108,8 +108,14 @@
     <string name="special_millimeter_division">1 mm</string>
     <string name="special_inch_division">1/16 inch</string>
     <string name="special_ruler_snapshot">Estimated ruler scale: %1$s, %2$s subdivisions. Based on device-reported density. This captures the scale setup, not an object measurement. Verify against a physical ruler.</string>
-    <plurals name="special_password_length"><item quantity="one">%1$d character · Customize</item><item quantity="other">%1$d characters · Customize</item></plurals>
-    <plurals name="special_password_types"><item quantity="one">%1$d character type enabled</item><item quantity="other">%1$d character types enabled</item></plurals>
+    <plurals name="special_password_length">
+        <item quantity="one">%1$d character · Customize</item>
+        <item quantity="other">%1$d characters · Customize</item>
+    </plurals>
+    <plurals name="special_password_types">
+        <item quantity="one">%1$d character type enabled</item>
+        <item quantity="other">%1$d character types enabled</item>
+    </plurals>
     <string name="special_strength_unavailable">Unavailable</string>
     <string name="special_strength_weak">Weak</string>
     <string name="special_strength_medium">Medium</string>

@@ -10,15 +10,18 @@ import org.junit.Rule
 import org.junit.Test
 
 class OrientationStatusTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
 
-    @Test fun missingSensorIsNotAnIndefiniteLoadingMessage() {
+    @Test
+    fun missingSensorIsNotAnIndefiniteLoadingMessage() {
         rule.setContent {
             MaterialTheme {
                 CompassScreen({}, OrientationState(status = OrientationStatus.UNAVAILABLE))
             }
         }
-        rule.onNodeWithText("This device does not provide the orientation sensor this tool needs.").assertExists()
+        rule.onNodeWithText("This device does not provide the orientation sensor this tool needs.")
+            .assertExists()
         rule.onNodeWithText("Waiting for an orientation reading…").assertDoesNotExist()
     }
 }

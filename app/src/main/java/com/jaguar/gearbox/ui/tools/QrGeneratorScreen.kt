@@ -1,35 +1,29 @@
 package com.jaguar.gearbox.ui.tools
 
-import com.jaguar.gearbox.R
-import android.content.Intent
-import android.content.ClipData
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.material3.Card
-import androidx.compose.material3.Button
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.TextButton
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.semantics
-import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,18 +34,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.logic.generateQrMatrix
 import com.jaguar.gearbox.ui.components.SensitiveTextShareDialog
 import com.jaguar.gearbox.ui.components.ToolScaffold
 import com.jaguar.gearbox.ui.components.rememberToolHistory
-import java.io.File
-import java.io.IOException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+import android.graphics.Color as AndroidColor
 
 @Composable
 fun QrGeneratorScreen(onNavigateBack: () -> Unit) {
@@ -82,8 +82,13 @@ fun QrGeneratorScreen(onNavigateBack: () -> Unit) {
     val bitmap = renderedBitmap.takeIf { renderedInput == input }
     val generating = !restoredInput && input.isNotEmpty() && renderedInput != input
 
-    val history = rememberToolHistory(Tools.ROUTE_QR_GENERATOR,
-        inputs = mapOf("text" to input), output = if (bitmap != null) context.getString(R.string.special_qr_content, input) else null,
+    val history = rememberToolHistory(
+        Tools.ROUTE_QR_GENERATOR,
+        inputs = mapOf("text" to input),
+        output = if (bitmap != null) context.getString(
+            R.string.special_qr_content,
+            input
+        ) else null,
         resultRequiresExplicitAction = true,
         onRestore = { values ->
             input = values["text"].orEmpty(); restoredInput = true
@@ -107,35 +112,67 @@ fun QrGeneratorScreen(onNavigateBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
         )
 
-        TextButton(onClick = { input = ""; shareError = null; restoredInput = false }, enabled = input.isNotEmpty() && !sharing) { Text(context.getString(R.string.screen_clear)) }
+        TextButton(
+            onClick = { input = ""; shareError = null; restoredInput = false },
+            enabled = input.isNotEmpty() && !sharing
+        ) { Text(context.getString(R.string.screen_clear)) }
         Spacer(Modifier.height(20.dp))
         Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(context.getString(R.string.special_qr_preview), style = MaterialTheme.typography.titleMedium)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    context.getString(R.string.special_qr_preview),
+                    style = MaterialTheme.typography.titleMedium
+                )
                 Spacer(Modifier.height(16.dp))
                 when {
                     restoredInput && input.isNotEmpty() -> {
                         Text(context.getString(R.string.special_inputs_restored_generate_a_fresh_code_when_you_are_ready))
-                        Button(onClick = { restoredInput = false }) { Text(context.getString(R.string.special_generate_qr_code)) }
+                        Button(onClick = {
+                            restoredInput = false
+                        }) { Text(context.getString(R.string.special_generate_qr_code)) }
                     }
+
                     generating -> Text(context.getString(R.string.special_generating_qr_code))
                     bitmap != null -> {
                         Image(
                             bitmap = bitmap.asImageBitmap(),
                             contentDescription = context.getString(R.string.special_qr_code_containing_your_entered_text),
-                            modifier = Modifier.widthIn(max = 280.dp).fillMaxWidth().aspectRatio(1f),
+                            modifier = Modifier
+                                .widthIn(max = 280.dp)
+                                .fillMaxWidth()
+                                .aspectRatio(1f),
                         )
                         Spacer(Modifier.height(12.dp))
-                        Text(context.getString(R.string.special_ready_to_scan_or_share), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            context.getString(R.string.special_ready_to_scan_or_share),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
+
                     input.isEmpty() -> {
-                        Icon(Tools.byRoute(Tools.ROUTE_QR_GENERATOR)!!.icon, contentDescription = null, modifier = Modifier.size(48.dp))
+                        Icon(
+                            Tools.byRoute(Tools.ROUTE_QR_GENERATOR)!!.icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(48.dp)
+                        )
                         Spacer(Modifier.height(12.dp))
-                        Text(context.getString(R.string.special_your_qr_code_will_appear_here), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            context.getString(R.string.special_your_qr_code_will_appear_here),
+                            style = MaterialTheme.typography.titleMedium
+                        )
                         Spacer(Modifier.height(8.dp))
                         Text(context.getString(R.string.special_enter_text_or_a_link_above_to_get_started))
                     }
-                    else -> Text(context.getString(R.string.special_couldn_t_generate_a_qr_code_try_shorter_text), color = MaterialTheme.colorScheme.error)
+
+                    else -> Text(
+                        context.getString(R.string.special_couldn_t_generate_a_qr_code_try_shorter_text),
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             }
         }
@@ -151,16 +188,24 @@ fun QrGeneratorScreen(onNavigateBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Icon(Icons.Filled.Share, contentDescription = null)
-                Text(if (sharing) context.getString(R.string.special_preparing_image) else context.getString(R.string.special_share_qr_image))
+                Text(
+                    if (sharing) context.getString(R.string.special_preparing_image) else context.getString(
+                        R.string.special_share_qr_image
+                    )
+                )
             }
         }
         shareError?.let {
             Spacer(Modifier.height(12.dp))
-            Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            Text(
+                it,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
     }
     shareReview?.let { snapshot ->
-        val isCurrent = !restoredInput && input == snapshot.first && renderedInput == snapshot.first && renderedBitmap === snapshot.second
+        val isCurrent =
+            !restoredInput && input == snapshot.first && renderedInput == snapshot.first && renderedBitmap === snapshot.second
         if (!isCurrent) {
             LaunchedEffect(snapshot) { shareReview = null }
         } else SensitiveTextShareDialog(
@@ -179,7 +224,9 @@ fun QrGeneratorScreen(onNavigateBack: () -> Unit) {
                             shareError = shareQrBitmap(context, snapshot.second) {
                                 !restoredInput && input == snapshot.first && renderedInput == snapshot.first && renderedBitmap === snapshot.second
                             }
-                        } finally { sharing = false }
+                        } finally {
+                            sharing = false
+                        }
                     }
                 }
             },
@@ -198,7 +245,11 @@ internal fun matrixToBitmap(matrix: com.google.zxing.common.BitMatrix): Bitmap {
 }
 
 /** Returns an actionable error instead of letting storage/intent failures crash the screen. */
-private suspend fun shareQrBitmap(context: android.content.Context, bitmap: Bitmap, isCurrent: () -> Boolean): String? {
+private suspend fun shareQrBitmap(
+    context: android.content.Context,
+    bitmap: Bitmap,
+    isCurrent: () -> Boolean
+): String? {
     return try {
         val uri = withContext(Dispatchers.IO) {
             val qrDir = File(context.cacheDir, "qr")
@@ -214,7 +265,11 @@ private suspend fun shareQrBitmap(context: android.content.Context, bitmap: Bitm
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
-            clipData = ClipData.newUri(context.contentResolver, context.getString(R.string.special_qr_code), uri)
+            clipData = ClipData.newUri(
+                context.contentResolver,
+                context.getString(R.string.special_qr_code),
+                uri
+            )
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(intent, null))

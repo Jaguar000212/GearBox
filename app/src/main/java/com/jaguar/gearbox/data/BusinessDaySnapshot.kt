@@ -14,8 +14,14 @@ data class BusinessDaySnapshot(
     val weekendMask: Int,
     val excludedDates: String,
 ) {
-    fun toInputs(): Map<String, String> = mapOf("mode" to mode, "start" to start, "end" to end,
-        "offset" to offset.toString(), "weekendMask" to weekendMask.toString(), "excludedDates" to excludedDates)
+    fun toInputs(): Map<String, String> = mapOf(
+        "mode" to mode,
+        "start" to start,
+        "end" to end,
+        "offset" to offset.toString(),
+        "weekendMask" to weekendMask.toString(),
+        "excludedDates" to excludedDates
+    )
 }
 
 /** Keep inactive drafts in the screen, but never let an invisible invalid draft block this mode.
@@ -33,7 +39,15 @@ internal fun businessDayCalculationInputs(
 
 /** Both date fields and the offset are validated, even when one is inactive in the chosen mode. */
 fun parseBusinessDaySnapshot(values: Map<String, String>): BusinessDaySnapshot? {
-    if (values.keys != setOf("mode", "start", "end", "offset", "weekendMask", "excludedDates")) return null
+    if (values.keys != setOf(
+            "mode",
+            "start",
+            "end",
+            "offset",
+            "weekendMask",
+            "excludedDates"
+        )
+    ) return null
     val mode = values.getValue("mode")
     if (mode !in setOf("ADD", "COUNT")) return null
     val start = values.getValue("start")
@@ -50,4 +64,4 @@ fun parseBusinessDaySnapshot(values: Map<String, String>): BusinessDaySnapshot? 
 /** Mode preference cannot retain personal dates or a holiday/exclusion list. */
 fun validBusinessDayMode(values: Map<String, String>): Boolean =
     values.keys == setOf("mode", "weekendMask") && values["mode"] in setOf("ADD", "COUNT") &&
-        parseBusinessWeekendMask(values.getValue("weekendMask"))?.toString() == values["weekendMask"]
+            parseBusinessWeekendMask(values.getValue("weekendMask"))?.toString() == values["weekendMask"]

@@ -5,8 +5,13 @@ import com.jaguar.gearbox.logic.parseDeadlineDate
 import com.jaguar.gearbox.logic.validDeadlineLabel
 
 /** Saved as-of date is explicit input, never replaced with today's date during hydration. */
-data class DeadlineSnapshot(val deadline: String, val asOf: String, val phases: List<DeadlinePhase>) {
-    fun toInputs(): Map<String, String> = mapOf("deadline" to deadline, "asOf" to asOf,
+data class DeadlineSnapshot(
+    val deadline: String,
+    val asOf: String,
+    val phases: List<DeadlinePhase>
+) {
+    fun toInputs(): Map<String, String> = mapOf(
+        "deadline" to deadline, "asOf" to asOf,
         "ids" to phases.joinToString(",") { it.id.toString() },
         "names" to phases.joinToString("\n") { it.label },
         "durations" to phases.joinToString(",") { it.durationDays.toString() })
@@ -14,7 +19,14 @@ data class DeadlineSnapshot(val deadline: String, val asOf: String, val phases: 
 
 /** Strict compact schema; labels retain exact spelling and canonical integers round-trip unchanged. */
 fun parseDeadlineSnapshot(values: Map<String, String>): DeadlineSnapshot? {
-    if (values.keys != setOf("deadline", "asOf", "ids", "names", "durations") || !ToolMemoryPolicy.validInputs(values)) return null
+    if (values.keys != setOf(
+            "deadline",
+            "asOf",
+            "ids",
+            "names",
+            "durations"
+        ) || !ToolMemoryPolicy.validInputs(values)
+    ) return null
     val deadline = values.getValue("deadline")
     val asOf = values.getValue("asOf")
     val target = parseDeadlineDate(deadline) ?: return null

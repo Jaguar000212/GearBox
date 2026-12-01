@@ -1,7 +1,6 @@
 package com.jaguar.gearbox.logic
 
 import java.nio.ByteBuffer
-import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 
 private val MORSE_TABLE: Map<Char, String> = mapOf(

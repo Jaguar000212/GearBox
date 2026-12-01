@@ -18,7 +18,11 @@ enum class IncomingTextDestination(val route: String) {
             TEXT -> mapOf("text" to text, "case" to "UPPER")
             QR -> mapOf("text" to text)
             HASH -> mapOf("text" to text, "algorithm" to "SHA256")
-            MORSE -> mapOf("input" to text, "mode" to "TEXT_TO_MORSE", "_partial" to hasUnsupportedMorseText(text).toString())
+            MORSE -> mapOf(
+                "input" to text,
+                "mode" to "TEXT_TO_MORSE",
+                "_partial" to hasUnsupportedMorseText(text).toString()
+            )
         }
     }
 }

@@ -1,11 +1,13 @@
 package com.jaguar.gearbox
 
 import com.jaguar.gearbox.images.StudioReplacementGate
-import org.junit.Assert.*
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StudioReplacementGateTest {
-    @Test fun requestIdentityIsSeparateFromEditorGeneration() {
+    @Test
+    fun requestIdentityIsSeparateFromEditorGeneration() {
         val gate = StudioReplacementGate()
         val first = gate.begin(7, false)
         assertTrue(gate.current(first, 7, false))

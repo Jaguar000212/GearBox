@@ -15,7 +15,12 @@ fun parseOpaqueHex(text: String): RgbColor? {
 fun blendEncodedSrgb(first: RgbColor, second: RgbColor, secondPercent: Int): RgbColor {
     require(secondPercent in 0..100)
     fun channel(a: Int, b: Int) = (a * (100 - secondPercent) + b * secondPercent + 50) / 100
-    return RgbColor(channel(first.red, second.red), channel(first.green, second.green), channel(first.blue, second.blue))
+    return RgbColor(
+        channel(first.red, second.red),
+        channel(first.green, second.green),
+        channel(first.blue, second.blue)
+    )
 }
 
-fun colorBlendHex(color: RgbColor): String = String.format(Locale.ROOT, "#%02X%02X%02X", color.red, color.green, color.blue)
+fun colorBlendHex(color: RgbColor): String =
+    String.format(Locale.ROOT, "#%02X%02X%02X", color.red, color.green, color.blue)

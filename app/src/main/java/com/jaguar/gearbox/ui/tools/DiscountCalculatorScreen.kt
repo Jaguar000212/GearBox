@@ -1,16 +1,11 @@
 package com.jaguar.gearbox.ui.tools
 
-import androidx.compose.ui.res.stringResource
-import com.jaguar.gearbox.ui.components.ShowWorking
-import com.jaguar.gearbox.R
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,14 +20,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.logic.applyStackedDiscounts
 import com.jaguar.gearbox.logic.formatTrimmed
+import com.jaguar.gearbox.ui.components.AdaptiveToolLayout
 import com.jaguar.gearbox.ui.components.DecimalField
 import com.jaguar.gearbox.ui.components.ResultCard
+import com.jaguar.gearbox.ui.components.ShowWorking
 import com.jaguar.gearbox.ui.components.StringListSaver
-import com.jaguar.gearbox.ui.components.AdaptiveToolLayout
 import com.jaguar.gearbox.ui.components.ToolActions
 import com.jaguar.gearbox.ui.components.ToolScaffold
 import com.jaguar.gearbox.ui.components.rememberToolHistory
@@ -50,13 +48,21 @@ fun DiscountCalculatorScreen(onNavigateBack: () -> Unit) {
     }
     val allDiscountsValid = discountValues.size == filledDiscounts.size
 
-    val historyResult = if (originalPrice != null && allDiscountsValid && discountValues.isNotEmpty())
-        applyStackedDiscounts(originalPrice, discountValues) else null
+    val historyResult =
+        if (originalPrice != null && allDiscountsValid && discountValues.isNotEmpty())
+            applyStackedDiscounts(originalPrice, discountValues) else null
 
     val history = rememberToolHistory(
         route = Tools.ROUTE_DISCOUNT,
         inputs = mapOf("price" to price, "discounts" to discounts.joinToString("\n")),
-        output = historyResult?.let { context.getString(R.string.calc_final_price_1_s_nyou_save_2_s_3_s_effective, formatTrimmed(it.finalPrice, 2), formatTrimmed(it.totalSaved, 2), formatTrimmed(it.effectivePercent, 2)) },
+        output = historyResult?.let {
+            context.getString(
+                R.string.calc_final_price_1_s_nyou_save_2_s_3_s_effective,
+                formatTrimmed(it.finalPrice, 2),
+                formatTrimmed(it.totalSaved, 2),
+                formatTrimmed(it.effectivePercent, 2)
+            )
+        },
         onRestore = { saved ->
             price = saved["price"] ?: ""
             discounts = saved["discounts"]?.split("\n")?.ifEmpty { listOf("") } ?: listOf("")
@@ -79,9 +85,15 @@ fun DiscountCalculatorScreen(onNavigateBack: () -> Unit) {
             )
 
             Spacer(Modifier.height(16.dp))
-            Text(stringResource(R.string.calc_successive_discounts), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.calc_each_discount_applies_to_the_reduced_price_not_the_orig),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.calc_successive_discounts),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                stringResource(R.string.calc_each_discount_applies_to_the_reduced_price_not_the_orig),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
             discounts.forEachIndexed { index, value ->
                 Spacer(Modifier.height(8.dp))
@@ -92,7 +104,9 @@ fun DiscountCalculatorScreen(onNavigateBack: () -> Unit) {
                             discounts = discounts.toMutableList().also { it[index] = newValue }
                         },
                         label = context.getString(R.string.calc_discount_1_s, index + 1),
-                        errorText = if (value.isNotBlank() && value.trim().toDoubleOrNull()?.let { it.isFinite() && it in 0.0..100.0 } != true)
+                        errorText = if (value.isNotBlank() && value.trim().toDoubleOrNull()
+                                ?.let { it.isFinite() && it in 0.0..100.0 } != true
+                        )
                             context.getString(R.string.calc_enter_a_percentage_from_0_to_100) else null,
                         modifier = Modifier.weight(1f),
                     )
@@ -102,7 +116,10 @@ fun DiscountCalculatorScreen(onNavigateBack: () -> Unit) {
                         }) {
                             Icon(
                                 Icons.Filled.Close,
-                                contentDescription = context.getString(R.string.calc_remove_discount_1_s, index + 1)
+                                contentDescription = context.getString(
+                                    R.string.calc_remove_discount_1_s,
+                                    index + 1
+                                )
                             )
                         }
                     }
@@ -120,26 +137,45 @@ fun DiscountCalculatorScreen(onNavigateBack: () -> Unit) {
         }, result = {
             if (originalPrice != null && allDiscountsValid && discountValues.isNotEmpty()) {
                 val result = applyStackedDiscounts(originalPrice, discountValues)
-                val summary = context.getString(R.string.calc_final_price_1_s_n, formatTrimmed(result.finalPrice, 2)) +
-                        context.getString(R.string.calc_you_save_1_s_2_s_effective, formatTrimmed(
+                val summary = context.getString(
+                    R.string.calc_final_price_1_s_n,
+                    formatTrimmed(result.finalPrice, 2)
+                ) +
+                        context.getString(
+                            R.string.calc_you_save_1_s_2_s_effective, formatTrimmed(
                                 result.totalSaved,
                                 2
-                            ), formatTrimmed(result.effectivePercent, 2))
+                            ), formatTrimmed(result.effectivePercent, 2)
+                        )
 
                 Spacer(Modifier.height(20.dp))
-                Text(stringResource(R.string.calc_final_price), style = MaterialTheme.typography.labelLarge)
-                Text(formatTrimmed(result.finalPrice, 2), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    stringResource(R.string.calc_final_price),
+                    style = MaterialTheme.typography.labelLarge
+                )
+                Text(
+                    formatTrimmed(result.finalPrice, 2),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
                 Spacer(Modifier.height(12.dp))
                 ResultCard(
                     text = summary,
-                    onCopy = { context.copyToClipboard(context.getString(R.string.calc_discount), summary) },
+                    onCopy = {
+                        context.copyToClipboard(
+                            context.getString(R.string.calc_discount),
+                            summary
+                        )
+                    },
                     onShare = { context.shareText(summary) },
                 )
                 ShowWorking(discountWorking(context, originalPrice, discountValues))
             }
             Spacer(Modifier.height(16.dp))
-            ToolActions(onClear = { price = ""; discounts = listOf("") },
-                clearEnabled = price.isNotEmpty() || discounts != listOf(""))
+            ToolActions(
+                onClear = { price = ""; discounts = listOf("") },
+                clearEnabled = price.isNotEmpty() || discounts != listOf("")
+            )
         })
     }
 }

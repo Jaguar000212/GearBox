@@ -1,17 +1,28 @@
 package com.jaguar.gearbox
 
-import com.jaguar.gearbox.data.*
+import com.jaguar.gearbox.data.ToolAutomaticMemory
+import com.jaguar.gearbox.data.ToolMemoryPolicy
+import com.jaguar.gearbox.data.ToolMemorySettings
+import com.jaguar.gearbox.data.parseTextDiffSnapshot
+import com.jaguar.gearbox.data.validTextDiffMode
 import com.jaguar.gearbox.logic.TextDiffMode
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TextDiffSnapshotTest {
-    @Test fun rawTextIncludingLineEndingsIsPreservedAndEmptyInputIsValid() {
+    @Test
+    fun rawTextIncludingLineEndingsIsPreservedAndEmptyInputIsValid() {
         val inputs = mapOf("firstText" to " a\r\nb\r", "secondText" to "")
         assertEquals(inputs, parseTextDiffSnapshot(inputs)!!.toInputs())
         assertNotNull(parseTextDiffSnapshot(mapOf("firstText" to "", "secondText" to "")))
     }
-    @Test fun strictSchemaAndComputationalBoundsFailClosed() {
+
+    @Test
+    fun strictSchemaAndComputationalBoundsFailClosed() {
         val valid = mapOf("firstText" to "a", "secondText" to "b")
         assertNull(parseTextDiffSnapshot(valid - "firstText"))
         assertNull(parseTextDiffSnapshot(valid + ("mode" to "unsafe")))
@@ -20,7 +31,9 @@ class TextDiffSnapshotTest {
         assertNotNull(parseTextDiffSnapshot(valid + ("secondText" to "\n".repeat(199))))
         assertNull(parseTextDiffSnapshot(valid + ("secondText" to "\n".repeat(200))))
     }
-    @Test fun comparisonModesRoundTripRawInputsAndLegacyKeyPresence() {
+
+    @Test
+    fun comparisonModesRoundTripRawInputsAndLegacyKeyPresence() {
         val legacy = mapOf("firstText" to " a\r\n", "secondText" to "a\n")
         val old = parseTextDiffSnapshot(legacy)!!
         assertEquals(TextDiffMode.EXACT, old.mode)
@@ -39,18 +52,23 @@ class TextDiffSnapshotTest {
         assertFalse(validTextDiffMode(legacy + ("mode" to "EXACT")))
         assertFalse(validTextDiffMode(mapOf("mode" to "unknown")))
     }
-    @Test fun computationallyValidLongDiffDoesNotWeakenStorageLimits() {
+
+    @Test
+    fun computationallyValidLongDiffDoesNotWeakenStorageLimits() {
         val inputs = mapOf("firstText" to "a".repeat(5000), "secondText" to "b")
         assertNotNull(parseTextDiffSnapshot(inputs))
         assertFalse(ToolMemoryPolicy.validRecord(inputs, "result"))
     }
-    @Test fun automaticCaptureRequiresBothGlobalAndSpecificConsentAndModesCannotStoreText() {
+
+    @Test
+    fun automaticCaptureRequiresBothGlobalAndSpecificConsentAndModesCannotStoreText() {
         val route = "tool/text_diff"
         assertTrue(ToolMemoryPolicy.isSensitiveTextRoute(route))
         val global = ToolMemorySettings(historyEnabled = true, rememberResults = true)
         assertFalse(global.permitsHistory(route))
         assertFalse(global.permitsResult(route))
-        val consent = mapOf(route to ToolAutomaticMemory(historyEnabled = true, rememberResults = true))
+        val consent =
+            mapOf(route to ToolAutomaticMemory(historyEnabled = true, rememberResults = true))
         assertFalse(ToolMemorySettings(automaticMemory = consent).permitsHistory(route))
         assertTrue(global.copy(automaticMemory = consent).permitsHistory(route))
         assertTrue(global.copy(automaticMemory = consent).permitsResult(route))

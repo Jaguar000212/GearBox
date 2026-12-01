@@ -13,12 +13,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.jaguar.gearbox.logic.calendarDateSnapshot
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
+import java.time.Clock
+import java.time.LocalDate
 
 /** UI-only clock: no alarms or work while this screen is not resumed. */
 @Composable
@@ -31,14 +31,21 @@ internal fun rememberCurrentLocalDate(clock: () -> Clock = { Clock.systemDefault
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             callbackFlow<Unit> {
                 val receiver = object : BroadcastReceiver() {
-                    override fun onReceive(context: Context?, intent: Intent?) { trySend(Unit) }
+                    override fun onReceive(context: Context?, intent: Intent?) {
+                        trySend(Unit)
+                    }
                 }
                 val filter = IntentFilter().apply {
                     addAction(Intent.ACTION_DATE_CHANGED)
                     addAction(Intent.ACTION_TIME_CHANGED)
                     addAction(Intent.ACTION_TIMEZONE_CHANGED)
                 }
-                ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+                ContextCompat.registerReceiver(
+                    context,
+                    receiver,
+                    filter,
+                    ContextCompat.RECEIVER_NOT_EXPORTED
+                )
                 trySend(Unit) // Includes every resume, even after days in the background.
                 awaitClose { context.unregisterReceiver(receiver) }
             }.collectLatest {

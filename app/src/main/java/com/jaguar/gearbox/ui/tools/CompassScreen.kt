@@ -1,12 +1,27 @@
 package com.jaguar.gearbox.ui.tools
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -29,7 +44,13 @@ import com.jaguar.gearbox.data.ToolMemoryStore
 import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.logic.azimuthDegrees
 import com.jaguar.gearbox.logic.compassPoint
-import com.jaguar.gearbox.ui.components.*
+import com.jaguar.gearbox.ui.components.OrientationState
+import com.jaguar.gearbox.ui.components.OrientationStatus
+import com.jaguar.gearbox.ui.components.OrientationStatusMessage
+import com.jaguar.gearbox.ui.components.ToolFocusView
+import com.jaguar.gearbox.ui.components.ToolScaffold
+import com.jaguar.gearbox.ui.components.rememberOrientationState
+import com.jaguar.gearbox.ui.components.rememberToolHistory
 import java.util.UUID
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -42,31 +63,37 @@ fun CompassScreen(
 ) {
     val snapshot = sensorState.snapshot
     val context = LocalContext.current
-    fun pointLabel(point: String): String = context.getString(when (point) {
-        "N" -> R.string.special_n
-        "NE" -> R.string.special_ne
-        "E" -> R.string.special_e
-        "SE" -> R.string.special_se
-        "S" -> R.string.special_s
-        "SW" -> R.string.special_sw
-        "W" -> R.string.special_w
-        "NW" -> R.string.special_nw
-        "NNE" -> R.string.special_nne
-        "ENE" -> R.string.special_ene
-        "ESE" -> R.string.special_ese
-        "SSE" -> R.string.special_sse
-        "SSW" -> R.string.special_ssw
-        "WSW" -> R.string.special_wsw
-        "WNW" -> R.string.special_wnw
-        else -> R.string.special_nnw
-    })
+    fun pointLabel(point: String): String = context.getString(
+        when (point) {
+            "N" -> R.string.special_n
+            "NE" -> R.string.special_ne
+            "E" -> R.string.special_e
+            "SE" -> R.string.special_se
+            "S" -> R.string.special_s
+            "SW" -> R.string.special_sw
+            "W" -> R.string.special_w
+            "NW" -> R.string.special_nw
+            "NNE" -> R.string.special_nne
+            "ENE" -> R.string.special_ene
+            "ESE" -> R.string.special_ese
+            "SSE" -> R.string.special_sse
+            "SSW" -> R.string.special_ssw
+            "WSW" -> R.string.special_wsw
+            "WNW" -> R.string.special_wnw
+            else -> R.string.special_nnw
+        }
+    )
+
     val historyStore = remember(context) { ToolMemoryStore(context) }
     var captureGeneration by remember { mutableStateOf<Long?>(null) }
     var capturedOutput by remember { mutableStateOf("") }
     var captureId by remember { mutableStateOf("") }
     val history = rememberToolHistory(
         route = Tools.ROUTE_COMPASS,
-        inputs = mapOf("source" to context.getString(R.string.special_device_orientation_sensor), "_capture" to captureId),
+        inputs = mapOf(
+            "source" to context.getString(R.string.special_device_orientation_sensor),
+            "_capture" to captureId
+        ),
         output = capturedOutput.takeIf { it.isNotEmpty() },
         expectedHistoryGeneration = captureGeneration,
         onRestore = {}, allowRestore = false, restoreLastResult = false, recordingDelayMillis = 0L,

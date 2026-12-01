@@ -5,6 +5,7 @@ enum class LaunchScreen(val route: String) {
     HOME("home"), FAVORITES("favorites");
 
     companion object {
-        fun fromStored(value: String?): LaunchScreen = entries.firstOrNull { it.name == value } ?: HOME
+        fun fromStored(value: String?): LaunchScreen =
+            entries.firstOrNull { it.name == value } ?: HOME
     }
 }

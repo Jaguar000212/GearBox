@@ -2,7 +2,9 @@ package com.jaguar.versioning;
 
 import java.util.Locale;
 
-/** Separate application identity: monotonically ordered by the dedicated workflow run number. */
+/**
+ * Separate application identity: monotonically ordered by the dedicated workflow run number.
+ */
 public final class DeveloperPreviewVersion {
     public static final int VERSION_CODE_BASE = 1_000_000;
     public static final int MAX_RUN_NUMBER = 2_099_000_000;
@@ -29,6 +31,11 @@ public final class DeveloperPreviewVersion {
                 fullSha.substring(0, 7).toLowerCase(Locale.ROOT), Math.toIntExact(VERSION_CODE_BASE + run));
     }
 
-    public String getName() { return name; }
-    public int getCode() { return code; }
+    public String getName() {
+        return name;
+    }
+
+    public int getCode() {
+        return code;
+    }
 }

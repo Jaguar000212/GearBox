@@ -12,7 +12,10 @@ internal fun sharedBillDraftInputs(
     payers: List<Int>, beneficiaries: List<String>,
 ): Map<String, String> {
     val digest = MessageDigest.getInstance("SHA-256")
-    fun integer(value: Int) { digest.update(ByteBuffer.allocate(4).putInt(value).array()) }
+    fun integer(value: Int) {
+        digest.update(ByteBuffer.allocate(4).putInt(value).array())
+    }
+
     fun section(values: List<String>) {
         integer(values.size)
         values.forEach { value ->
@@ -24,6 +27,7 @@ internal fun sharedBillDraftInputs(
     section(participantIds.map(Int::toString)); section(names)
     section(expenseIds.map(Int::toString)); section(amounts)
     section(payers.map(Int::toString)); section(beneficiaries)
-    val hex = digest.digest().joinToString("") { (it.toInt() and 255).toString(16).padStart(2, '0') }
+    val hex =
+        digest.digest().joinToString("") { (it.toInt() and 255).toString(16).padStart(2, '0') }
     return mapOf("format" to "shared-draft-v1", "draftFingerprint" to hex)
 }

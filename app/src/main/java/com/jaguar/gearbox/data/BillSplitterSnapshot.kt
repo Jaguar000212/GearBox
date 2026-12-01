@@ -4,8 +4,18 @@ import com.jaguar.gearbox.logic.parseBillAmount
 import com.jaguar.gearbox.logic.parseBillPercent
 
 /** Validated completed-run inputs. Raw decimal spelling is retained for hydration fingerprints. */
-data class BillSplitterSnapshot(val bill: String, val tax: String, val tipPercent: String, val diners: Int) {
-    fun toInputs(): Map<String, String> = mapOf("bill" to bill, "tax" to tax, "tipPercent" to tipPercent, "diners" to diners.toString())
+data class BillSplitterSnapshot(
+    val bill: String,
+    val tax: String,
+    val tipPercent: String,
+    val diners: Int
+) {
+    fun toInputs(): Map<String, String> = mapOf(
+        "bill" to bill,
+        "tax" to tax,
+        "tipPercent" to tipPercent,
+        "diners" to diners.toString()
+    )
 }
 
 fun parseBillSplitterDiners(value: String?): Int? {
@@ -28,6 +38,10 @@ fun parseBillSplitterSnapshot(values: Map<String, String>): BillSplitterSnapshot
 fun validBillSplitterMode(values: Map<String, String>): Boolean = when (values.keys) {
     setOf("view") -> values["view"] == "SHARED"
     setOf("diners") -> parseBillSplitterDiners(values["diners"]) != null
-    setOf("view", "diners") -> values["view"] == "SIMPLE" && parseBillSplitterDiners(values["diners"]) != null
+    setOf(
+        "view",
+        "diners"
+    ) -> values["view"] == "SIMPLE" && parseBillSplitterDiners(values["diners"]) != null
+
     else -> false
 }

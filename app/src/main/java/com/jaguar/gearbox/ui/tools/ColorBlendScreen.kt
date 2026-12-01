@@ -2,11 +2,26 @@ package com.jaguar.gearbox.ui.tools
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -19,8 +34,16 @@ import androidx.compose.ui.unit.dp
 import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.data.parseColorBlendSnapshot
-import com.jaguar.gearbox.logic.*
-import com.jaguar.gearbox.ui.components.*
+import com.jaguar.gearbox.logic.RgbColor
+import com.jaguar.gearbox.logic.blendEncodedSrgb
+import com.jaguar.gearbox.logic.colorBlendHex
+import com.jaguar.gearbox.logic.parseOpaqueHex
+import com.jaguar.gearbox.ui.components.AdaptiveToolLayout
+import com.jaguar.gearbox.ui.components.ResultCard
+import com.jaguar.gearbox.ui.components.ToolActions
+import com.jaguar.gearbox.ui.components.ToolReferenceFooter
+import com.jaguar.gearbox.ui.components.ToolScaffold
+import com.jaguar.gearbox.ui.components.rememberToolHistory
 import kotlin.math.roundToInt
 
 @Composable
@@ -36,14 +59,30 @@ fun ColorBlendScreen(onNavigateBack: () -> Unit) {
     val inputs = mapOf("firstHex" to firstText, "secondHex" to secondText, "weight" to weightText)
     val setup = parseColorBlendSnapshot(inputs)
     val weight = weightText.takeIf { Regex("0|[1-9][0-9]?|100").matches(it) }?.toIntOrNull()
-    val output = generated?.let { context.getString(R.string.blend_output, colorBlendHex(it), it.red, it.green, it.blue) }
-    fun edited() { generated = null; restoreError = false }
-    fun restore(values: Map<String, String>) {
-        val saved = parseColorBlendSnapshot(values)
-        if (saved == null) { restoreError = true; return }
-        firstText = saved.firstHex; secondText = saved.secondHex; weightText = saved.weight.toString()
+    val output = generated?.let {
+        context.getString(
+            R.string.blend_output,
+            colorBlendHex(it),
+            it.red,
+            it.green,
+            it.blue
+        )
+    }
+
+    fun edited() {
         generated = null; restoreError = false
     }
+
+    fun restore(values: Map<String, String>) {
+        val saved = parseColorBlendSnapshot(values)
+        if (saved == null) {
+            restoreError = true; return
+        }
+        firstText = saved.firstHex; secondText = saved.secondHex; weightText =
+            saved.weight.toString()
+        generated = null; restoreError = false
+    }
+
     val history = rememberToolHistory(
         route = Tools.ROUTE_COLOR_BLEND, inputs = inputs, output = output,
         modeInputs = if (setup != null) inputs else emptyMap(),
@@ -61,48 +100,91 @@ fun ColorBlendScreen(onNavigateBack: () -> Unit) {
                 secondText = values.getValue("secondHex")
                 weightText = values.getValue("weight")
                 restoreError = false
-                generated = blendEncodedSrgb(requireNotNull(parseOpaqueHex(saved.firstHex)),
-                    requireNotNull(parseOpaqueHex(saved.secondHex)), saved.weight)
+                generated = blendEncodedSrgb(
+                    requireNotNull(parseOpaqueHex(saved.firstHex)),
+                    requireNotNull(parseOpaqueHex(saved.secondHex)), saved.weight
+                )
             }
         },
         restoredResultRequiresExplicitAction = { false },
     )
-    ToolScaffold(stringResource(R.string.blend_title), Tools.byRoute(Tools.ROUTE_COLOR_BLEND)!!.icon,
-        onNavigateBack, history = history) {
+    ToolScaffold(
+        stringResource(R.string.blend_title), Tools.byRoute(Tools.ROUTE_COLOR_BLEND)!!.icon,
+        onNavigateBack, history = history
+    ) {
         AdaptiveToolLayout(input = {
             Text(stringResource(R.string.blend_intro), style = MaterialTheme.typography.bodyMedium)
             BlendColorInput(firstText, first, R.string.blend_first, R.string.blend_choose_first) {
                 firstText = it; edited()
             }
-            BlendColorInput(secondText, second, R.string.blend_second, R.string.blend_choose_second) {
+            BlendColorInput(
+                secondText,
+                second,
+                R.string.blend_second,
+                R.string.blend_choose_second
+            ) {
                 secondText = it; edited()
             }
             val sliderLabel = stringResource(R.string.blend_mix_ratio)
             Text(sliderLabel, style = MaterialTheme.typography.titleMedium)
-            if (weight != null) Text(stringResource(R.string.blend_weight_summary, 100 - weight, weight))
-            Slider(value = (weight ?: 50).toFloat(), onValueChange = { weightText = it.roundToInt().toString(); edited() },
-                valueRange = 0f..100f, steps = 99, modifier = Modifier.semantics { contentDescription = sliderLabel })
-            OutlinedTextField(weightText, { weightText = it; edited() }, singleLine = true,
-                label = { Text(stringResource(R.string.blend_weight)) }, isError = weight == null,
+            if (weight != null) Text(
+                stringResource(
+                    R.string.blend_weight_summary,
+                    100 - weight,
+                    weight
+                )
+            )
+            Slider(
+                value = (weight ?: 50).toFloat(),
+                onValueChange = { weightText = it.roundToInt().toString(); edited() },
+                valueRange = 0f..100f,
+                steps = 99,
+                modifier = Modifier.semantics { contentDescription = sliderLabel })
+            OutlinedTextField(
+                weightText,
+                { weightText = it; edited() },
+                singleLine = true,
+                label = { Text(stringResource(R.string.blend_weight)) },
+                isError = weight == null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                supportingText = { if (weight == null) Text(stringResource(R.string.blend_weight_error)) }, modifier = Modifier.fillMaxWidth())
+                supportingText = { if (weight == null) Text(stringResource(R.string.blend_weight_error)) },
+                modifier = Modifier.fillMaxWidth()
+            )
             Button(enabled = setup != null, onClick = {
                 if (first != null && second != null && weight != null) {
                     generated = blendEncodedSrgb(first, second, weight); restoreError = false
                 }
             }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.blend_action)) }
-            if (restoreError) Text(stringResource(R.string.blend_restore_error), color = MaterialTheme.colorScheme.error)
+            if (restoreError) Text(
+                stringResource(R.string.blend_restore_error),
+                color = MaterialTheme.colorScheme.error
+            )
         }, result = {
-            Text(stringResource(R.string.blend_output_heading), style = MaterialTheme.typography.titleLarge)
+            Text(
+                stringResource(R.string.blend_output_heading),
+                style = MaterialTheme.typography.titleLarge
+            )
             generated?.let { BlendSwatch(it, stringResource(R.string.blend_result_swatch)) }
             if (output != null) ResultCard(output) else Text(stringResource(R.string.blend_empty))
-            ToolActions(onCopy = { output?.let { context.copyToClipboard(context.getString(R.string.blend_title), it) } },
+            ToolActions(
+                onCopy = {
+                    output?.let {
+                        context.copyToClipboard(
+                            context.getString(R.string.blend_title),
+                            it
+                        )
+                    }
+                },
                 onShare = { output?.let { context.shareText(it) } },
                 onClear = { firstText = ""; secondText = ""; weightText = "50"; edited() },
-                resultEnabled = output != null, clearEnabled = firstText.isNotEmpty() || secondText.isNotEmpty() || weightText != "50" || generated != null)
+                resultEnabled = output != null,
+                clearEnabled = firstText.isNotEmpty() || secondText.isNotEmpty() || weightText != "50" || generated != null
+            )
         })
-        ToolReferenceFooter(R.string.blend_explanation,
-            R.string.blend_endpoints)
+        ToolReferenceFooter(
+            R.string.blend_explanation,
+            R.string.blend_endpoints
+        )
 
     }
 }
@@ -134,8 +216,14 @@ private fun BlendColorInput(
     val pickerLabel = stringResource(chooseLabel)
     Box {
         TextButton(onClick = { expanded = true }) {
-            Text(if (chosen == null) pickerLabel else
-                stringResource(R.string.blend_picker_selection, pickerLabel, stringResource(chosen.name)))
+            Text(
+                if (chosen == null) pickerLabel else
+                    stringResource(
+                        R.string.blend_picker_selection,
+                        pickerLabel,
+                        stringResource(chosen.name)
+                    )
+            )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             blendStarterColors.forEach { preset ->
@@ -144,25 +232,44 @@ private fun BlendColorInput(
                     onClick = { expanded = false; onChange(preset.hex) },
                     leadingIcon = {
                         val preview = requireNotNull(parseOpaqueHex(preset.hex))
-                        Box(Modifier.size(20.dp).background(
-                            Color(preview.red, preview.green, preview.blue), MaterialTheme.shapes.extraSmall))
+                        Box(
+                            Modifier
+                                .size(20.dp)
+                                .background(
+                                    Color(preview.red, preview.green, preview.blue),
+                                    MaterialTheme.shapes.extraSmall
+                                )
+                        )
                     },
                 )
             }
         }
     }
-    OutlinedTextField(value, onChange, singleLine = true,
+    OutlinedTextField(
+        value, onChange, singleLine = true,
         label = { Text(stringResource(label)) }, isError = color == null,
         supportingText = { if (color == null) Text(stringResource(R.string.blend_hex_error)) },
-        modifier = Modifier.fillMaxWidth())
+        modifier = Modifier.fillMaxWidth()
+    )
     color?.let { BlendSwatch(it, stringResource(label), height = 32.dp) }
 }
 
 @Composable
 private fun BlendSwatch(color: RgbColor, label: String, height: Dp = 64.dp) {
-    val description = stringResource(R.string.blend_swatch, label, colorBlendHex(color), color.red, color.green, color.blue)
-    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(height)
-        .background(Color(color.red, color.green, color.blue), MaterialTheme.shapes.small)
-        .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
-        .semantics { contentDescription = description })
+    val description = stringResource(
+        R.string.blend_swatch,
+        label,
+        colorBlendHex(color),
+        color.red,
+        color.green,
+        color.blue
+    )
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+            .height(height)
+            .background(Color(color.red, color.green, color.blue), MaterialTheme.shapes.small)
+            .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
+            .semantics { contentDescription = description })
 }

@@ -13,16 +13,23 @@ data class TextDiffSnapshot(
     fun toInputs(): Map<String, String> = textDiffInputs(firstText, secondText, mode, includesMode)
 }
 
-fun textDiffInputs(firstText: String, secondText: String, mode: TextDiffMode = TextDiffMode.EXACT,
-    includesMode: Boolean = false): Map<String, String> =
+fun textDiffInputs(
+    firstText: String, secondText: String, mode: TextDiffMode = TextDiffMode.EXACT,
+    includesMode: Boolean = false
+): Map<String, String> =
     mapOf("firstText" to firstText, "secondText" to secondText) +
-        if (includesMode || mode != TextDiffMode.EXACT) mapOf("mode" to mode.name) else emptyMap()
+            if (includesMode || mode != TextDiffMode.EXACT) mapOf("mode" to mode.name) else emptyMap()
 
 /** Calculation bounds are intentionally larger than the separate, unchanged storage limits. */
 fun parseTextDiffSnapshot(values: Map<String, String>): TextDiffSnapshot? {
     val includesMode = "mode" in values
-    if (values.keys != (setOf("firstText", "secondText") + if (includesMode) setOf("mode") else emptySet())) return null
-    val mode = if (includesMode) TextDiffMode.entries.find { it.name == values["mode"] } ?: return null
+    if (values.keys != (setOf(
+            "firstText",
+            "secondText"
+        ) + if (includesMode) setOf("mode") else emptySet())
+    ) return null
+    val mode =
+        if (includesMode) TextDiffMode.entries.find { it.name == values["mode"] } ?: return null
         else TextDiffMode.EXACT
     val first = values.getValue("firstText")
     val second = values.getValue("secondText")
@@ -31,4 +38,4 @@ fun parseTextDiffSnapshot(values: Map<String, String>): TextDiffSnapshot? {
 }
 
 fun validTextDiffMode(values: Map<String, String>): Boolean = values.isEmpty() ||
-    (values.keys == setOf("mode") && TextDiffMode.entries.any { it.name == values["mode"] })
+        (values.keys == setOf("mode") && TextDiffMode.entries.any { it.name == values["mode"] })

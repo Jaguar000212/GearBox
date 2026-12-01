@@ -25,12 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.jaguar.gearbox.R
-import com.jaguar.gearbox.data.localizedName
-import com.jaguar.gearbox.data.localizedDescription
 import com.jaguar.gearbox.data.Tool
+import com.jaguar.gearbox.data.localizedDescription
+import com.jaguar.gearbox.data.localizedName
 
 /**
  * A single tool card shown in the grid. Tapping opens the tool; the star toggles the favourite
@@ -53,7 +53,10 @@ fun ToolCard(
             .heightIn(min = if (compact) 156.dp else 188.dp)
             .clickable(
                 role = Role.Button,
-                onClickLabel = stringResource(R.string.layout_open_tool, tool.localizedName(context)),
+                onClickLabel = stringResource(
+                    R.string.layout_open_tool,
+                    tool.localizedName(context)
+                ),
                 onClick = onClick,
             ),
         shape = RoundedCornerShape(20.dp),

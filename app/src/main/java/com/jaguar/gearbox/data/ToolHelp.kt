@@ -255,9 +255,21 @@ object ToolHelpCatalog {
             "Compare the reading on a desk with the phone gently tilted.",
             "Accuracy depends on sensors and the device case. Do not use as a precision construction instrument.",
         ),
-        Tools.ROUTE_BARCODE_SCANNER to ToolHelp("Start explicitly, grant camera permission then Start again. Review untrusted decoded text before any action.", "Scan a non-private QR code without opening it.", "Local bounded decoding; no automatic navigation, saved results or network. Oversized payloads are rejected."),
-        Tools.ROUTE_MAGNIFIER to ToolHelp("Explicitly start the back camera; grant permission then Start again. Freeze and optionally export a reviewed PNG copy.", "Magnify non-private printed text.", "Preview quality depends on hardware. Backgrounding clears the camera and frozen frame, except a reviewed export frame while choosing its destination."),
-        Tools.ROUTE_SENSOR_CHECKER to ToolHelp("Choose one sensor and explicitly Start. Changing selection or backgrounding stops readings.", "Tilt the device while observing accelerometer axes.", "Fixed permission-free inventory; readings are not calibration or hardware certification. No stored samples."),
+        Tools.ROUTE_BARCODE_SCANNER to ToolHelp(
+            "Start explicitly, grant camera permission then Start again. Review untrusted decoded text before any action.",
+            "Scan a non-private QR code without opening it.",
+            "Local bounded decoding; no automatic navigation, saved results or network. Oversized payloads are rejected."
+        ),
+        Tools.ROUTE_MAGNIFIER to ToolHelp(
+            "Explicitly start the back camera; grant permission then Start again. Freeze and optionally export a reviewed PNG copy.",
+            "Magnify non-private printed text.",
+            "Preview quality depends on hardware. Backgrounding clears the camera and frozen frame, except a reviewed export frame while choosing its destination."
+        ),
+        Tools.ROUTE_SENSOR_CHECKER to ToolHelp(
+            "Choose one sensor and explicitly Start. Changing selection or backgrounding stops readings.",
+            "Tilt the device while observing accelerometer axes.",
+            "Fixed permission-free inventory; readings are not calibration or hardware certification. No stored samples."
+        ),
         Tools.ROUTE_PROXIMITY to ToolHelp(
             "Move an object toward and away from the device proximity sensor.",
             "An uncovered sensor may report far; covering it may report near.",
@@ -305,7 +317,8 @@ object ToolHelpCatalog {
         ),
     )
 
-    fun localizedForRoute(context: android.content.Context, route: String?): ToolHelp? = localizedToolHelp(context, route)
+    fun localizedForRoute(context: android.content.Context, route: String?): ToolHelp? =
+        localizedToolHelp(context, route)
 
     fun forRoute(route: String?): ToolHelp? = all[route]
 }

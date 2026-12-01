@@ -16,7 +16,8 @@ data class ChessMatch(
  * Persists a [ChessMatch] to [android.content.SharedPreferences] so the match survives fully
  * closing and reopening the app, not just a configuration change.
  */
-class ChessMatchStore(context: Context,
+class ChessMatchStore(
+    context: Context,
     private val sessionPolicy: GameSessionPolicy = GameSessionPolicy(context),
 ) {
 
@@ -48,10 +49,10 @@ class ChessMatchStore(context: Context,
         val match = ScoreSnapshots.readChess(values) ?: return null
         val saved = sessionPolicy.withPolicy { enabled ->
             !enabled || prefs.edit().putString(KEY_WHITE_NAME, match.whiteName)
-            .putString(KEY_BLACK_NAME, match.blackName)
-            .putFloat(KEY_WHITE_SCORE, match.whiteScore)
-            .putFloat(KEY_BLACK_SCORE, match.blackScore)
-            .putInt(KEY_GAMES_PLAYED, match.gamesPlayed).commit()
+                .putString(KEY_BLACK_NAME, match.blackName)
+                .putFloat(KEY_WHITE_SCORE, match.whiteScore)
+                .putFloat(KEY_BLACK_SCORE, match.blackScore)
+                .putInt(KEY_GAMES_PLAYED, match.gamesPlayed).commit()
         }
         return match.takeIf { saved }
     }

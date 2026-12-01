@@ -1,7 +1,5 @@
 package com.jaguar.gearbox.ui.tools
 
-import androidx.compose.ui.res.stringResource
-import com.jaguar.gearbox.R
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,10 +21,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.Tools
-import com.jaguar.gearbox.ui.components.ResultCard
 import com.jaguar.gearbox.ui.components.AdaptiveToolLayout
+import com.jaguar.gearbox.ui.components.ResultCard
 import com.jaguar.gearbox.ui.components.ToolActions
 import com.jaguar.gearbox.ui.components.ToolScaffold
 import com.jaguar.gearbox.ui.components.rememberToolHistory
@@ -49,7 +49,8 @@ fun AgeCalculatorScreen(onNavigateBack: () -> Unit) {
     if (pickerTarget != 0) {
         val selectedDate = if (pickerTarget == 1) laterDate else earlierDate
         val state = rememberDatePickerState(
-            initialSelectedDateMillis = selectedDate?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
+            initialSelectedDateMillis = selectedDate?.atStartOfDay(ZoneOffset.UTC)?.toInstant()
+                ?.toEpochMilli(),
         )
         DatePickerDialog(
             onDismissRequest = { pickerTarget = 0 },
@@ -64,7 +65,9 @@ fun AgeCalculatorScreen(onNavigateBack: () -> Unit) {
                 }) { Text(stringResource(R.string.calc_ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { pickerTarget = 0 }) { Text(stringResource(R.string.calc_cancel)) }
+                TextButton(onClick = {
+                    pickerTarget = 0
+                }) { Text(stringResource(R.string.calc_cancel)) }
             },
         ) {
             DatePicker(state = state)
@@ -90,10 +93,14 @@ fun AgeCalculatorScreen(onNavigateBack: () -> Unit) {
 
     val history = rememberToolHistory(
         route = Tools.ROUTE_AGE,
-        inputs = mapOf("earlierDate" to (earlierDate?.toString() ?: ""), "laterDate" to (laterDate?.toString() ?: "")),
+        inputs = mapOf(
+            "earlierDate" to (earlierDate?.toString() ?: ""),
+            "laterDate" to (laterDate?.toString() ?: "")
+        ),
         output = result,
         onRestore = { saved ->
-            earlierDate = saved["earlierDate"]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            earlierDate =
+                saved["earlierDate"]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
             laterDate = saved["laterDate"]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         },
     )
@@ -112,12 +119,20 @@ fun AgeCalculatorScreen(onNavigateBack: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = { pickerTarget = 2 }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.DateRange, contentDescription = null)
-                Text(context.getString(R.string.calc_earlier_date_1_s, earlierDate?.let { formatDate(it) } ?: context.getString(R.string.calc_choose_date)))
+                Text(
+                    context.getString(
+                        R.string.calc_earlier_date_1_s,
+                        earlierDate?.let { formatDate(it) }
+                            ?: context.getString(R.string.calc_choose_date)))
             }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = { pickerTarget = 1 }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.DateRange, contentDescription = null)
-                Text(context.getString(R.string.calc_later_date_1_s, laterDate?.let { formatDate(it) } ?: context.getString(R.string.calc_choose_date)))
+                Text(
+                    context.getString(
+                        R.string.calc_later_date_1_s,
+                        laterDate?.let { formatDate(it) }
+                            ?: context.getString(R.string.calc_choose_date)))
             }
         }, result = {
             if (result != null) {
@@ -125,22 +140,37 @@ fun AgeCalculatorScreen(onNavigateBack: () -> Unit) {
                 ResultCard(
                     text = result,
                     textStyle = MaterialTheme.typography.headlineSmall,
-                    onCopy = { context.copyToClipboard(context.getString(R.string.calc_age), result) },
+                    onCopy = {
+                        context.copyToClipboard(
+                            context.getString(R.string.calc_age),
+                            result
+                        )
+                    },
                     onShare = { context.shareText(result) },
                 )
                 Spacer(Modifier.height(8.dp))
-                Text(context.getString(R.string.calc_calendar_years_months_and_days_between_1_s_and_2_s, formatDate(earlier!!), formatDate(later!!)),
-                    style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    context.getString(
+                        R.string.calc_calendar_years_months_and_days_between_1_s_and_2_s,
+                        formatDate(earlier!!),
+                        formatDate(later!!)
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
             } else if (error != null) {
                 Spacer(Modifier.height(12.dp))
                 Text(error, color = MaterialTheme.colorScheme.error)
             } else {
                 Spacer(Modifier.height(20.dp))
-                Text(stringResource(R.string.calc_your_age_difference_will_appear_here_once_both_dates_ar),
-                    style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(R.string.calc_your_age_difference_will_appear_here_once_both_dates_ar),
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
-            ToolActions(onClear = { earlierDate = null; laterDate = null; pickerTarget = 0 },
-                clearEnabled = earlierDate != null || laterDate != null)
+            ToolActions(
+                onClear = { earlierDate = null; laterDate = null; pickerTarget = 0 },
+                clearEnabled = earlierDate != null || laterDate != null
+            )
         })
     }
 }
@@ -152,7 +182,16 @@ private fun formatDate(date: LocalDate): String =
  * Period.between does calendar-correct year/month/day math (respecting actual month lengths),
  * unlike a fixed 30-day borrow which is off by 1-2 days for most date pairs.
  */
-private fun formatAge(context: android.content.Context, earlier: LocalDate, later: LocalDate): String {
+private fun formatAge(
+    context: android.content.Context,
+    earlier: LocalDate,
+    later: LocalDate
+): String {
     val period = Period.between(earlier, later)
-    return context.getString(R.string.calc_1_s_years_2_s_months_3_s_days, period.years, period.months, period.days)
+    return context.getString(
+        R.string.calc_1_s_years_2_s_months_3_s_days,
+        period.years,
+        period.months,
+        period.days
+    )
 }

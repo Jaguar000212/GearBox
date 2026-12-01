@@ -12,14 +12,16 @@ fun parseClockSetup(values: Map<String, String>): ClockSetup? {
 }
 
 fun clockHasProgress(state: ClockState): Boolean = state.timerRunning || state.stopwatchRunning ||
-    state.timerRemainingMillis > 0 || state.stopwatchElapsedMillis > 0 || state.laps.isNotEmpty()
+        state.timerRemainingMillis > 0 || state.stopwatchElapsedMillis > 0 || state.laps.isNotEmpty()
 
 /** Refuse rather than silently discard a paused or running clock. Never starts either clock. */
 fun restoreClockSetup(state: ClockState, setup: ClockSetup): ClockState? {
     if (state.mode == setup.mode && state.minutesInput == setup.minutes && state.secondsInput == setup.seconds) return state
     if (clockHasProgress(state)) return null
-    return state.copy(mode = setup.mode, minutesInput = setup.minutes, secondsInput = setup.seconds,
-        timerRemainingMillis = 0, timerFinished = false)
+    return state.copy(
+        mode = setup.mode, minutesInput = setup.minutes, secondsInput = setup.seconds,
+        timerRemainingMillis = 0, timerFinished = false
+    )
 }
 
 /** Implicit preferences must not override a mode chosen by a notification or shortcut. */

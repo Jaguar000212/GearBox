@@ -1,38 +1,33 @@
 package com.jaguar.gearbox.ui.tools
 
-import androidx.compose.ui.res.stringResource
-import com.jaguar.gearbox.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.platform.LocalContext
-import com.jaguar.gearbox.ui.components.ResultCard
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.DefaultUnitSystem
-import com.jaguar.gearbox.data.UiPreferencesStore
 import com.jaguar.gearbox.data.Tools
+import com.jaguar.gearbox.data.UiPreferencesStore
 import com.jaguar.gearbox.logic.computeBmi
 import com.jaguar.gearbox.ui.components.AdaptiveToolLayout
+import com.jaguar.gearbox.ui.components.ResultCard
 import com.jaguar.gearbox.ui.components.ToolActions
 import com.jaguar.gearbox.ui.components.ToolScaffold
 import com.jaguar.gearbox.ui.components.rememberToolHistory
@@ -46,7 +41,8 @@ private enum class BmiUnitSystem(val label: Int) {
 fun BmiCalculatorScreen(onNavigateBack: () -> Unit) {
     val context = LocalContext.current
     // Snapshot the starting preference once; never apply it over a restored draft or edit.
-    val initialUnitSystem = remember { UiPreferencesStore(context).preferences.value.defaultUnitSystem }
+    val initialUnitSystem =
+        remember { UiPreferencesStore(context).preferences.value.defaultUnitSystem }
     var unitSystem by rememberSaveable { mutableStateOf(if (initialUnitSystem == DefaultUnitSystem.IMPERIAL) BmiUnitSystem.IMPERIAL.name else BmiUnitSystem.METRIC.name) }
     val selectedSystem = BmiUnitSystem.valueOf(unitSystem)
 
@@ -78,7 +74,10 @@ fun BmiCalculatorScreen(onNavigateBack: () -> Unit) {
     }
 
     val result = if (heightM != null && weightKgValue != null && heightM > 0 && weightKgValue > 0) {
-        computeBmi(heightM = heightM, weightKg = weightKgValue)?.let { it.first to localizedBmiCategory(context, it.second) }
+        computeBmi(
+            heightM = heightM,
+            weightKg = weightKgValue
+        )?.let { it.first to localizedBmiCategory(context, it.second) }
     } else {
         null
     }
@@ -93,14 +92,29 @@ fun BmiCalculatorScreen(onNavigateBack: () -> Unit) {
 
     val history = rememberToolHistory(
         route = Tools.ROUTE_BMI,
-        inputs = mapOf("unitSystem" to unitSystem, "heightCm" to heightCm, "weightKg" to weightKg, "heightFt" to heightFt, "heightIn" to heightIn, "weightLbs" to weightLbs),
-        output = result?.let { context.getString(R.string.calc_bmi_1_s_nadult_category_2_s, it.first, it.second) },
+        inputs = mapOf(
+            "unitSystem" to unitSystem,
+            "heightCm" to heightCm,
+            "weightKg" to weightKg,
+            "heightFt" to heightFt,
+            "heightIn" to heightIn,
+            "weightLbs" to weightLbs
+        ),
+        output = result?.let {
+            context.getString(
+                R.string.calc_bmi_1_s_nadult_category_2_s,
+                it.first,
+                it.second
+            )
+        },
         modeInputs = mapOf("unitSystem" to unitSystem),
         onRestoreMode = { saved ->
-            unitSystem = BmiUnitSystem.entries.firstOrNull { it.name == saved["unitSystem"] }?.name ?: BmiUnitSystem.METRIC.name
+            unitSystem = BmiUnitSystem.entries.firstOrNull { it.name == saved["unitSystem"] }?.name
+                ?: BmiUnitSystem.METRIC.name
         },
         onRestore = { saved ->
-            unitSystem = BmiUnitSystem.entries.firstOrNull { it.name == saved["unitSystem"] }?.name ?: BmiUnitSystem.METRIC.name
+            unitSystem = BmiUnitSystem.entries.firstOrNull { it.name == saved["unitSystem"] }?.name
+                ?: BmiUnitSystem.METRIC.name
             heightCm = saved["heightCm"] ?: ""
             weightKg = saved["weightKg"] ?: ""
             heightFt = saved["heightFt"] ?: ""
@@ -147,7 +161,10 @@ fun BmiCalculatorScreen(onNavigateBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                 )
             } else {
-                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     OutlinedTextField(
                         value = heightFt,
                         onValueChange = { heightFt = it },
@@ -178,29 +195,55 @@ fun BmiCalculatorScreen(onNavigateBack: () -> Unit) {
         }, result = {
             if (result != null) {
                 Spacer(Modifier.height(20.dp))
-                Text(stringResource(R.string.calc_body_mass_index), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.calc_body_mass_index),
+                    style = MaterialTheme.typography.titleMedium
+                )
                 Spacer(Modifier.height(8.dp))
-                val summary = context.getString(R.string.calc_bmi_1_s_nadult_category_2_s, result.first, result.second)
-                ResultCard(text = summary, textStyle = MaterialTheme.typography.headlineSmall,
-                    onCopy = { context.copyToClipboard(context.getString(R.string.calc_bmi), summary) },
+                val summary = context.getString(
+                    R.string.calc_bmi_1_s_nadult_category_2_s,
+                    result.first,
+                    result.second
+                )
+                ResultCard(
+                    text = summary, textStyle = MaterialTheme.typography.headlineSmall,
+                    onCopy = {
+                        context.copyToClipboard(
+                            context.getString(R.string.calc_bmi),
+                            summary
+                        )
+                    },
                     onShare = { context.shareText(summary) })
             } else if (error.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
                 Text(error, color = MaterialTheme.colorScheme.error)
             }
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.calc_these_categories_are_for_adults_aged_20_and_older_bmi_i),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            ToolActions(onClear = { heightCm = ""; weightKg = ""; heightFt = ""; heightIn = ""; weightLbs = "" },
-                clearEnabled = listOf(heightCm, weightKg, heightFt, heightIn, weightLbs).any { it.isNotEmpty() })
+            Text(
+                stringResource(R.string.calc_these_categories_are_for_adults_aged_20_and_older_bmi_i),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            ToolActions(
+                onClear = {
+                    heightCm = ""; weightKg = ""; heightFt = ""; heightIn = ""; weightLbs = ""
+                },
+                clearEnabled = listOf(
+                    heightCm,
+                    weightKg,
+                    heightFt,
+                    heightIn,
+                    weightLbs
+                ).any { it.isNotEmpty() })
         })
     }
 }
 
-internal fun localizedBmiCategory(context: android.content.Context, category: String): String = when (category) {
-    "Underweight" -> context.getString(R.string.calc_underweight)
-    "Normal weight" -> context.getString(R.string.calc_normal_weight)
-    "Overweight" -> context.getString(R.string.calc_overweight)
-    "Obese" -> context.getString(R.string.calc_obese)
-    else -> category
-}
+internal fun localizedBmiCategory(context: android.content.Context, category: String): String =
+    when (category) {
+        "Underweight" -> context.getString(R.string.calc_underweight)
+        "Normal weight" -> context.getString(R.string.calc_normal_weight)
+        "Overweight" -> context.getString(R.string.calc_overweight)
+        "Obese" -> context.getString(R.string.calc_obese)
+        else -> category
+    }

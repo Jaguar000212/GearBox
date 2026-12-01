@@ -11,5 +11,7 @@ class LaunchScreenStore(private val prefs: SharedPreferences) {
 
     fun save(screen: LaunchScreen) = prefs.edit { putString(KEY, screen.name) }
 
-    private companion object { const val KEY = "settings.launch_screen" }
+    private companion object {
+        const val KEY = "settings.launch_screen"
+    }
 }

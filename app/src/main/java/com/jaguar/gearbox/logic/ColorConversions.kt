@@ -41,7 +41,8 @@ fun rgbToHsl(r: Int, g: Int, b: Int): Triple<Int, Int, Int> {
 /** Validated HSL to 8-bit sRGB. 360 degrees is equivalent to 0; invalid values are rejected. */
 fun hslToRgb(hue: Double, saturation: Double, lightness: Double): Triple<Int, Int, Int>? {
     if (!hue.isFinite() || !saturation.isFinite() || !lightness.isFinite() ||
-        hue !in 0.0..360.0 || saturation !in 0.0..100.0 || lightness !in 0.0..100.0) return null
+        hue !in 0.0..360.0 || saturation !in 0.0..100.0 || lightness !in 0.0..100.0
+    ) return null
     val h = (hue % 360.0) / 60.0
     val s = saturation / 100.0
     val l = lightness / 100.0
@@ -56,6 +57,7 @@ fun hslToRgb(hue: Double, saturation: Double, lightness: Double): Triple<Int, In
         h < 5 -> Triple(x, 0.0, chroma)
         else -> Triple(chroma, 0.0, x)
     }
+
     fun component(value: Double) = ((value + m) * 255.0).roundToInt().coerceIn(0, 255)
     return Triple(component(rgb.first), component(rgb.second), component(rgb.third))
 }

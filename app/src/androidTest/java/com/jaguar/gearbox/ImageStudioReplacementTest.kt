@@ -22,14 +22,19 @@ import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
+import androidx.test.platform.app.InstrumentationRegistry
+import java.util.UUID
 import java.io.File
 
 class ImageStudioReplacementTest {
     @get:Rule val compose=createComposeRule()
     private val isolated=IsolatedToolTestContext()
+    // Instrumentation runs under the target app UID, not the test APK's private storage UID.
+    private val exportCache = File(InstrumentationRegistry.getInstrumentation().targetContext.cacheDir,
+        "image-studio-replacement-${UUID.randomUUID()}")
     private val context=object:ContextWrapper(isolated){
         override fun getApplicationContext():Context=this
-        override fun getCacheDir()=File(isolated.noBackupFilesDir,"replacement-cache").also{it.mkdirs()}
+        override fun getCacheDir() = exportCache.also { check(it.isDirectory || it.mkdirs()) }
     }
     private class Registry:ActivityResultRegistry(){
         var code:Int?=null;var fail=false
@@ -42,7 +47,7 @@ class ImageStudioReplacementTest {
     }
     private val registry=Registry()
     private val owner=object:ActivityResultRegistryOwner{override val activityResultRegistry=registry}
-    @After fun cleanup(){isolated.cleanup()}
+    @After fun cleanup(){ exportCache.deleteRecursively(); isolated.cleanup() }
     private fun open(collage:Boolean=false, loader:(suspend (Uri,Long)->ImageStudioImage)?=null){
         val image=ImageStudioImage(Bitmap.createBitmap(8,8,Bitmap.Config.ARGB_8888),8,8)
         val other=ImageStudioImage(Bitmap.createBitmap(8,8,Bitmap.Config.ARGB_8888),8,8)
@@ -56,8 +61,15 @@ class ImageStudioReplacementTest {
             compose.onNodeWithText(context.getString(R.string.studio_markup_show)).performScrollTo().performClick()
             compose.onNodeWithText(context.getString(R.string.studio_markup_add)).performScrollTo().performClick()
         }
-        compose.onNodeWithText(context.getString(R.string.studio_generate)).performScrollTo().performClick()
-        compose.waitUntil(10000){compose.onAllNodesWithContentDescription(context.getString(R.string.studio_output_preview)).fetchSemanticsNodes().isNotEmpty()}
+        val failed = context.getString(R.string.studio_failed)
+        val preview = context.getString(R.string.studio_output_preview)
+        compose.onNodeWithText(context.getString(R.string.studio_generate)).performScrollTo().assertIsEnabled().performClick()
+        compose.waitUntil(10000) {
+            compose.onAllNodesWithContentDescription(preview).fetchSemanticsNodes().isNotEmpty() ||
+                compose.onAllNodesWithText(failed).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(failed).assertDoesNotExist()
+        previewRemains()
     }
     private fun previewRemains(){compose.onNodeWithContentDescription(context.getString(R.string.studio_output_preview)).assertExists()}
     @Test fun singleCancelLaunchFailureAndDecodeFailurePreserveEditsAndPreview(){
@@ -84,7 +96,7 @@ class ImageStudioReplacementTest {
     }
     @Test fun successfulReplacementClearsOldOutputOnlyAfterLoadCompletes(){
         val ready=kotlinx.coroutines.CompletableDeferred<Unit>()
-        val replacement=ImageStudioImage(Bitmap.createBitmap(12,6,Bitmap.Config.ARGB_8888),12,6)
+        val replacement=ImageStudioImage(Bitmap.createBitmap(6,12,Bitmap.Config.ARGB_8888),6,12)
         open(loader={_,_->ready.await();replacement})
         compose.onNodeWithText(context.getString(R.string.studio_choose)).performScrollTo().performClick()
         compose.runOnIdle{registry.oneInvalidUri()}
@@ -92,8 +104,10 @@ class ImageStudioReplacementTest {
         compose.onNodeWithText(context.getString(R.string.studio_markup_count,1)).assertExists()
         compose.runOnIdle{ready.complete(Unit)}
         compose.waitUntil(10000){compose.onAllNodesWithContentDescription(context.getString(R.string.studio_output_preview)).fetchSemanticsNodes().isEmpty()}
-        compose.onNodeWithText(context.getString(R.string.studio_source,12,6,12,6)).assertExists()
+        compose.onNodeWithText(context.getString(R.string.studio_source,6,12,6,12)).assertExists()
         compose.onNodeWithText(context.getString(R.string.studio_markup_count,0)).assertExists()
+        compose.onNodeWithText(context.getString(R.string.studio_markup_show)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.studio_markup_add)).performScrollTo().assertIsEnabled()
         assertFalse(replacement.bitmap.isRecycled)
     }
 

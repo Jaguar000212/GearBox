@@ -236,8 +236,11 @@ fun ImageStudioScreen(onNavigateBack: () -> Unit, initialImage: ImageStudioImage
                 Text(stringResource(R.string.studio_source, image.bitmap.width, image.bitmap.height, image.originalWidth, image.originalHeight))
                 Image(image.bitmap.asImageBitmap(), stringResource(R.string.studio_source_preview),
                     contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp))
-                ImageStudioMarkup(image.bitmap.width, image.bitmap.height, edits, !saving,
-                    onDraftChanged = { invalidate() }, onEditsChanged = { edits = it; invalidate() })
+                // A cancelled picker keeps the same bitmap, while a committed swap resets source-bound draft fields.
+                androidx.compose.runtime.key(image.bitmap) {
+                    ImageStudioMarkup(image.bitmap.width, image.bitmap.height, edits, !saving,
+                        onDraftChanged = { invalidate() }, onEditsChanged = { edits = it; invalidate() })
+                }
                 StudioNumber(left, { left = it; invalidate() }, R.string.studio_left, !saving)
                 StudioNumber(top, { top = it; invalidate() }, R.string.studio_top, !saving)
                 StudioNumber(right, { right = it; invalidate() }, R.string.studio_right, !saving)

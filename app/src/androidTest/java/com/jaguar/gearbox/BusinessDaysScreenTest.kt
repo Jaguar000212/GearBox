@@ -31,6 +31,31 @@ class BusinessDaysScreenTest {
         compose.runOnIdle { pending.value = ToolImport(Tools.ROUTE_BUSINESS_DAY_PLANNER, inputs) }
         compose.onNodeWithText(output()).assertDoesNotExist()
     }
+    @Test fun modesShowOnlyTheirOwnFieldAndKeepDraftsWhenSwitched() {
+        val pending = mutableStateOf<ToolImport?>(null)
+        compose.setContent { isolated.Provide { MaterialTheme {
+            CompositionLocalProvider(LocalToolImport provides pending.value,
+                LocalConsumeToolImport provides { pending.value = null }) { BusinessDaysScreen({}) }
+        } } }
+        val offset = isolated.getString(R.string.business_offset)
+        val end = isolated.getString(R.string.business_end)
+        compose.onNodeWithText(offset).assertExists()
+        compose.onNodeWithText(end).assertDoesNotExist()
+        compose.onNodeWithText(offset).performScrollTo().performTextReplacement("")
+        fun select(label: Int) {
+            val current = isolated.getString(if (label == R.string.business_count) R.string.business_add else R.string.business_count)
+            val trigger = isolated.getString(R.string.shared_label_value, isolated.getString(R.string.business_mode), current)
+            compose.onNodeWithText(trigger).performScrollTo().performClick()
+            compose.onNodeWithText(isolated.getString(label)).performClick()
+        }
+        select(R.string.business_count)
+        compose.onNodeWithText(end).assertExists()
+        compose.onNodeWithText(offset).assertDoesNotExist()
+        compose.onNodeWithText(isolated.getString(R.string.business_calculate)).assertIsEnabled()
+        select(R.string.business_add)
+        compose.onNodeWithText(offset).assertExists()
+        compose.onNodeWithText(isolated.getString(R.string.business_calculate)).assertIsNotEnabled()
+    }
     @Test fun rememberedResultPreservesRawExclusionsAndDoesNotReplayHistory() {
         val store = ToolMemoryStore(isolated)
         assertTrue(store.saveSettings(ToolMemorySettings(rememberResults = true, historyEnabled = true)))

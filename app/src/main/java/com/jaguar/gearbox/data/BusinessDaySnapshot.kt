@@ -18,6 +18,19 @@ data class BusinessDaySnapshot(
         "offset" to offset.toString(), "weekendMask" to weekendMask.toString(), "excludedDates" to excludedDates)
 }
 
+/** Keep inactive drafts in the screen, but never let an invisible invalid draft block this mode.
+ * Keep the existing strict six-key snapshot format for history, imports and older builds. */
+internal fun businessDayCalculationInputs(
+    mode: String, start: String, end: String, offset: String, mask: Int, exclusions: String,
+): Map<String, String> = mapOf(
+    "mode" to mode,
+    "start" to start,
+    "end" to if (mode == "ADD" && parseBusinessDate(end) == null) start else end,
+    "offset" to if (mode == "COUNT" && parseBusinessOffset(offset)?.toString() != offset) "0" else offset,
+    "weekendMask" to mask.toString(),
+    "excludedDates" to exclusions,
+)
+
 /** Both date fields and the offset are validated, even when one is inactive in the chosen mode. */
 fun parseBusinessDaySnapshot(values: Map<String, String>): BusinessDaySnapshot? {
     if (values.keys != setOf("mode", "start", "end", "offset", "weekendMask", "excludedDates")) return null

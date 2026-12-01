@@ -23,6 +23,19 @@ class BusinessDaySnapshotTest {
             assertNull("$key=$value", parseBusinessDaySnapshot(valid + (key to value)))
         assertNull(parseBusinessDaySnapshot(valid + ("excludedDates" to (1..101).joinToString(",") { "2026-11-17" })))
     }
+    @Test fun onlyAnInvalidInactiveFieldIsReplacedWhenCapturingCalculations() {
+        fun capture(mode: String, end: String, offset: String) =
+            businessDayCalculationInputs(mode, "2026-11-16", end, offset, 96, "")
+        val added = parseBusinessDaySnapshot(capture("ADD", "", "5"))!!
+        assertEquals(added.start, added.end)
+        assertEquals(5, added.offset)
+        val counted = parseBusinessDaySnapshot(capture("COUNT", "2026-11-23", "05"))!!
+        assertEquals(0, counted.offset)
+        assertEquals("2026-11-23", counted.end)
+        assertEquals(valid, capture("ADD", "2026-11-23", "5"))
+        assertNull(parseBusinessDaySnapshot(capture("ADD", "2026-11-23", "")))
+        assertNull(parseBusinessDaySnapshot(capture("COUNT", "", "5")))
+    }
     @Test fun rememberedModeHasNoDateOrExclusionPayload() {
         val route = "tool/business_day_planner"
         assertTrue(ToolMemoryPolicy.validMode(route, mapOf("mode" to "COUNT", "weekendMask" to "96")))

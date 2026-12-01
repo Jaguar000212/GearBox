@@ -1,5 +1,7 @@
 # Timer / stopwatch UI review
 
+> Historical timer layout review; behavior and device verification are tracked separately. See the [current docs index](README.md).
+
 This change only adjusts presentation. ClockRepository, countdown transitions,
 alarm scheduling, restoration, widget updates and persistence remain unchanged.
 

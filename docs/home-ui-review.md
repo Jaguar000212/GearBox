@@ -1,5 +1,7 @@
 # Home discovery refresh
 
+> Home UX baseline; use the current testing guide for later layout changes. See the [current docs index](README.md).
+
 This is an independent Home change; it does not depend on the Unit Converter redesign.
 
 - Search and category filters lead the screen; recent tools remain accessible beneath them.

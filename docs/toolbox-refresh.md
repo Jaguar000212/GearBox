@@ -1,5 +1,7 @@
 # Toolbox refresh: staged implementation
 
+> Historical implementation log. PR numbers, retention counts, and pending items below describe their checkpoints. See the [current docs index](README.md).
+
 PRs #55–58 were merged after exact-head CI/review checks. Phase 4 builds on the verified Phase 3
 tree. No release or tag has been created. Final build compatibility is tracked
 in [PR #60](https://github.com/Jaguar000212/GearBox/pull/60), with exact-head CI checks before

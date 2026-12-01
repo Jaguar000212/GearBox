@@ -1,5 +1,7 @@
 # New-tool and extension batch: source audit
 
+> Historical tool-batch audit. The merge status below describes the audit date, not the current `main`. See the [current docs index](README.md).
+
 Baseline audited: local `aa87c2d`, tree `a6e25c9f24aa9fbfaff181745f21ade8027aa645`,
 matching the cumulative PR107 source tree. This document describes that stacked
 implementation plus the accompanying icon/help corrections, **not features all

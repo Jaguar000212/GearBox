@@ -1,5 +1,7 @@
 # Phase B: correctness baseline
 
+> Historical correctness checkpoint. See the [current docs index](README.md).
+
 This phase is stacked on Phase A. It does not publish, merge, or change the distribution channel.
 
 ## Scope and decisions

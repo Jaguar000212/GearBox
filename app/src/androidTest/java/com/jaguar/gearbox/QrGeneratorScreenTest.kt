@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import com.google.zxing.BinaryBitmap
@@ -54,6 +55,21 @@ class QrGeneratorScreenTest {
         rule.onNodeWithText("Clear").performClick()
         rule.onNodeWithText("Your QR code will appear here").assertExists()
         rule.onNodeWithText("Share QR image", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun websiteModeHidesPreviewUntilFullAddressAndKeepsDraftWhenSwitched() {
+        rule.setContent { MaterialTheme { QrGeneratorScreen {} } }
+        rule.onNodeWithText("Website").performScrollTo().performClick()
+        rule.onNodeWithText("Website address").performTextInput("example.com")
+        rule.onNodeWithText("Enter a full address starting with https:// or http://.").assertExists()
+        rule.onNodeWithText("Share QR image", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Website address").performTextReplacement("https://example.com")
+        rule.waitUntil(5000) {
+            rule.onAllNodesWithText("Ready to scan or share").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Text").performScrollTo().performClick()
+        rule.onNodeWithText("https://example.com").assertExists()
     }
 
     @Test

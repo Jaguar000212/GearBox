@@ -41,4 +41,6 @@
         <item>magnify small text</item>
         <item>freeze camera preview</item>
     </string-array>
+    <string name="magnifier_stage_heading">See small details</string>
+    <string name="magnifier_stage_hint">Use your camera to zoom in on text and objects.</string>
 </resources>

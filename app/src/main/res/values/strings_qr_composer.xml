@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qr_mode_text">Text</string>
+    <string name="qr_mode_website">Website</string>
+    <string name="qr_website_address">Website address</string>
+    <string name="qr_website_invalid">Enter a full address starting with https:// or http://.</string>
+    <string name="qr_preview_waiting_for_website">Add a valid address to see the code.</string>
+    <string name="qr_text_example">Type or paste your text</string>
+</resources>

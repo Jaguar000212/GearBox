@@ -33,4 +33,10 @@
         <item>scan a QR code</item>
         <item>read a barcode</item>
     </string-array>
+    <string name="scanner_stage_heading">Scan a code</string>
+    <string name="scanner_stage_hint">Use your camera to read a QR code or barcode.</string>
+    <string name="scanner_aim_hint">Point the camera at the code.</string>
+    <string name="scanner_scan_another">Scan another</string>
+    <string name="scanner_result_title">Scanned content</string>
+    <string name="scanner_review_hint">Check the content before you copy, share or open it.</string>
 </resources>

@@ -211,22 +211,6 @@ fun CounterScreen(onNavigateBack: () -> Unit) {
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
         Spacer(Modifier.height(12.dp))
-        ToolActions(
-            onCopy = {
-                context.copyToClipboard(
-                    context.getString(R.string.game_count),
-                    store.count.toString()
-                )
-            },
-            onShare = {
-                context.shareText(
-                    context.getString(
-                        R.string.game_count_1_s,
-                        store.count
-                    )
-                )
-            },
-        )
         Spacer(Modifier.height(24.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Box {
@@ -290,5 +274,22 @@ fun CounterScreen(onNavigateBack: () -> Unit) {
             Icon(Icons.Filled.Refresh, contentDescription = null)
             Text(context.getString(R.string.game_reset))
         }
+        Spacer(Modifier.height(12.dp))
+        ToolActions(
+            onCopy = {
+                context.copyToClipboard(
+                    context.getString(R.string.game_count),
+                    store.count.toString()
+                )
+            },
+            onShare = {
+                context.shareText(
+                    context.getString(
+                        R.string.game_count_1_s,
+                        store.count
+                    )
+                )
+            },
+        )
     }
 }

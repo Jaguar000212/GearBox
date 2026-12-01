@@ -1276,3 +1276,11 @@ regional workday calendar.
 - Diff: compare two short texts containing removed, added and equal lines. Check the written labels without depending on color, and confirm Copy/Share retain the original report.
 - Text Tools and Hash: check the result before Copy/Share, wide and enlarged-text layouts, and restore/confirm the latest result. Ensure Share still presents a review and Copy still marks sensitive output.
 - Morse / Binary and Password Generator: check a conversion warning or character-set choice, then confirm the expected local-only result and no new retention.
+
+## Games, randomizers, and decision tools UI sweep
+
+- Roll up to six dice and verify **Roll again** stays above the result. Call several Tambola numbers, including after the recent calls appear, and confirm **Call number** remains directly below the current number.
+- Counter: try plus/minus, change the step, and check Copy/Share report the visible value. Cancel a reset: the count must remain unchanged.
+- Team Picker: use a narrow screen with large text. All three modes should wrap. Add participants before using Pick, Make Teams, or Weighted Pick. Recheck team balance and generated results after an edit.
+- Decision Matrix: test both a single leader and a first-place tie. The headline must not choose a winner in a tie. Compare the full report and share review to the displayed ranking.
+- Random Number, Flip Coin, Spin the Bottle, Rock Paper Scissors, One of Two, Tic-Tac-Toe, Scoreboard, and Chess Scoreboard: use the primary action repeatedly, review the current outcome and confirm any remaining destructive reset still asks before clearing progress. Check enlarged text, TalkBack labels, light/dark themes and reduced animation.

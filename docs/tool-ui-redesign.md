@@ -40,7 +40,7 @@ Image Studio starts with the source picker; collage sources stay in one compact 
 
 ### Calculators and converters
 
-Reviewed the 18 number and conversion routes. Base Converter now gives each base its own labeled value; Loan Calculator makes the estimated monthly repayment prominent; Scientific Calculator offers an optional starter expression and separates the answer from its full calculation summary. The shared label/value row stacks when narrow or at large text. The other 15 screens already distinguish their inputs and result or explicit calculation step: keep their current flows and verify those patterns in the testing guide. Formulas, rounding, history and copied/shared payloads are unchanged.
+Reviewed the 19 number and conversion routes. Base Converter now gives each base its own labeled value; Loan Calculator makes the estimated monthly repayment prominent; Scientific Calculator offers an optional starter expression and separates the answer from its full calculation summary. The shared label/value row stacks when narrow or at large text. The other 16 screens already distinguish their inputs and result or explicit calculation step: keep their current flows and verify those patterns in the testing guide. Formulas, rounding, history and copied/shared payloads are unchanged.
 
 ### Date and timer tools
 
@@ -49,3 +49,9 @@ Reviewed Date Calculator, Days Until, Deadline Planner, Time Zone Converter, Bus
 ### Text and privacy tools
 
 Reviewed Structured Formatter, Text Diff, Text Tools, Morse / Binary, Hash Generator and Password Generator. Formatter shows language-specific input examples and uses a code-friendly keyboard; Diff keeps explicit added/removed/equal labels and adds high-contrast row treatment; Text Tools puts the transformed text before Copy/Share; Hash separates editor and digest on wider screens. Morse / Binary and Password Generator already have distinct input-to-result flows and keep them. Changes do not alter local processing, retention, reviewed sharing, or sensitive clipboard behavior.
+
+### Play, randomizers and decisions
+
+Reviewed all 13 routes in this family. Dice puts Roll above the growing result; Tambola puts Call directly under the current number; Counter places counting controls before export actions; Team Picker groups its modes and puts participant editing ahead of drawing; Decision Matrix shows the top option or a tie before the complete report. Random Number, Flip Coin, Spin the Bottle, Rock Paper Scissors, One of Two, Tic-Tac-Toe, Scoreboard and Chess Scoreboard already present a clear primary interaction or game display. Randomness, scoring, resets, and retention are unchanged.
+
+The six walkthrough groups cover 62 routes (11 instrument, 6 camera/image, 19 numeric, 7 date/time, 6 text/privacy, 13 play/decision). Source review and CI are not substitutes for the real-device checks in the testing guide.

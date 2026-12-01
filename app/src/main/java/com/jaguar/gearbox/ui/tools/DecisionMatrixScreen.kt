@@ -33,6 +33,7 @@ import com.jaguar.gearbox.logic.DecisionMatrixResult
 import com.jaguar.gearbox.logic.DecisionOption
 import com.jaguar.gearbox.logic.evaluateDecisionMatrix
 import com.jaguar.gearbox.ui.components.AdaptiveToolLayout
+import com.jaguar.gearbox.ui.components.InstrumentReadout
 import com.jaguar.gearbox.ui.components.ResultCard
 import com.jaguar.gearbox.ui.components.SensitiveTextShareDialog
 import com.jaguar.gearbox.ui.components.ToolActions
@@ -246,6 +247,21 @@ fun DecisionMatrixScreen(onNavigateBack: () -> Unit) {
                 style = MaterialTheme.typography.titleLarge
             )
             if (output != null) {
+                val top = result?.scores?.filter { it.rank == 1 }.orEmpty()
+                if (top.size == 1) {
+                    val leader = top.single()
+                    InstrumentReadout(
+                        label = stringResource(R.string.matrix_leading_option),
+                        value = labels[leader.optionIndex],
+                        status = stringResource(R.string.matrix_leading_mean, leader.displayMean().toString())
+                    )
+                } else if (top.size > 1) {
+                    InstrumentReadout(
+                        label = stringResource(R.string.matrix_leading_option),
+                        value = stringResource(R.string.matrix_tied_lead),
+                        status = stringResource(R.string.matrix_tied_lead_count, top.size)
+                    )
+                }
                 ResultCard(output, selectable = false)
                 Text(
                     stringResource(R.string.matrix_advisory),

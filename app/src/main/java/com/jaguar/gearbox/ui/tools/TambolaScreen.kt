@@ -199,23 +199,6 @@ fun TambolaScreen(onNavigateBack: () -> Unit) {
             }
         }
         Spacer(Modifier.height(12.dp))
-        Text(
-            context.getString(R.string.game_call_numbers_from_1_to_90_without_repeats),
-            style = MaterialTheme.typography.bodyMedium
-        )
-        if (calledNumbers.size > 1) {
-            Spacer(Modifier.height(12.dp))
-            Text(
-                context.getString(R.string.game_previous_calls_newest_first),
-                style = MaterialTheme.typography.labelLarge
-            )
-            Text(
-                calledNumbers.reversed().drop(1).take(5).joinToString("   ·   "),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
-        }
-        Spacer(Modifier.height(12.dp))
         Button(
             onClick = {
                 // Read current state again: repeated taps may arrive before recomposition.
@@ -238,6 +221,24 @@ fun TambolaScreen(onNavigateBack: () -> Unit) {
                 )
             )
         }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            context.getString(R.string.game_call_numbers_from_1_to_90_without_repeats),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        if (calledNumbers.size > 1) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                context.getString(R.string.game_previous_calls_newest_first),
+                style = MaterialTheme.typography.labelLarge
+            )
+            Text(
+                calledNumbers.reversed().drop(1).take(5).joinToString("   ·   "),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
+        Spacer(Modifier.height(12.dp))
         OutlinedButton(
             onClick = { showResetConfirm = true },
             enabled = calledNumbers.isNotEmpty(),

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="matrix_leading_option">Top rank</string>
+    <string name="matrix_tied_lead">Tie</string>
+    <string name="matrix_tied_lead_count">%1$d options share first place</string>
+    <string name="matrix_leading_mean">Weighted score: %1$s</string>
+</resources>

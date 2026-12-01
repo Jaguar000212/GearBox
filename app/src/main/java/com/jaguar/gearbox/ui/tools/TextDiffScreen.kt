@@ -1,5 +1,6 @@
 package com.jaguar.gearbox.ui.tools
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -179,9 +180,19 @@ fun TextDiffScreen(onNavigateBack: () -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         itemsIndexed(rows) { _, line ->
+                            val colors = MaterialTheme.colorScheme
+                            val (background, foreground) = when (line.kind) {
+                                TextDiffKind.ADDED -> colors.tertiaryContainer to colors.onTertiaryContainer
+                                TextDiffKind.REMOVED -> colors.errorContainer to colors.onErrorContainer
+                                TextDiffKind.EQUAL -> colors.surfaceContainerLow to colors.onSurface
+                            }
                             Text(
                                 rowText(line),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
+                                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                                color = foreground,
+                                modifier = Modifier.fillMaxWidth()
+                                    .background(background, MaterialTheme.shapes.small)
+                                    .padding(horizontal = 12.dp, vertical = 8.dp)
                             )
                         }
                     }

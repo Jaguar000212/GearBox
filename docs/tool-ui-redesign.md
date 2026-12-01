@@ -45,3 +45,7 @@ Reviewed the 18 number and conversion routes. Base Converter now gives each base
 ### Date and timer tools
 
 Reviewed Date Calculator, Days Until, Deadline Planner, Time Zone Converter, Business-day Planner, Focus Timer, and Timer / Stopwatch. Focus Timer puts the current phase and countdown together; Deadline Planner surfaces the planned start date; Time Zone Converter makes the destination time and calendar date prominent, retaining the day-shift label and full conversion. Date Calculator, Days Until, Business-day Planner, and Timer / Stopwatch already keep the date/result or live clock visible with contextual controls. No changes to timer state, reminder scheduling, DST handling, or retention.
+
+### Text and privacy tools
+
+Reviewed Structured Formatter, Text Diff, Text Tools, Morse / Binary, Hash Generator and Password Generator. Formatter shows language-specific input examples and uses a code-friendly keyboard; Diff keeps explicit added/removed/equal labels and adds high-contrast row treatment; Text Tools puts the transformed text before Copy/Share; Hash separates editor and digest on wider screens. Morse / Binary and Password Generator already have distinct input-to-result flows and keep them. Changes do not alter local processing, retention, reviewed sharing, or sensitive clipboard behavior.

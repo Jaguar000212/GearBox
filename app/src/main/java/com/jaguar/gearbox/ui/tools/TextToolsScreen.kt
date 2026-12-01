@@ -171,6 +171,15 @@ fun TextToolsScreen(onNavigateBack: () -> Unit) {
             )
 
         }, result = {
+            if (input.isNotEmpty()) {
+                Text(
+                    context.getString(R.string.special_text_result, caseLabel(selectedCase)),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                ResultCard(text = converted, selectable = false)
+
+            }
+            Spacer(Modifier.height(12.dp))
             ToolActions(
                 onCopy = {
                     context.copyToClipboard(
@@ -185,13 +194,6 @@ fun TextToolsScreen(onNavigateBack: () -> Unit) {
                 clearEnabled = input.isNotEmpty(),
             )
             if (input.isNotEmpty()) {
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    context.getString(R.string.special_text_result, caseLabel(selectedCase)),
-                    style = MaterialTheme.typography.titleMedium
-                )
-                ResultCard(text = converted, selectable = false)
-
                 Spacer(Modifier.height(20.dp))
                 Text(
                     context.getString(R.string.text_group_information),

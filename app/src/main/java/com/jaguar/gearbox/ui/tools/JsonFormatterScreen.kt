@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -22,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.JsonFormatterSnapshot
@@ -147,6 +149,16 @@ fun JsonFormatterScreen(onNavigateBack: () -> Unit) {
                 source,
                 { source = it; edited() },
                 label = { Text(stringResource(R.string.code_source)) },
+                placeholder = {
+                    Text(stringResource(when (language) {
+                        "XML" -> R.string.code_example_xml
+                        "HTML" -> R.string.code_example_html
+                        "CSS" -> R.string.code_example_css
+                        else -> R.string.code_example_json
+                    }))
+                },
+                textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrect = false),
                 minLines = 5,
                 maxLines = 12,
                 isError = source.length > JSON_INPUT_LIMIT,

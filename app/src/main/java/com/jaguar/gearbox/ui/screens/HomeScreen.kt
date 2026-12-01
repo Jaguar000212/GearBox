@@ -18,8 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -70,9 +70,14 @@ fun HomeScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var showCategories by rememberSaveable { mutableStateOf(false) }
+    var selectedTask by rememberSaveable { mutableStateOf<String?>(null) }
+    var showTasks by rememberSaveable { mutableStateOf(false) }
     val activeCategory = ToolCategory.entries.firstOrNull { it.name == selectedCategory }
+    val task = ToolTaskTag.entries.firstOrNull { it.name == selectedTask }
+    val scoped = remember(tools, task) { tools.filter { task == null || it.route in task.routes } }
+    val hasFilters = selectedCategory != null || task != null
     val search = query.trim()
-    val searchResults = ToolSearchCatalog.search(context, search, tools, activeCategory)
+    val searchResults = remember(context, search, scoped, activeCategory) { ToolSearchCatalog.search(context, search, scoped, activeCategory) }
     val filtered = searchResults.map { it.tool }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -109,6 +114,7 @@ fun HomeScreen(
             OutlinedTextField(
                 value = query, onValueChange = { query = it },
                 label = { Text(stringResource(R.string.layout_search_tools)) },
+                placeholder = { Text(stringResource(R.string.discovery_search_example)) },
                 leadingIcon = { Icon(Icons.Default.Search, null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) IconButton(onClick = { query = "" }) {
@@ -127,17 +133,22 @@ fun HomeScreen(
                 AssistChip(onClick = { showCategories = true },
                     label = { Text(activeCategory?.localizedLabel(context) ?: context.getString(R.string.screen_all_tools)) },
                     trailingIcon = { Icon(Icons.Default.ExpandMore, null) })
+                if (tools.any { candidate -> ToolTaskTag.entries.any { candidate.route in it.routes } }) {
+                    AssistChip(onClick = { showTasks = true },
+                        label = { Text(stringResource(task?.label ?: R.string.discovery_any_task)) },
+                        trailingIcon = { Icon(Icons.Default.ExpandMore, null) })
+                }
                 Text(pluralStringResource(R.plurals.home_tool_count, filtered.size, filtered.size),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (uiPreferences.showActiveClockShortcut && clockSummary != null && clockTool != null) {
+        if (search.isEmpty() && !hasFilters && uiPreferences.showActiveClockShortcut && clockSummary != null && clockTool != null) {
             item(key = "active-clock") {
                 ActiveClockShortcut(clockSummary) { onOpenTool(clockTool) }
             }
         }
-        if (recentTools.showRecentTools && search.isEmpty() && activeCategory == null && recentToolObjs.isNotEmpty()) {
+        if (recentTools.showRecentTools && search.isEmpty() && !hasFilters && recentToolObjs.isNotEmpty()) {
             item(key = "recent-tools") { RecentToolsRow(recentToolObjs, onOpenTool) }
         }
         if (filtered.isEmpty()) {
@@ -148,10 +159,11 @@ fun HomeScreen(
                     Icon(Icons.Default.Search, null, Modifier.size(32.dp))
                     Text(stringResource(R.string.layout_no_tools_found), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.home_empty_hint), style = MaterialTheme.typography.bodyMedium)
-                    if (activeCategory != null) TextButton(onClick = { selectedCategory = null }) {
+                    if (hasFilters) TextButton(onClick = { selectedCategory = null; selectedTask = null }) {
                         Text(context.getString(R.string.screen_search_all_tools))
                     }
-                    TextButton(onClick = { query = ""; selectedCategory = null }) {
+                    SearchRecovery(search, scoped.filter { activeCategory == null || it.category == activeCategory }, { query = it })
+                    TextButton(onClick = { query = ""; selectedCategory = null; selectedTask = null }) {
                         Text(stringResource(R.string.home_reset_filters))
                     }
                 }
@@ -168,7 +180,7 @@ fun HomeScreen(
                     displayTitle = if (operation != null && onOpenOperation != null) result.label else result.tool.name,
                     displayDetail = if (operation != null && onOpenOperation != null)
                         context.getString(R.string.operation_search_detail, result.tool.name)
-                        else result.tool.category.localizedLabel(context))
+                        else result.tool.localizedDescription(context))
             }
         } else {
             ToolCategory.entries.forEach { category ->
@@ -193,19 +205,48 @@ fun HomeScreen(
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                 item {
                     ListItem(headlineContent = { Text(context.getString(R.string.screen_all_tools)) },
-                        supportingContent = { Text(context.resources.getQuantityString(R.plurals.screen_tool_count, tools.size, tools.size)) },
+                        supportingContent = { Text(context.resources.getQuantityString(R.plurals.screen_tool_count, scoped.size, scoped.size)) },
                         trailingContent = { RadioButton(activeCategory == null, onClick = null) },
                         modifier = Modifier.selectable(selected = activeCategory == null, role = Role.RadioButton) { selectedCategory = null; showCategories = false })
                 }
                 items(ToolCategory.entries, key = { it.name }) { category ->
                     ListItem(headlineContent = { Text(category.localizedLabel(context)) },
                         leadingContent = { CategoryEmblem(category) },
-                        supportingContent = { Text(context.resources.getQuantityString(R.plurals.screen_tool_count, tools.count { it.category == category }, tools.count { it.category == category })) },
+                        supportingContent = { Text(context.resources.getQuantityString(R.plurals.screen_tool_count, scoped.count { it.category == category }, scoped.count { it.category == category })) },
                         trailingContent = { RadioButton(activeCategory == category, onClick = null) },
                         modifier = Modifier.selectable(selected = activeCategory == category, role = Role.RadioButton) { selectedCategory = category.name; showCategories = false })
                 }
             }
         }
+    }
+    if (showTasks) {
+        ModalBottomSheet(onDismissRequest = { showTasks = false }) {
+            Text(stringResource(R.string.discovery_browse_tasks), style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(16.dp))
+            LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+                item {
+                    ListItem(headlineContent = { Text(stringResource(R.string.discovery_any_task)) },
+                        trailingContent = { RadioButton(task == null, onClick = null) },
+                        modifier = Modifier.selectable(task == null, role = Role.RadioButton) { selectedTask = null; showTasks = false })
+                }
+                items(ToolTaskTag.entries.filter { tag -> tools.any { it.route in tag.routes } }, key = { it.name }) { tag ->
+                    ListItem(headlineContent = { Text(stringResource(tag.label)) },
+                        trailingContent = { RadioButton(task == tag, onClick = null) },
+                        modifier = Modifier.selectable(task == tag, role = Role.RadioButton) { selectedTask = tag.name; showTasks = false })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SearchRecovery(query: String, tools: List<Tool>, onQueryChange: (String) -> Unit) {
+    val context = LocalContext.current
+    val suggestions = remember(context, query, tools) {
+        ToolSearchEngine.nameSuggestions(query, tools.map { it.localizedName(context) })
+    }
+    suggestions.forEach { name ->
+        TextButton(onClick = { onQueryChange(name) }) { Text(stringResource(R.string.discovery_search_for, name)) }
     }
 }
 
@@ -230,8 +271,10 @@ internal fun DiscoveryToolRow(tool: Tool, favorites: FavoritesStore, onOpenTool:
             }
             Column(Modifier.weight(1f)) {
                 Text(displayTitle ?: tool.localizedName(context), style = MaterialTheme.typography.titleSmall)
-                Text(displayDetail ?: if (showCategory) tool.category.localizedLabel(context) else tool.localizedDescription(context),
+                Text(displayDetail ?: tool.localizedDescription(context),
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (showCategory) Text(tool.category.localizedLabel(context), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 capabilityHint?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall,
@@ -240,7 +283,7 @@ internal fun DiscoveryToolRow(tool: Tool, favorites: FavoritesStore, onOpenTool:
             }
             IconButton(onClick = onToggleFavorite) {
                 val favorite = favorites.isFavorite(tool.route)
-                Icon(if (favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                Icon(if (favorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
                     if (favorite) context.getString(R.string.screen_remove_1_s_from_favorites, tool.localizedName(context)) else context.getString(R.string.screen_add_1_s_to_favorites, tool.localizedName(context)),
                     tint = if (favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }

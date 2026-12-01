@@ -2,6 +2,7 @@ package com.jaguar.gearbox.ui.screens
 
 import com.jaguar.gearbox.data.localizedLabel
 import com.jaguar.gearbox.data.localizedDescription
+import com.jaguar.gearbox.data.ToolSearchCatalog
 import com.jaguar.gearbox.data.localizedName
 import com.jaguar.gearbox.R
 import androidx.activity.compose.BackHandler
@@ -247,18 +248,27 @@ private fun ChooseFavoriteTools(tools: List<Tool>, favorites: FavoritesStore, on
     var selected by rememberSaveable(stateSaver = listSaver<Set<String>, String>(
         save = { it.toList() }, restore = { it.toSet() },
     )) { mutableStateOf(emptySet()) }
-    val matches = tools.filter { tool ->
-        query.isBlank() || tool.localizedName(context).contains(query, true) || tool.localizedDescription(context).contains(query, true) ||
-            tool.keywords.any { it.contains(query, true) }
-    }
+    // Share task aliases and ranking with Home; choosing favorites never invokes an operation.
+    val matches = remember(context, query, tools) { ToolSearchCatalog.search(context, query.trim(), tools).map { it.tool } }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(context.getString(R.string.screen_choose_tools), style = MaterialTheme.typography.headlineSmall)
             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(context.getString(R.string.screen_search_tools)) }, leadingIcon = { Icon(Icons.Default.Search, null) })
+                label = { Text(context.getString(R.string.layout_search_tools)) }, leadingIcon = { Icon(Icons.Default.Search, null) },
+                placeholder = { Text(context.getString(R.string.discovery_search_example)) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) IconButton(onClick = { query = "" }) {
+                        Icon(Icons.Default.Clear, context.getString(R.string.layout_clear_search))
+                    }
+                })
             LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 420.dp)) {
-                if (matches.isEmpty()) item { Text(context.getString(R.string.screen_no_matching_tools), Modifier.padding(16.dp)) }
+                if (matches.isEmpty()) item {
+                    Column(Modifier.padding(vertical = 12.dp)) {
+                        Text(context.getString(R.string.screen_no_matching_tools))
+                        SearchRecovery(query, tools, { query = it })
+                    }
+                }
                 items(matches, key = { it.route }) { tool ->
                     val existing = favorites.isFavorite(tool.route)
                     val checked = existing || tool.route in selected

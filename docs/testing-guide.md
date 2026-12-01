@@ -15,6 +15,8 @@ For current hands-on testing, download the **current APK linked in the public [P
 
 ## Phase 1: navigation, presentation and local memory
 
+- Find a tool using a natural task in both Home and Choose tools in Favorites, e.g. `split a bill`. The Favorites picker must only select a tool and keep its Add/Cancel behavior. Home should show a description beside its category. Browse by task as a secondary filter and verify the tool still lives in its original category. Search for `colro blend` and use its suggested search; this must not launch the tool. When scope hides matches, **Search all tools** must retain the query and clear both filters. Check the consistent star icon and existing remove/Undo behavior.
+
 ### Home and Favorites
 - Confirm all 41 tools appear once across seven categories. Search by tool name and task phrases.
 - Select Money, search Counter, then Search all tools: query remains, category scope clears.

@@ -41,6 +41,19 @@ class TaskSearchUiTest {
         }
     }
 
+    @Test fun typoRecoveryChangesTheQueryWithoutOpeningATool() {
+        val tool = Tools.byRoute(Tools.ROUTE_COLOR_BLEND)!!
+        var opened = false
+        compose.setContent { context.Provide { MaterialTheme {
+            HomeScreen(listOf(tool), favorites, RecentToolsStore(context), onOpenTool = { opened = true })
+        } } }
+        compose.onNodeWithText(context.getString(R.string.layout_search_tools)).performTextInput("colro blend")
+        compose.onNodeWithText(context.getString(R.string.discovery_search_for, tool.localizedName(context)))
+            .performScrollTo().performClick()
+        compose.onNode(hasSetTextAction()).assertTextContains(tool.localizedName(context))
+        compose.runOnIdle { assertFalse(opened) }
+    }
+
     @Test fun switcherTaskSearchDispatchesModeNotPlainOpen() {
         var selected: ToolSearchOperation? = null
         compose.setContent { context.Provide { MaterialTheme {

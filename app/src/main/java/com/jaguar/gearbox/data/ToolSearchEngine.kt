@@ -38,6 +38,32 @@ object ToolSearchEngine {
         }.sortedByDescending { it.score }
     }
 
+    /** Recovery only: one typo in a tool name never changes ranked results or selects a mode. */
+    fun nameSuggestions(query: String, names: List<String>): List<String> {
+        if (query.length !in 4..80) return emptyList()
+        val tokens = normalize(query).split(' ').filter { it.isNotBlank() && it !in ignoredQuestionWords }
+        if (tokens.size !in 1..5) return emptyList()
+        return names.distinct().filter { name ->
+            val words = normalize(name).split(' ')
+            val missing = tokens.filter { token -> words.none { it.startsWith(token) } }
+            missing.size == 1 && missing.single().length >= 4 && words.any { oneTypoApart(missing.single(), it) }
+        }.take(3)
+    }
+
+    private fun oneTypoApart(a: String, b: String): Boolean {
+        if (a == b || kotlin.math.abs(a.length - b.length) > 1) return false
+        if (a.length == b.length) {
+            val differences = a.indices.filter { a[it] != b[it] }
+            if (differences.size == 1) return true
+            if (differences.size != 2) return false
+            val (first, second) = differences
+            return second == first + 1 && a[first] == b[second] && a[second] == b[first]
+        }
+        val (short, long) = if (a.length < b.length) a to b else b to a
+        val difference = short.indices.firstOrNull { short[it] != long[it] } ?: short.length
+        return long.removeRange(difference, difference + 1) == short
+    }
+
     private fun score(phrase: String, tokens: List<String>, fields: List<String>, rawPhrase: String): Int {
         val normalized = fields.map(::normalize).filter(String::isNotBlank)
         // Preserve direction words/order for exact operations (text to binary != binary to text).

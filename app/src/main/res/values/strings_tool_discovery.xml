@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discovery_search_example">Try “split a bill” or “resize a photo”</string>
+    <string name="discovery_search_for">Search for %1$s</string>
+    <string name="discovery_browse_tasks">Browse by task</string>
+    <string name="discovery_any_task">Any task</string>
+    <string name="discovery_convert">Convert</string>
+    <string name="discovery_images">Images &amp; color</string>
+    <string name="discovery_compare">Compare &amp; decide</string>
+    <string name="discovery_play">Play &amp; score</string>
+    <string name="discovery_sensors">Camera &amp; sensors</string>
+</resources>

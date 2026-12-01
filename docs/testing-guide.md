@@ -1262,3 +1262,10 @@ regional workday calendar.
 - Loan Calculator: confirm the monthly installment is the headline while the total, interest, and assumptions remain visible. Invalid input cannot show an old result. Check that Copy/Share still include the installment and loan terms.
 - Scientific Calculator: tap **Try an example**; it should populate the expression but not calculate or save it yet. Tap Calculate, check the result and angle mode, then edit and confirm the old result disappears.
 - Run a valid and invalid input through the remaining calculators and converters. Check field labels, result units, warnings, primary action, and Copy/Share in narrow and wide layouts and with enlarged text.
+
+## Date and timer UI sweep
+
+- Focus Timer: run the quick Pomodoro and custom intervals. Check that the phase, countdown, session state and round stay together at normal and large text. TalkBack should announce state/phase changes, not every tick. Pause, resume and cancel a reset without changing the active session.
+- Time Zone Converter: cross midnight in both directions and check the destination time, date and day-shift label together. Confirm gaps/overlaps remain actionable and exports include source, destination and offsets.
+- Deadline Planner: check the highlighted start date against the first phase, change a duration, and verify the old summary is cleared. Sharing should still require review; this calculation does not set a reminder.
+- Date Calculator, Days Until, Business-day Planner, and Timer / Stopwatch: verify primary date/clock, clear/reset actions, date boundaries and empty states on a small display.

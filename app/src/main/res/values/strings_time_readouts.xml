@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deadline_start_readout">Start date</string>
+    <string name="deadline_start_readout_note">Based on your deadline and phase durations</string>
+</resources>

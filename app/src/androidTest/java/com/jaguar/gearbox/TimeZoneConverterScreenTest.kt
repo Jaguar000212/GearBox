@@ -109,6 +109,8 @@ class TimeZoneConverterScreenTest {
             )
         ).assertExists()
         compose.onNodeWithText("2026-01-16 04:30:00", substring = true).assertExists()
+        compose.onNodeWithText("04:30").assertExists()
+        compose.onNodeWithText("2026-01-16").assertExists()
     }
 
     @Test

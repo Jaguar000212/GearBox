@@ -1,6 +1,7 @@
 package com.jaguar.gearbox.ui.tools
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
@@ -36,13 +37,14 @@ import com.jaguar.gearbox.logic.resolveTimeZoneSource
 import com.jaguar.gearbox.logic.validConversionZone
 import com.jaguar.gearbox.ui.components.AdaptiveToolLayout
 import com.jaguar.gearbox.ui.components.CompactChoiceSelector
-import com.jaguar.gearbox.ui.components.ResultCard
+import com.jaguar.gearbox.ui.components.InstrumentReadout
 import com.jaguar.gearbox.ui.components.ToolActions
 import com.jaguar.gearbox.ui.components.ToolReferenceFooter
 import com.jaguar.gearbox.ui.components.ToolScaffold
 import com.jaguar.gearbox.ui.components.rememberToolHistory
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun TimeZoneConverterScreen(onNavigateBack: () -> Unit) {
@@ -223,15 +225,13 @@ fun TimeZoneConverterScreen(onNavigateBack: () -> Unit) {
 
                     else -> R.string.zone_different_day
                 }
-                Text(
-                    stringResource(
-                        R.string.zone_destination,
-                        cityLabel(to.zone.id),
-                        stringResource(dayLabel)
-                    ),
-                    style = MaterialTheme.typography.titleMedium
-                )
-                ResultCard(output)
+                InstrumentReadout(
+                    label = stringResource(R.string.zone_destination, cityLabel(to.zone.id), stringResource(dayLabel)),
+                    value = to.format(DateTimeFormatter.ofPattern(if (to.second == 0) "HH:mm" else "HH:mm:ss")),
+                    status = to.toLocalDate().toString()
+                ) {
+                    SelectionContainer { Text(output, style = MaterialTheme.typography.bodyMedium) }
+                }
             } else Text(stringResource(R.string.zone_empty))
             ToolActions(
                 onCopy = {

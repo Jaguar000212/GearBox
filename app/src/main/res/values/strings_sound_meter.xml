@@ -9,7 +9,7 @@
 <string name="sound_busy">Another audio tool is using the microphone. Stop it and try again.</string>
 <string name="sound_error">Microphone capture failed or stopped delivering samples. Try again.</string>
 <string name="sound_permission">Microphone permission is required.</string>
-<string name="sound_permission_notice">Permission request finished. If granted, tap Start again to begin.</string>
+<string name="sound_permission_notice">Microphone access allowed. Tap Start microphone to begin.</string>
 <string name="sound_rms">Average signal: %1$s dBFS</string>
 <string name="sound_peak">Peak signal: %1$s dBFS</string>
 <string name="sound_silence">No signal was detected in this reading. This does not mean the room is silent.</string>
@@ -22,4 +22,8 @@
 <string-array name="sound_tasks"><item>read microphone level</item><item>measure relative sound</item></string-array>
 <string name="sound_relative_label">Relative microphone signal</string>
 <string name="sound_no_readings">No live reading yet.</string>
+<string name="sound_permission_denied">Microphone access isn’t enabled. Try again, or allow Microphone in app settings and return here.</string>
+<string name="sound_retry_permission">Try microphone again</string>
+<string name="sound_open_settings">Open app settings</string>
+<string name="sound_settings_unavailable">Could not open app settings. Allow Microphone from your device settings.</string>
 </resources>

@@ -22,3 +22,10 @@ state or report a camera error; a failure for the current request still does.
 
 No mocked or device control test has been executed for this change. A test that
 only duplicates the token comparison would not verify CameraX callback behavior.
+
+## Camera-first layout and permission path
+
+- First launch: Tap Start camera. Allowing access should start the preview from that same action; cancelling or denying leaves the camera off with retry and Settings options.
+- If Android stops showing the prompt, open App settings and allow Camera. Returning by itself must not start capture. Try camera again should start it with one tap.
+- Live and frozen previews appear above controls. Check portrait, landscape and large text. Freeze must still capture within the existing pixel limits, and Stop must not appear before a camera session.
+- Verify background/leave releases camera and torch, and only explicit reviewed PNG export writes a document.

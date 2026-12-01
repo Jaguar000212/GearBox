@@ -3,6 +3,9 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.ui.Alignment
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -28,10 +31,16 @@ import kotlinx.coroutines.*
 
 @Composable fun MagnifierScreen(onNavigateBack:()->Unit){
     val context=LocalContext.current;val camera=rememberMagnifier();val latest by rememberUpdatedState(camera.state)
+    val startCamera by rememberUpdatedState(camera.start)
     val scope=rememberCoroutineScope();var active by remember{mutableStateOf(true)}
-    var notice by remember{mutableStateOf(false)};var failure by remember{mutableStateOf(false)};var saving by remember{mutableStateOf(false)}
+    var denied by remember{mutableStateOf(false)};var settingsFailed by remember{mutableStateOf(false)};var failure by remember{mutableStateOf(false)};var saving by remember{mutableStateOf(false)}
     var review by remember{mutableStateOf<Bitmap?>(null)};val pending=remember{MagnifierExportSelection()}
-    val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){if(active)notice=true}
+    val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted ->
+        if (active) {
+            denied = !granted
+            if (granted) startCamera()
+        }
+    }
     val destination=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()){result->
         val frame=pending.take();val uri=result.data?.data
         if(result.resultCode==android.app.Activity.RESULT_OK && uri!=null){
@@ -45,33 +54,75 @@ import kotlinx.coroutines.*
     }
     DisposableEffect(Unit){onDispose{active=false;pending.clear();review=null}}
     ToolScaffold(stringResource(R.string.magnifier_title),Tools.byRoute(Tools.ROUTE_MAGNIFIER)!!.icon,onNavigateBack){
-        AdaptiveToolLayout(input={
-            Text(stringArrayResource(R.array.magnifier_statuses)[camera.state.status.ordinal])
-            if(notice)Text(stringResource(R.string.magnifier_permission_notice))
-            Button(enabled=!saving && camera.state.status !in listOf(MagnifierStatus.LIVE,MagnifierStatus.FROZEN,MagnifierStatus.STARTING),onClick={
-                notice=false;failure=false
-                if(ContextCompat.checkSelfPermission(context,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)camera.start() else permission.launch(Manifest.permission.CAMERA)
-            }){Text(stringResource(R.string.magnifier_start))}
-            OutlinedButton(onClick={review=null;camera.stop()},enabled=!saving){Text(stringResource(R.string.magnifier_stop))}
-            if(camera.state.status==MagnifierStatus.LIVE){
-                if(camera.state.maxZoom>camera.state.minZoom) MagnifierZoomSlider(camera.state.zoom,camera.state.minZoom,camera.state.maxZoom,camera.zoom)
-                Text(stringResource(R.string.magnifier_zoom,camera.state.zoom))
-                if(camera.state.torchAvailable)TextButton(onClick=camera.torch){Text(stringResource(if(camera.state.torch)R.string.magnifier_torch_off else R.string.magnifier_torch_on))}
-                Button(onClick=camera.freeze){Text(stringResource(R.string.magnifier_freeze))}
+        val state = camera.state
+        val cameraSurface = state.status in setOf(MagnifierStatus.LIVE, MagnifierStatus.STARTING, MagnifierStatus.FROZEN)
+        val maxFrame = with(LocalDensity.current) { 1000.toDp() }
+        if (cameraSurface) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Surface(
+                    modifier = Modifier.widthIn(max = maxFrame).fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                ) {
+                    if (state.status == MagnifierStatus.FROZEN) {
+                        state.frozen?.let {
+                            Image(it.asImageBitmap(), stringResource(R.string.magnifier_frozen),
+                                modifier = Modifier.fillMaxWidth().heightIn(max = maxFrame))
+                        }
+                    } else {
+                        AndroidView(factory = { camera.previewView },
+                            modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f))
+                    }
+                }
             }
-            if(camera.state.status==MagnifierStatus.FROZEN){
-                Button(onClick={review=null;camera.resume()},enabled=!saving){Text(stringResource(R.string.magnifier_resume))}
-                Button(onClick={if(active && latest.frozen===camera.state.frozen)review=camera.state.frozen},enabled=!saving){Text(stringResource(R.string.magnifier_export))}
+        }
+        Text(stringArrayResource(R.array.magnifier_statuses)[state.status.ordinal],
+            style = MaterialTheme.typography.titleMedium)
+        if (!cameraSurface && state.status != MagnifierStatus.UNAVAILABLE) {
+            val needsPermission = denied || state.status == MagnifierStatus.PERMISSION_REQUIRED
+            Text(stringResource(if (needsPermission) R.string.magnifier_permission_denied else R.string.magnifier_ready),
+                style = MaterialTheme.typography.bodyMedium)
+            Button(enabled = !saving, onClick = {
+                failure = false
+                settingsFailed = false
+                if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                    denied = false
+                    camera.start()
+                } else permission.launch(Manifest.permission.CAMERA)
+            }) { Text(stringResource(if (needsPermission) R.string.magnifier_retry_permission else R.string.magnifier_start)) }
+            if (needsPermission) {
+                TextButton(onClick = {
+                    settingsFailed = runCatching {
+                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }.isFailure
+                }) { Text(stringResource(R.string.magnifier_open_settings)) }
+                if (settingsFailed) Text(stringResource(R.string.magnifier_settings_unavailable),
+                    color = MaterialTheme.colorScheme.error)
             }
-            if(failure)Text(stringResource(R.string.magnifier_export_failed),color=MaterialTheme.colorScheme.error)
-            Text(stringResource(R.string.magnifier_warning));Text(stringResource(R.string.magnifier_privacy))
-        },result={
-            if(camera.state.status in listOf(MagnifierStatus.LIVE,MagnifierStatus.STARTING)){
-                val density=LocalDensity.current.density
-                AndroidView(factory={camera.previewView},modifier=Modifier.size((1000f/density).dp))
+        }
+        if (state.status == MagnifierStatus.LIVE) {
+            if (state.maxZoom > state.minZoom) MagnifierZoomSlider(state.zoom, state.minZoom, state.maxZoom, camera.zoom)
+            Text(stringResource(R.string.magnifier_zoom, state.zoom))
+            if (state.torchAvailable) TextButton(onClick = camera.torch) {
+                Text(stringResource(if (state.torch) R.string.magnifier_torch_off else R.string.magnifier_torch_on))
             }
-            camera.state.frozen?.let{Image(it.asImageBitmap(),stringResource(R.string.magnifier_frozen),modifier=Modifier.fillMaxWidth())}
-        })
+            Button(onClick = camera.freeze) { Text(stringResource(R.string.magnifier_freeze)) }
+        }
+        if (state.status == MagnifierStatus.FROZEN) {
+            Button(onClick = { review = null; camera.resume() }, enabled = !saving) {
+                Text(stringResource(R.string.magnifier_resume))
+            }
+            OutlinedButton(onClick = { if (active && latest.frozen === state.frozen) review = state.frozen }, enabled = !saving) {
+                Text(stringResource(R.string.magnifier_export))
+            }
+        }
+        if (cameraSurface) OutlinedButton(onClick = { review = null; camera.stop() }, enabled = !saving) {
+            Text(stringResource(R.string.magnifier_stop))
+        }
+        if (failure) Text(stringResource(R.string.magnifier_export_failed), color = MaterialTheme.colorScheme.error)
+        Text(stringResource(R.string.magnifier_warning), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.magnifier_privacy), style = MaterialTheme.typography.bodySmall)
     }
     review?.let{frame->
         if(latest.status!=MagnifierStatus.FROZEN || latest.frozen!==frame)LaunchedEffect(frame){review=null}

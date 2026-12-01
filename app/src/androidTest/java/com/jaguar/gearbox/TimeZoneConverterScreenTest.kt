@@ -27,13 +27,29 @@ class TimeZoneConverterScreenTest {
         compose.onNodeWithText(isolated.getString(R.string.zone_convert)).performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText(isolated.getString(R.string.shared_label_value,
             isolated.getString(R.string.zone_offset), isolated.getString(R.string.zone_choose_offset))).performScrollTo().performClick()
-        compose.onNode(hasText(isolated.getString(R.string.zone_offset_value, "-04:00")) and isSelectable()).performClick()
+        compose.onNode(hasText(isolated.getString(R.string.zone_first_occurrence, "-04:00")) and isSelectable()).performClick()
         compose.onNodeWithText(isolated.getString(R.string.zone_convert)).performScrollTo().performClick()
         compose.onNodeWithText("2026-11-01 05:30:00", substring = true).assertExists()
         compose.onNodeWithText(isolated.getString(R.string.zone_time)).performScrollTo().performTextReplacement("01:31")
         compose.onNodeWithText("2026-11-01 05:30:00", substring = true).assertDoesNotExist()
         compose.onNodeWithText(isolated.getString(R.string.zone_convert)).performScrollTo().assertIsNotEnabled()
     }
+    @Test fun citySearchAndDayChangeDoNotRequireZoneIdKnowledge() {
+        compose.setContent { isolated.Provide { MaterialTheme { TimeZoneConverterScreen({}) } } }
+        val targetLabel = isolated.getString(R.string.zone_target)
+        compose.onNodeWithText(isolated.getString(R.string.shared_label_value, targetLabel, "UTC"))
+            .performScrollTo().performClick()
+        compose.onNodeWithText(isolated.getString(R.string.zone_search)).performTextReplacement("kolkata")
+        compose.onNodeWithText("Asia/Kolkata").performClick()
+        compose.onNodeWithText(isolated.getString(R.string.shared_label_value, targetLabel, "Kolkata")).assertExists()
+        compose.onNodeWithText(isolated.getString(R.string.zone_date)).performScrollTo().performTextReplacement("2026-01-15")
+        compose.onNodeWithText(isolated.getString(R.string.zone_time)).performScrollTo().performTextReplacement("23:00")
+        compose.onNodeWithText(isolated.getString(R.string.zone_convert)).performScrollTo().performClick()
+        compose.onNodeWithText(isolated.getString(R.string.zone_destination, "Kolkata",
+            isolated.getString(R.string.zone_next_day))).assertExists()
+        compose.onNodeWithText("2026-01-16 04:30:00", substring = true).assertExists()
+    }
+
     @Test fun rememberedResultPreservesChoiceWithoutHistoryReplay() {
         val store = ToolMemoryStore(isolated)
         assertTrue(store.saveSettings(ToolMemorySettings(rememberResults = true, historyEnabled = true)))

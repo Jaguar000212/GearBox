@@ -328,7 +328,7 @@ fun GearBoxApp(
                         initialPresetsSelected = entry.arguments?.getBoolean("presets") ?: false,
                         onNavigateBack = ::navigateBack,
                         onOpen = { route, inputs, isPreset -> Tools.byRoute(route)?.let { tool ->
-                            toolImport = com.jaguar.gearbox.ui.components.ToolImport(route, inputs, modeOnly = isPreset)
+                            toolImport = com.jaguar.gearbox.ui.components.ToolImport(route, inputs, modeOnly = isPreset, confirmDraftReplacement = true)
                             openTool(tool)
                         } },
                     )
@@ -351,7 +351,7 @@ fun GearBoxApp(
                             userNavigation(); navController.navigate("workbench?presets=true") { launchSingleTop = true }
                         },
                         onOpenPreset = { route, inputs -> Tools.byRoute(route)?.let { tool ->
-                            toolImport = com.jaguar.gearbox.ui.components.ToolImport(route, inputs, modeOnly = true)
+                            toolImport = com.jaguar.gearbox.ui.components.ToolImport(route, inputs, modeOnly = true, confirmDraftReplacement = true)
                             openTool(tool)
                         } },
                     )
@@ -392,7 +392,7 @@ fun GearBoxApp(
                             com.jaguar.gearbox.ui.components.LocalToolPresetOpener provides { inputs: Map<String, String> ->
                                 userNavigation()
                                 if (com.jaguar.gearbox.data.ToolMemoryPolicy.permitsRoute(tool.route) && com.jaguar.gearbox.data.ToolMemoryPolicy.validInputs(inputs)) {
-                                    toolImport = com.jaguar.gearbox.ui.components.ToolImport(tool.route, inputs, modeOnly = true)
+                                    toolImport = com.jaguar.gearbox.ui.components.ToolImport(tool.route, inputs, modeOnly = true, confirmDraftReplacement = true)
                                 }
                             },
                             com.jaguar.gearbox.ui.components.LocalToolOperationOpener provides openOperation,

@@ -12,6 +12,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.Tools
+import com.jaguar.gearbox.data.businessDayCalculationInputs
 import com.jaguar.gearbox.data.parseBusinessDaySnapshot
 import com.jaguar.gearbox.logic.*
 import com.jaguar.gearbox.ui.components.*
@@ -32,14 +33,13 @@ fun BusinessDaysScreen(onNavigateBack: () -> Unit) {
     var resultCount by remember { mutableStateOf<Int?>(null) }
     var rangeError by remember { mutableStateOf(false) }
     var restoreError by remember { mutableStateOf(false) }
-    val inputs = mapOf("mode" to mode, "start" to start, "end" to end, "offset" to offset,
-        "weekendMask" to mask.toString(), "excludedDates" to exclusions)
+    fun currentInputs() = businessDayCalculationInputs(mode, start, end, offset, mask, exclusions)
+    val inputs = currentInputs()
     val setup = parseBusinessDaySnapshot(inputs)
     fun edited() { resultDate = null; resultCount = null; rangeError = false; restoreError = false }
     fun calculate() {
         edited()
-        if (parseBusinessDaySnapshot(mapOf("mode" to mode, "start" to start, "end" to end, "offset" to offset,
-                "weekendMask" to mask.toString(), "excludedDates" to exclusions)) == null) return
+        if (parseBusinessDaySnapshot(currentInputs()) == null) return
         try {
             val startDate = requireNotNull(parseBusinessDate(start))
             val omitted = requireNotNull(parseBusinessExclusions(exclusions))
@@ -75,9 +75,13 @@ fun BusinessDaysScreen(onNavigateBack: () -> Unit) {
                 { context.getString(if (it == "ADD") R.string.business_add else R.string.business_count) },
                 { mode = it; edited() })
             BusinessField(start, { start = it; edited() }, R.string.business_start, parseBusinessDate(start) == null, R.string.business_date_error)
-            BusinessField(end, { end = it; edited() }, R.string.business_end, parseBusinessDate(end) == null, R.string.business_date_error)
-            BusinessField(offset, { offset = it; edited() }, R.string.business_offset, parseBusinessOffset(offset) == null, R.string.business_offset_error)
-            Text(stringResource(R.string.business_setup_note), style = MaterialTheme.typography.bodySmall)
+            if (mode == "ADD") {
+                BusinessField(offset, { offset = it; edited() }, R.string.business_offset, parseBusinessOffset(offset) == null, R.string.business_offset_error)
+                Text(stringResource(R.string.business_add_field_help), style = MaterialTheme.typography.bodySmall)
+            } else {
+                BusinessField(end, { end = it; edited() }, R.string.business_end, parseBusinessDate(end) == null, R.string.business_date_error)
+                Text(stringResource(R.string.business_count_field_help), style = MaterialTheme.typography.bodySmall)
+            }
             Text(stringResource(R.string.business_weekends), style = MaterialTheme.typography.titleMedium)
             val days = listOf(R.string.business_monday, R.string.business_tuesday, R.string.business_wednesday,
                 R.string.business_thursday, R.string.business_friday, R.string.business_saturday, R.string.business_sunday)

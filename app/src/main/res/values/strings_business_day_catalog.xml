@@ -8,4 +8,6 @@
     <string-array name="business_catalog_keywords"><item>business days</item><item>working days</item><item>weekdays</item><item>excluded dates</item></string-array>
     <string-array name="business_catalog_tasks"><item>business day planner</item><item>working days</item><item>skip weekends</item><item>business days between dates</item><item>add business days</item><item>subtract business days</item><item>count business days</item></string-array>
     <string name="business_catalog_load_example">Load five business days after 16 November 2026 with Saturday and Sunday excluded, then calculate 23 November.</string>
+    <string name="business_add_field_help">Use a negative number to go back in time, or a positive number to move forward.</string>
+    <string name="business_count_field_help">Choose an end date. An end date before the start gives a negative count.</string>
 </resources>

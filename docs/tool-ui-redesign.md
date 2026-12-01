@@ -1,0 +1,31 @@
+# GearBox tool UI redesign
+
+The screenshots are references for visual hierarchy and interaction, not instructions to add the sample apps’ features. GearBox uses its own Android Material color roles, dark and dynamic color, back/navigation, labels, and privacy boundaries.
+
+## Shared decisions
+
+- Give every screen one thing to look at first: the reading, the current task, or the result. Keep the one action most likely to be next nearby.
+- Prefer standard Material buttons, chips, segmented controls and dialogs. Use custom drawing for real instruments such as a compass or pitch gauge. Never encode a state by color alone.
+- Put short, actionable guidance under the relevant control. Keep validation and material warnings on screen. Put long explanations under **Tool information** or **Data**.
+- Use big readable numbers, meaningful units, distinct but related cards, and predictable placement. Keep labels visible at larger font sizes and in narrow, landscape and RTL layouts; use a text equivalent for charts, dials and colors.
+- Do not loosen explicit camera/microphone starts, local memory preferences, export confirmation, or draft replacement protection. Empty and unavailable readings must not look like zero.
+
+## Catalog walkthrough
+
+These groups cover all 62 tools for implementation and QA. They do not change the app’s categories or navigation.
+
+| Screen pattern | Tools | What to check |
+| --- | --- | --- |
+| Live instruments | Compass, Pitch Tuner, Light Meter, Sound-level Meter, Barometer, Proximity Checker, Bubble Level, Battery Information, Sensor Checker, Screen Ruler, Flashlight | One big reading or direct control. Put live status and unit next to it; add a legible scale only if it helps interpret real data. Use a compact panel for device details. Do not imply calibration, true north, hearing exposure, or estimated capacity when the device does not provide it. |
+| Camera and image | Magnifier, Barcode / QR Scanner, Image Studio, QR Generator, Color Picker, Color Blend | Preview-first. Controls next to the object they affect; options in a sheet, not an instruction wall. Live camera starts only on purpose. QR formats and exports use plainly named options and explicit review. |
+| Numbers and conversion | Average, Loan, Age, Geometry, Percentage, Ratios, BMI, Tip, Discount, GST, Fuel Cost, Base Converter, Unit Converter, Number to Words, Number to Roman, Decimal to Fraction, Scientific Calculator, Aspect Ratio, Bill Splitter | Readable inputs and results, one next action, field-level error messages, related inputs grouped. Give results typographic weight. Keep limitations such as estimates, assumptions and health/tax context near the result where material. |
+| Time and date | Date Calculator, Days Until, Deadline Planner, Time Zone Converter, Business-day Planner, Focus Timer, Timer / Stopwatch | Show dates and active clocks as the main result. Show only inputs relevant to the mode, situate day breaks and warnings close to the value, and keep Start/Stop/reset intentional. |
+| Text and private utilities | Structured Formatter, Text Diff, Text Tools, Morse / Binary, Hash Generator, Password Generator | Distinguish editor and output, use plain action names, show only matching mode fields, retain existing privacy and sensitive Copy/Share protections. |
+| Play and decide | Random Number, Tambola, Flip Coin, Spin the Bottle, Rock Paper Scissors, Dice, One of Two, Team Picker, Tic-Tac-Toe, Counter, Scoreboard, Chess Scoreboard, Decision Matrix | Use direct tap targets with the last roll, move, count or score prominent. Place reset/undo in a consistent position. Do not add settings to the first-use path. |
+
+## Sequence
+
+1. Compass establishes the large readable instrument pattern, with a rotating scale and a secondary Data view.
+2. Apply the pattern to the remaining device samples (Pitch Tuner, Light Meter, Sound-level Meter, Battery Information and Sensor Checker). Use only the actual live signals the app already has. Keep permission and unavailable states as first-class screens.
+3. Rework the camera tools around the preview, then walk the remaining utility, time, text and game routes. Reuse the shared patterns where they help; leave a clear screen alone instead of adding decoration just to change it.
+4. Verify narrow and wide layout, enlarged text, TalkBack, dark/dynamic themes, offline behavior, denial and unavailable hardware. Use the [testing guide](testing-guide.md) for specific checks.

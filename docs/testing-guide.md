@@ -78,6 +78,8 @@ These checks need a build from commit `b4bb704` or later. Preview 6 (`3ff6c80`) 
 - Focus views for scoreboards must remain readable with long names, large scores and large text.
 
 ### Device snapshots
+
+- Compass: verify a large degrees-and-direction readout above the rotating degree dial, an upright scale with N/E/S/W in the right places, and a fixed top marker. Rotate through 359° → 0° and check the display never says 360°. Check the **Data** button for magnetic-heading accuracy guidance and Focus view, and verify unavailable/stale readings do not show a heading or enable capture. Check dark mode, narrow/landscape layouts, larger text, and TalkBack.
 - Compass/Level Capture is unavailable until a reliable reading is available. History includes accuracy qualifiers; movement alone adds nothing.
 - Flashlight history captures confirmed status only. Restoring history or Workbench must never switch hardware on.
 - Ruler captures scale settings, not a claimed physical measurement. Unit presets may restore units, not a physical sensor reading.

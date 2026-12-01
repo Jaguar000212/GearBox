@@ -25,7 +25,8 @@ class BaseConverterScreenTest {
     fun convertsAndClearsWithoutChangingBase() {
         rule.setContent { isolated.Provide { MaterialTheme { BaseConverterScreen {} } } }
         rule.onNodeWithText("Value").performTextInput("10")
-        rule.onNodeWithText("Binary (base 2)\n1010", substring = true).assertExists()
+        rule.onNodeWithText("Binary (base 2)").assertExists()
+        rule.onNodeWithText("1010").assertExists()
         rule.onNodeWithText("Share").assertExists()
         rule.onNodeWithText("Clear", substring = true).performClick()
         rule.onNodeWithText("Converted values").assertDoesNotExist()

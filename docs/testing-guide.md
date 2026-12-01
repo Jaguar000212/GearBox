@@ -33,6 +33,8 @@ For current hands-on testing, download the **current APK linked in the public [P
 - Try input beyond documented history size bounds: calculation may work, but oversized history must not silently truncate inputs.
 
 ### Presets, Workbench and focus views
+
+- With unfinished inputs or a result visible, choose **Load inputs** in the tool’s History. Cancel returns to History without changing the tool. Confirm replaces only the supported inputs. For a preset from the tool, Favorites or Workbench, and a saved result from Workbench, verify that a restored open draft is protected by a confirmation; opening a fresh destination does not add a second step. Cancel preserves the draft. Verify opt-in remembering and confirmed examples still behave as before.
 - Save a configuration preset, change current inputs, then apply it: config changes without replacing unrelated text/names.
 - Keep a named result, restart, copy/share it and restore its inputs. Cancel deletion once, then delete.
 - A saved Color view preset changes the view, not the selected color.

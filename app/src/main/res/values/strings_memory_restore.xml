@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_load_inputs">Load inputs</string>
+    <string name="memory_replace_settings_title">Apply saved settings?</string>
+    <string name="memory_replace_settings_notice">This applies the preset to the open tool. It may change your current inputs or clear the current result.</string>
+    <string name="memory_replace_inputs_notice">This replaces the current inputs with the saved ones. Depending on the tool, you may need to calculate again.</string>
+    <string name="memory_apply_preset">Apply preset</string>
+</resources>

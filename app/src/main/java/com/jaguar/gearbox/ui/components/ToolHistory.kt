@@ -11,6 +11,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.jaguar.gearbox.R
 import androidx.compose.ui.unit.dp
 import com.jaguar.gearbox.data.ToolMemoryPolicy
 import com.jaguar.gearbox.data.ToolHistoryEntry
@@ -75,10 +77,25 @@ fun rememberToolHistory(
     val imported = LocalToolImport.current
     val consumeImport = LocalConsumeToolImport.current
     var initialized by rememberSaveable(route) { mutableStateOf(false) }
-    // A new explicit import wins even when Navigation restored an already initialized draft.
-    // The import ID also cancels an older asynchronous preference load before it can overwrite it.
-    LaunchedEffect(route, imported?.id) {
+    var approvedImportId by remember(imported?.id) { mutableStateOf<String?>(null) }
+    val replacement = imported?.takeIf {
+        it.route == route && it.confirmDraftReplacement && approvedImportId != it.id &&
+            (initialized || inputs != initialInputs) &&
+            ToolMemoryPolicy.permitsRoute(route) && ToolMemoryPolicy.validInputs(it.inputs)
+    }
+    replacement?.let { request ->
+        ConfirmDraftReplacement(
+            modeOnly = request.modeOnly,
+            onConfirm = { approvedImportId = request.id },
+            onDismiss = consumeImport,
+        )
+    }
+
+    // New explicit imports win over preference hydration, but a guarded import must wait
+    // for confirmation before touching a draft restored by Navigation or edited in place.
+    LaunchedEffect(route, imported?.id, approvedImportId) {
         if (imported?.route == route) {
+            if (replacement != null) return@LaunchedEffect
             if (com.jaguar.gearbox.data.ToolMemoryPolicy.permitsRoute(route) &&
                 com.jaguar.gearbox.data.ToolMemoryPolicy.validInputs(imported.inputs)) {
                 importedInputsFingerprint = if (imported.suppressInitialRetention)
@@ -192,6 +209,8 @@ fun ToolHistoryDialog(binding: ToolHistoryBinding, onDismiss: () -> Unit) {
     var loaded by remember { mutableStateOf(false) }
     var sharePreview by remember { mutableStateOf<String?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
+    // Keep this payload in memory, never in saved-instance state.
+    var pendingRestore by remember { mutableStateOf<ToolHistoryEntry?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf<String?>(null) }
     var name by remember { mutableStateOf("") }
@@ -202,7 +221,7 @@ fun ToolHistoryDialog(binding: ToolHistoryBinding, onDismiss: () -> Unit) {
             records = it.first; enabled = it.second; loaded = true
         }
     }
-    AlertDialog(
+    if (pendingRestore == null) AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(context.getString(com.jaguar.gearbox.R.string.shared_tool_history)) },
         text = {
@@ -232,7 +251,9 @@ fun ToolHistoryDialog(binding: ToolHistoryBinding, onDismiss: () -> Unit) {
                                 Row {
                                     TextButton(onClick = { context.copyToClipboard(context.getString(com.jaguar.gearbox.R.string.shared_tool_history), historyText(context, entry), sensitive = ToolMemoryPolicy.isSensitiveTextRoute(binding.route)) }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_copy)) }
                                     TextButton(onClick = { if (ToolMemoryPolicy.isSensitiveTextRoute(binding.route)) sharePreview = historyText(context, entry) else context.shareText(historyText(context, entry)) }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_share)) }
-                                    if (binding.allowRestore) TextButton(onClick = { binding.restore(entry.inputs); onDismiss() }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_restore)) }
+                                    if (binding.allowRestore) TextButton(onClick = { pendingRestore = entry }) {
+                                        Text(stringResource(R.string.memory_load_inputs))
+                                    }
                                 }
                                 TextButton(onClick = { scope.launch {
                                     val success = withContext(Dispatchers.IO) { store.remove(binding.route, entry.id) }
@@ -247,6 +268,17 @@ fun ToolHistoryDialog(binding: ToolHistoryBinding, onDismiss: () -> Unit) {
         confirmButton = { TextButton(onClick = onDismiss) { Text(context.getString(com.jaguar.gearbox.R.string.shared_close)) } },
         dismissButton = { if (records.isNotEmpty()) TextButton(onClick = { confirmClear = true }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_clear_history)) } },
     )
+    pendingRestore?.let { entry ->
+        ConfirmDraftReplacement(
+            modeOnly = false,
+            onConfirm = {
+                pendingRestore = null
+                if (binding.allowRestore) binding.restore(entry.inputs)
+                onDismiss()
+            },
+            onDismiss = { pendingRestore = null },
+        )
+    }
     sharePreview?.let { text ->
         SensitiveTextShareDialog(text, onConfirm = {
             sharePreview = null
@@ -298,11 +330,26 @@ fun ToolHistoryDialog(binding: ToolHistoryBinding, onDismiss: () -> Unit) {
 
 }
 
+@Composable
+private fun ConfirmDraftReplacement(modeOnly: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(if (modeOnly) R.string.memory_replace_settings_title else R.string.shared_replace_current_inputs)) },
+        text = { Text(stringResource(if (modeOnly) R.string.memory_replace_settings_notice else R.string.memory_replace_inputs_notice)) },
+        confirmButton = { TextButton(onClick = onConfirm) {
+            Text(stringResource(if (modeOnly) R.string.memory_apply_preset else R.string.shared_replace_inputs))
+        } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.shared_cancel)) } },
+    )
+}
+
 private fun historyText(context: android.content.Context, entry: ToolHistoryEntry) = entry.inputs.filterKeys { !it.startsWith("_") }.entries.joinToString("\n") { context.getString(com.jaguar.gearbox.R.string.shared_label_value, localizedInputLabel(context, it.key), it.value) } + "\n\n" + entry.output
 
 data class ToolImport(val route: String, val inputs: Map<String, String>, val modeOnly: Boolean = false,
     val id: String = java.util.UUID.randomUUID().toString(),
-    val suppressInitialRetention: Boolean = false)
+    val suppressInitialRetention: Boolean = false,
+    val confirmDraftReplacement: Boolean = false,
+)
 val LocalToolImport = staticCompositionLocalOf<ToolImport?> { null }
 val LocalConsumeToolImport = staticCompositionLocalOf<() -> Unit> { {} }
 

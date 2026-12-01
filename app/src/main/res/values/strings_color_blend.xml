@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="blend_title">Color Blend</string>
-    <string name="blend_first">First color (#RRGGBB)</string>
-    <string name="blend_second">Second color (#RRGGBB)</string>
-    <string name="blend_weight">Second color weight (whole percent, 0–100)</string>
+    <string name="blend_first">First color</string>
+    <string name="blend_second">Second color</string>
+    <string name="blend_weight">Second color (%)</string>
     <string name="blend_weight_summary">%1$d%% first color + %2$d%% second color</string>
     <string name="blend_action">Blend</string>
     <string name="blend_output_heading">Blended color</string>
-    <string name="blend_hex_error">Enter # followed by exactly six hexadecimal digits (0–9, A–F). Alpha and shorthand are not supported.</string>
+    <string name="blend_hex_error">Pick a color or enter a six-digit code like #FF0000.</string>
     <string name="blend_weight_error">Enter a whole percentage from 0 to 100.</string>
     <string name="blend_explanation">Mixes the encoded red, green and blue sRGB channels, rounded to the nearest 8-bit value. This is not paint mixing, physical light mixing or linear-light interpolation. Both colors are opaque; alpha is not supported.</string>
     <string name="blend_endpoints">0 percent returns the first color; 100 percent returns the second. Editing or explicitly importing inputs clears the previous result. Press Blend to generate a new result. If Remember results is enabled, reopening can restore your last completed blend; presets and History imports still require Blend.</string>
@@ -18,4 +18,18 @@
     <string name="blend_second_swatch">Second color</string>
     <string name="blend_result_swatch">Result</string>
     <string name="blend_restore_error">This saved setup is not a valid Color Blend input. Your current inputs were kept.</string>
+    <string name="blend_intro">Pick two colors or type their color codes, then choose how much of each to mix.</string>
+    <string name="blend_choose_first">Pick first color</string>
+    <string name="blend_choose_second">Pick second color</string>
+    <string name="blend_picker_selection">%1$s: %2$s</string>
+    <string name="blend_mix_ratio">Mix balance</string>
+    <string name="blend_show_details">How blending works</string>
+    <string name="blend_hide_details">Hide blending details</string>
+    <string name="blend_preset_red">Red</string>
+    <string name="blend_preset_blue">Blue</string>
+    <string name="blend_preset_yellow">Yellow</string>
+    <string name="blend_preset_teal">Teal</string>
+    <string name="blend_preset_black">Black</string>
+    <string name="blend_preset_white">White</string>
 </resources>
+

@@ -2,7 +2,7 @@
 <resources>
     <string name="blend_catalog_name">Color Blend</string>
     <string name="blend_catalog_description">Blend two opaque colors by interpolating encoded sRGB channels.</string>
-    <string name="blend_catalog_instructions">Enter two opaque HEX colors, choose the second color percentage from 0 to 100, then tap Blend.</string>
+    <string name="blend_catalog_instructions">Pick two colors or type their six-digit codes. Set the mix balance, then tap Blend.</string>
     <string name="blend_catalog_example">Equal parts red #FF0000 and blue #0000FF give #800080 with encoded sRGB interpolation.</string>
     <string name="blend_catalog_limitation">This interpolates encoded sRGB channels, not linear-light values or physical paint. Alpha transparency is not supported.</string>
     <string-array name="blend_catalog_keywords"><item>color blend</item><item>colour blend</item><item>mix colors</item><item>mix colours</item><item>interpolate</item><item>sRGB</item></string-array>

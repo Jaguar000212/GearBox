@@ -288,8 +288,9 @@ This is a separate tool, not a replacement for Timer & Stopwatch. Test both cloc
 
 ## Color Blend
 
-Color Blend is a separate two-color calculation tool. It interpolates opaque sRGB **encoded channels**; it does not simulate paint, physical light, transparency or a calibrated display. The weight is the percentage of the second color. Both endpoints and the method must remain visible so the result is not mistaken for another blending model.
+Color Blend is a separate two-color calculation tool. It interpolates opaque sRGB **encoded channels**; it does not simulate paint, physical light, transparency or a calibrated display. The weight is the percentage of the second color. The mix percentage stays visible; endpoints, method and retention behavior are discoverable under **How blending works**.
 
+- Pick Black and White from the named color menus without typing any codes. Blend at 50% and verify `#808080`. Changing either pick must clear the old result. With large text and TalkBack, verify that both menus are labeled and their color names are readable without seeing the swatches.
 - Test valid upper/lowercase six-digit HEX values, black/white, identical colors and weight endpoints. At 0% the first color wins; at 100% the second wins. Verify midpoint channel rounding and invalid/empty/out-of-range input handling.
 - Editing either color or weight must invalidate stale generated output. Copy, Share and saved-result actions must use only the current validated result, not a former mix. Import/restore must follow the documented explicit-generation and result-retention policy.
 - Verify default-off history, enabled history with bounded count, explicit restore, mode/result retention settings, presets and Clear history without changing unrelated tools. The tool must not silently store arbitrary invalid text or retain a previous result under a new input.

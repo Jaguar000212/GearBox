@@ -3,7 +3,7 @@
 ## Supported tags and publication
 
 The release workflow accepts `vMAJOR.MINOR.PATCH` and `vMAJOR.MINOR.PATCH-beta`.
-The currently requested prerelease tag is **`v2.41.0-beta`**. Tags containing `-beta`
+The 2.41.0 tags shown below are examples, not authorization to publish. Tags containing `-beta`
 create a prerelease; stable tags do not. Both create **drafts only**, for owner
 review. The workflow never marks a release as latest. No Play Store upload or
 AAB is configured or required.
@@ -79,7 +79,7 @@ Version names retain the tag without its leading `v`. The owner-approved code is
 | `v2.41.0`      | `2.41.0`      | 241001      |
 | `v2.41.1-beta` | `2.41.1-beta` | 241010      |
 
-Both 2.41.0 variants exceed the old distributed v2.29.0 code of 22900.
+Both 2.41.0 examples exceed the historical v2.29.0 code of 22900. Verify the actual installed and distributed version before choosing a new tag.
 An unchanged application ID and signing certificate are also required for an
 in-place upgrade; version ordering does not prove signing compatibility.
 

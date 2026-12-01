@@ -1,7 +1,7 @@
 # Timer alert behavior
 
 The countdown uses an Android `AlarmManager` alarm and a one-shot completion notification.
-There is no foreground service or permanent notification, and no ongoing notification controls.
+There is no foreground service. The separate [optional active timer notification](timer-live-update-qa.md) is off by default and does not replace completion alerts.
 
 - Android 13+ notification permission is requested only from the explanatory button on the timer
   screen.
@@ -34,8 +34,6 @@ sound guarantee is made. Use a dedicated alarm for safety-critical deadlines.
 ## Verification required before release
 
 The pure state/duration tests cover monotonic timing, reboot catch-up, pause/reset behavior,
-stale alarms, duplicate completion claims and invalid durations. Android compilation and device
-verification are still required. Test Android 11, 12 and 13+; allow/deny/revoke permissions; leave
+stale alarms, duplicate completion claims and invalid durations. Verify the exact candidate in CI and run the physical-device checks before release. Test Android 11, 12 and 13+; allow/deny/revoke permissions; leave
 screen/app, lock/Doze, reboot/unlock, force-stop/reopen, change clock, pause/reset near expiry,
-multiple widgets, and notification dismissal. Verify notification occurs once without an ongoing
-notification and inspect the exact release build, not just debug.
+multiple widgets, and notification dismissal. With active notifications disabled, verify completion occurs once and inspect the exact release build, not just debug.

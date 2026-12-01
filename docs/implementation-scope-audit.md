@@ -1,5 +1,7 @@
 # Combined redesign scope audit
 
+> Historical source audit. Counts, verification notes, and pending work refer to the audited revision. See the [current docs index](README.md).
+
 This is a source-level inventory, not a device-test sign-off. It includes corrective, privacy and
 UI-completion follow-ups after the initial preview. Check PR checks for the exact delivered build;
 instrumented tests are compiled but have not been executed here.

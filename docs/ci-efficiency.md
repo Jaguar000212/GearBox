@@ -4,10 +4,9 @@
 
 - Pull requests: one **CI** workflow, with the existing **Android build, tests and lint** job/status
   name. New commits cancel obsolete PR runs. No signing secrets or publication jobs are present.
-- Main pushes: one **Developer Preview** workflow, at its existing `preview.yml` path/identity. Its
-  full Android checks feed the signed build and publisher. Main publication remains serialized and
-  non-cancellable; a failed check keeps the prior release intact. The preview run counter, package,
-  signer and version-code formula stay unchanged.
+- Main pushes: the **CI** workflow runs unsigned validation. No release is built or published.
+- Preview: run **Developer Preview** manually on `main`. It validates and signs before
+  publishing; runs are serialized, and failure leaves the previous successful build in place.
 - Version tags: existing `release.yml` behavior is unchanged. It validates/signs and creates a draft
   release for owner review.
 - Manual CI: full validation remains available, with optional debug/test APK upload and optional
@@ -15,10 +14,8 @@
 
 The shared local composite action retains the ordinary debug/test/release builds, JVM tests, lint,
 regular APK identity checks and unsigned developer-preview identity checks. Signed Preview still
-receives its own release unit tests/lint/signature/provenance verification. This reduces main
-workflow runs from two to one and removes repeated normal quality gates, not required checks.
-Preview now waits for the full validation stage, so publication latency can increase compared with
-the former parallel workflows.
+receives its own release unit tests/lint/signature/provenance verification. Ordinary merges no longer queue a signed Preview. A requested Preview runs the validation
+required for the exact build it publishes.
 
 Branch-protection settings could not be read through the available integration. No protection
 settings were changed; PR workflow and check/job names are preserved. Verify repository-required
@@ -38,7 +35,7 @@ pushes: Preview publication now requires a separate explicit manual run on main.
 
 ## Artifacts on demand
 
-Normal diagnostic reports retain 14 days. Preview distribution retains 14 days, and its
+Normal CI diagnostic reports retain 7 days. Cache measurement reports retain 14 days. Preview distribution retains 14 days, and its
 diagnostics/obfuscation mapping retain 30 days. Existing artifacts are not deleted by this change.
 
 Debug and instrumentation APK uploads are now opt-in: run **CI → Run workflow**, select the desired
@@ -79,6 +76,4 @@ rechecking current protection and provenance.
 Before consolidation, a sampled PR consumed 7m15s of runner time; its main CI consumed 9m14s and
 Preview build/publish 7m07s, totaling 23m36s across the PR and merge. Timing varies with caches and
 load. The sampled cycle produced about 44.5 MB of compressed artifacts, mostly duplicate debug/test
-APK archives. GearBox is public and uses standard Ubuntu-hosted runners, whose compute is free under
-GitHub's current public-repository policy. No account billing total or dollar saving has been
-verified.
+APK archives. The sample is not an account billing estimate; no dollar saving has been verified.

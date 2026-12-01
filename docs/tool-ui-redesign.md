@@ -2,6 +2,12 @@
 
 The screenshots are references for visual hierarchy and interaction, not instructions to add the sample apps’ features. GearBox uses its own Android Material color roles, dark and dynamic color, back/navigation, labels, and privacy boundaries.
 
+## Implementation and verification
+
+The UI pass reviewed all 62 routes. Changes are on `main` in [PR #121](https://github.com/Jaguar000212/GearBox/pull/121) through [PR #130](https://github.com/Jaguar000212/GearBox/pull/130), with the final tree verified at [`f62bf0f`](https://github.com/Jaguar000212/GearBox/commit/f62bf0fa03c2e193d015d21773cb75264c013053). Screens with a clear primary action were kept rather than restyled for consistency alone.
+
+Android build, lint and JVM tests passed. Focused Image Studio emulator checks passed on API 30. This does not certify real camera, microphone, sensor, or accessibility behavior, and the UI pass did not publish a Preview. For the physical-device pass, use the [short checklist](testing-guide.md#gearbox-ui-refresh-device-check).
+
 ## Shared decisions
 
 - Give every screen one thing to look at first: the reading, the current task, or the result. Keep the one action most likely to be next nearby.

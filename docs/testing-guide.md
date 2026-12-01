@@ -1,5 +1,16 @@
 # GearBox refresh testing guide
 
+## GearBox UI refresh device check
+
+Use a build from `f62bf0f` or a later commit that contains the redesign. Record the commit, Android version, device model, theme and font scale before testing. Check the build's actual commit rather than assuming an existing Preview includes these changes.
+
+1. **Camera:** Magnifier start, freeze, resume, torch if available and reviewed export; QR Scanner start, permission grant without auto-start, code result and reviewed link; QR Generator Text/Website and reviewed share.
+2. **Microphone and sensors:** Pitch and Sound require explicit start; backgrounding or leaving must stop collection. Check the Compass dial, a true zero in Light Meter, plus absent hardware and honest unknowns in the remaining device tools.
+3. **Accessibility:** Repeat primary actions at 200% font size, with TalkBack, light/dark themes and a narrow portrait window. Test landscape or a wide window where a screen switches layout.
+4. **Regression:** Use a fresh install and an upgrade with tool memory enabled. Recheck History restore, Copy/Share and output invalidation after edits. Use synthetic inputs when capturing evidence.
+
+CI and focused Image Studio emulator results are recorded in the [redesign walkthrough](tool-ui-redesign.md#implementation-and-verification). Do not record the handset checklist as passed until it has been run.
+
 This guide grows with each implementation phase. Automated CI builds app/test APKs, runs JVM tests
 and lint; PRs touching Image Studio also run a focused API 30 emulator suite. The full
 instrumentation suite and hands-on device checks are separate.

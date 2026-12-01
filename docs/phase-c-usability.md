@@ -1,5 +1,7 @@
 # Phase C: usability and accessibility groundwork
 
+> Historical usability checkpoint. See the [current docs index](README.md).
+
 This phase builds on Phase B. It does not claim a completed accessibility certification or a
 complete localization migration.
 

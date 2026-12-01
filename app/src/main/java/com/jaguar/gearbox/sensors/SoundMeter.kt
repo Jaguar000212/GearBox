@@ -22,6 +22,10 @@ fun soundLevels(samples: ShortArray): SoundLevels {
     fun db(value: Double) = if (value == 0.0) Double.NEGATIVE_INFINITY else 20 * log10(value)
     return SoundLevels(db(sqrt(squares / samples.size)), db(peak))
 }
+/** UI scale only. The bottom represents −60 dBFS and below, not silence or sound pressure. */
+internal fun soundMeterBarFraction(dbfs: Double): Float =
+    if (dbfs.isNaN()) 0f else ((dbfs + 60.0) / 60.0).coerceIn(0.0, 1.0).toFloat()
+
 enum class SoundMeterStatus { STOPPED, STARTING, READING, BUSY, ERROR, PERMISSION_REQUIRED }
 data class SoundMeterState(val status: SoundMeterStatus = SoundMeterStatus.STOPPED, val levels: SoundLevels? = null)
 interface SoundMeterSource {

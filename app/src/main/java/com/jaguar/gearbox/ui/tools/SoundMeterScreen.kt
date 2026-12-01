@@ -4,7 +4,11 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -22,7 +26,8 @@ fun SoundMeterScreen(onNavigateBack: () -> Unit) {
     var permissionNotice by remember { mutableStateOf(false) }
     // A permission result never starts capture, including delayed/background grants.
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { permissionNotice = true }
-    val format = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }
+    val locale = LocalConfiguration.current.locales[0]
+    val format = remember(locale) { NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 } }
     ToolScaffold(stringResource(R.string.sound_title), Tools.byRoute(Tools.ROUTE_SOUND_METER)!!.icon, onNavigateBack) {
         AdaptiveToolLayout(input = {
             Text(stringResource(when (meter.state.status) {
@@ -40,10 +45,16 @@ fun SoundMeterScreen(onNavigateBack: () -> Unit) {
                 if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) meter.start()
                 else permission.launch(Manifest.permission.RECORD_AUDIO)
             }, enabled = !running) { Text(stringResource(R.string.sound_start)) }
-            Button(onClick = meter.stop, enabled = running) { Text(stringResource(R.string.sound_stop)) }
+            if (running) OutlinedButton(onClick = meter.stop) { Text(stringResource(R.string.sound_stop)) }
         }, result = {
-            meter.state.levels?.let { levels ->
+            Text(stringResource(R.string.sound_relative_label), style = MaterialTheme.typography.titleLarge)
+            val levels = meter.state.levels
+            if (levels == null) Text(stringResource(R.string.sound_no_readings))
+            levels?.let {
                 fun value(v: Double) = if (v == Double.NEGATIVE_INFINITY) "−∞" else format.format(v)
+                // The adjacent text provides the actual value for screen readers, without a duplicate percentage.
+                LinearProgressIndicator(progress = { soundMeterBarFraction(levels.rmsDbfs) },
+                    modifier = Modifier.fillMaxWidth().clearAndSetSemantics { })
                 Text(stringResource(R.string.sound_rms, value(levels.rmsDbfs)), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.sound_peak, value(levels.peakDbfs)))
                 if (levels.rmsDbfs == Double.NEGATIVE_INFINITY) Text(stringResource(R.string.sound_silence))

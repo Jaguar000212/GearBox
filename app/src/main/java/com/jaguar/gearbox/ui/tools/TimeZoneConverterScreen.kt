@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.data.parseTimeZoneSnapshot

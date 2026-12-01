@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="instrument_no_value">—</string>
+    <string name="instrument_nearest_note">Detected note</string>
+    <string name="pitch_play_one_note">Start the microphone, then play one steady note.</string>
+    <string name="instrument_pitch_flat">Flat · raise the pitch</string>
+    <string name="instrument_pitch_sharp">Sharp · lower the pitch</string>
+    <string name="instrument_pitch_aligned">Near the center</string>
+    <string name="instrument_pitch_offset">%1$s cents from the note</string>
+    <string name="instrument_ambient_light">Ambient light</string>
+    <string name="instrument_light_scale">Scale: device sensor range</string>
+    <string name="instrument_light_caveat">Phone sensor estimate. Not a calibrated light meter.</string>
+    <string name="instrument_dbfs">%1$s dBFS</string>
+    <string name="instrument_sound_caveat">Relative microphone level, not room-noise dB. Not for hearing safety.</string>
+    <string name="instrument_pitch_permission_denied">Microphone access is off. Try again or enable it in Android app settings.</string>
+</resources>

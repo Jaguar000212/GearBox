@@ -26,7 +26,7 @@ import com.jaguar.gearbox.R
 
 /** Reference notes belong after the workflow. Keep actionable warnings and validation inline. */
 @Composable
-fun ToolReferenceFooter(@StringRes vararg paragraphs: Int) {
+fun ToolReferenceFooter(@StringRes vararg paragraphs: Int, details: @Composable () -> Unit = {}) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier
@@ -41,6 +41,7 @@ fun ToolReferenceFooter(@StringRes vararg paragraphs: Int) {
             Text(stringResource(if (expanded) R.string.reference_hide else R.string.reference_show))
         }
         if (expanded) {
+            details()
             paragraphs.forEach { paragraph ->
                 Text(
                     stringResource(paragraph), style = MaterialTheme.typography.bodyMedium,

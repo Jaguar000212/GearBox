@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_start_heading">Choose a photo to edit</string>
+    <string name="studio_output_heading">Export preview</string>
+    <string name="color_preview_value">Current color: %1$s</string>
+</resources>

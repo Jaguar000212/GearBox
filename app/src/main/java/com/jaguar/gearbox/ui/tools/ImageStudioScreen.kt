@@ -11,12 +11,18 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -32,6 +38,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -89,6 +96,7 @@ private fun studioFormatLabel(format: ImageStudioFormat): Int = when (format) {
 }
 
 /** initialImage is an internal test seam; normal navigation always starts without an image. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ImageStudioScreen(
     onNavigateBack: () -> Unit,
@@ -355,39 +363,67 @@ fun ImageStudioScreen(
 
                 }
             })
-        if (collageMode) OutlinedButton(
-            enabled = !saving && !picking && !loadingReplacement,
-            onClick = {
-                collageRequest = replacements.begin(generation, true); picking = true; message =
-                null
+        val hasSource = if (collageMode) collageImages.isNotEmpty() else source != null
+        val chooseLabel = stringResource(if (collageMode) R.string.studio_choose_collage else R.string.studio_choose)
+        val chooseImage: () -> Unit = {
+            if (collageMode) {
+                collageRequest = replacements.begin(generation, true)
+                picking = true
+                message = null
                 runCatching { collagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                     .onFailure {
-                        picking = false; cancelReplacement(); singleRequest = null; collageRequest =
-                        null; message = R.string.studio_failed
+                        picking = false
+                        cancelReplacement()
+                        singleRequest = null
+                        collageRequest = null
+                        message = R.string.studio_failed
                     }
-            }) { Text(stringResource(R.string.studio_choose_collage)) }
-        else OutlinedButton(enabled = !saving && !picking && !loadingReplacement, onClick = {
-            singleRequest = replacements.begin(generation, false); picking = true; message = null
-            runCatching { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-                .onFailure {
-                    picking = false; cancelReplacement(); singleRequest = null; collageRequest =
-                    null; message = R.string.studio_failed
-                }
-        }) { Text(stringResource(R.string.studio_choose)) }
+            } else {
+                singleRequest = replacements.begin(generation, false)
+                picking = true
+                message = null
+                runCatching { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                    .onFailure {
+                        picking = false
+                        cancelReplacement()
+                        singleRequest = null
+                        collageRequest = null
+                        message = R.string.studio_failed
+                    }
+            }
+        }
+        val canChooseImage = !saving && !picking && !loadingReplacement
+        if (hasSource) OutlinedButton(onClick = chooseImage, enabled = canChooseImage) {
+            Text(chooseLabel)
+        } else Card(Modifier.fillMaxWidth()) {
+            Column(
+                Modifier.fillMaxWidth().padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(Tools.byRoute(Tools.ROUTE_IMAGE_STUDIO)!!.icon, contentDescription = null,
+                    modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.studio_start_heading), style = MaterialTheme.typography.titleMedium)
+                Button(onClick = chooseImage, enabled = canChooseImage) { Text(chooseLabel) }
+            }
+        }
 
         (if (collageMode) collageImages.firstOrNull() else source)?.let { image ->
             AdaptiveToolLayout(input = {
                 if (collageMode) {
                     Text(stringResource(R.string.studio_collage_count, collageImages.size))
-                    collageImages.forEachIndexed { index, item ->
-                        Image(
-                            item.bitmap.asImageBitmap(),
-                            stringResource(R.string.studio_collage_preview, index + 1),
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(max = 140.dp)
-                        )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        collageImages.forEachIndexed { index, item ->
+                            Image(
+                                item.bitmap.asImageBitmap(),
+                                stringResource(R.string.studio_collage_preview, index + 1),
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.size(92.dp)
+                            )
+                        }
                     }
                     StudioCollageChoices(
                         collageLayout,
@@ -589,40 +625,42 @@ fun ImageStudioScreen(
                     }) { Text(stringResource(R.string.studio_remove)) }
             }, result = {
                 output?.let { generated ->
-                    Image(
-                        generated.image.asImageBitmap(),
-                        stringResource(R.string.studio_output_preview),
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 320.dp)
-                    )
-                    Text(
-                        stringResource(
-                            R.string.studio_review_info,
-                            generated.image.width,
-                            generated.image.height,
-                            context.getString(studioFormatLabel(generated.format)),
-                            generated.encoded.file.length()
-                        )
-                    )
-                    OutlinedButton(
-                        enabled = !saving && !picking && !loadingReplacement && pendingSave == null,
-                        onClick = {
-                            review = StudioReview(generated, false)
-                        }) { Text(stringResource(R.string.studio_save)) }
-                    OutlinedButton(
-                        enabled = !saving && !picking && !loadingReplacement && pendingSave == null,
-                        onClick = { review = StudioReview(generated, true) }) {
-                        Text(
-                            stringResource(
-                                R.string.studio_share
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(stringResource(R.string.studio_output_heading), style = MaterialTheme.typography.titleMedium)
+                            Image(
+                                generated.image.asImageBitmap(),
+                                stringResource(R.string.studio_output_preview),
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp)
                             )
-                        )
+                            Text(
+                                stringResource(
+                                    R.string.studio_review_info,
+                                    generated.image.width,
+                                    generated.image.height,
+                                    context.getString(studioFormatLabel(generated.format)),
+                                    generated.encoded.file.length()
+                                )
+                            )
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(
+                                    enabled = !saving && !picking && !loadingReplacement && pendingSave == null,
+                                    onClick = { review = StudioReview(generated, false) }
+                                ) { Text(stringResource(R.string.studio_save)) }
+                                OutlinedButton(
+                                    enabled = !saving && !picking && !loadingReplacement && pendingSave == null,
+                                    onClick = { review = StudioReview(generated, true) }
+                                ) { Text(stringResource(R.string.studio_share)) }
+                            }
+                        }
                     }
                 }
             })
-        } ?: Text(stringResource(R.string.studio_no_source))
+        }
         if ((busy || loadingReplacement) && (if (collageMode) collageImages.isEmpty() else source == null)) TextButton(
             onClick = { if (loadingReplacement) cancelReplacement() else invalidate() }) {
             Text(

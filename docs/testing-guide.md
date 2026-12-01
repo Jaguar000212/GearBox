@@ -330,6 +330,7 @@ This is local date arithmetic with user-selected weekend days and explicit exclu
 
 ## Time Zone Converter
 
+- Pick zones using the From/To buttons. Search for Kolkata without entering an IANA ID, then search for an exact ID as well. Check no matches, dismiss without change and use today in the starting zone. For a midnight crossing, verify the destination shows Next day or Previous day without dropping the precise dates from copy/share.
 - Convert an explicit ISO date and local time between named IANA zones. Verify source and destination dates, UTC offsets and cross-midnight/day/year changes, including half-hour offsets. This uses the device's timezone rules, not a network lookup or location permission.
 - A source time in a daylight-saving gap must be rejected rather than shifted silently. A repeated/overlap time must require an explicit valid offset choice; test both occurrences and verify distinct instants. Changing source date/time/zone must invalidate any stale overlap choice and result.
 - Test invalid dates/times/zones, range bounds, same-zone conversion and leap days. Display enough zone/date/offset detail in copy/share to avoid ambiguity. Rules can change with government decisions and device timezone database updates; future schedules should be rechecked before reliance.

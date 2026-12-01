@@ -1,6 +1,8 @@
 package com.jaguar.gearbox.ui.tools
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -13,6 +15,7 @@ import com.jaguar.gearbox.data.parseTimeZoneSnapshot
 import com.jaguar.gearbox.logic.*
 import com.jaguar.gearbox.ui.components.*
 import java.time.LocalDate
+import java.time.ZoneId
 
 @Composable
 fun TimeZoneConverterScreen(onNavigateBack: () -> Unit) {
@@ -25,6 +28,7 @@ fun TimeZoneConverterScreen(onNavigateBack: () -> Unit) {
     var sourceOffset by rememberSaveable { mutableStateOf("AUTO") }
     var result by remember { mutableStateOf<TimeZoneConversionResult?>(null) }
     var restoreError by remember { mutableStateOf(false) }
+    var showDetails by rememberSaveable { mutableStateOf(false) }
     val source = resolveTimeZoneSource(date, time, sourceZone)
     val inputs = mapOf("date" to date, "time" to time, "sourceZone" to sourceZone, "targetZone" to targetZone, "sourceOffset" to sourceOffset)
     fun edited(resetOffset: Boolean = false) { result = null; restoreError = false; if (resetOffset) sourceOffset = "AUTO" }
@@ -54,23 +58,29 @@ fun TimeZoneConverterScreen(onNavigateBack: () -> Unit) {
     ToolScaffold(stringResource(R.string.zone_converter_title), Tools.byRoute(Tools.ROUTE_TIME_ZONE_CONVERTER)!!.icon,
         onNavigateBack, history = history) {
         AdaptiveToolLayout(input = {
+            Text(stringResource(R.string.zone_intro), style = MaterialTheme.typography.bodyMedium)
+            ConversionZoneField(sourceZone, { sourceZone = it; edited(true) }, R.string.zone_source)
+            ConversionZoneField(targetZone, { targetZone = it; edited() }, R.string.zone_target)
             OutlinedTextField(date, { date = it; edited(true) }, label = { Text(stringResource(R.string.zone_date)) },
                 singleLine = true, isError = parseConversionDate(date) == null,
                 supportingText = { if (parseConversionDate(date) == null) Text(stringResource(R.string.zone_date_error)) }, modifier = Modifier.fillMaxWidth())
+            TextButton(onClick = {
+                date = LocalDate.now(ZoneId.of(sourceZone)).coerceIn(LocalDate.of(1900, 1, 1), LocalDate.of(2100, 12, 31)).toString()
+                edited(true)
+            }, enabled = validConversionZone(sourceZone)) { Text(stringResource(R.string.zone_today)) }
             OutlinedTextField(time, { time = it; edited(true) }, label = { Text(stringResource(R.string.zone_time)) },
                 singleLine = true, isError = parseConversionTime(time) == null,
                 supportingText = { if (parseConversionTime(time) == null) Text(stringResource(R.string.zone_time_error)) }, modifier = Modifier.fillMaxWidth())
-            ConversionZoneField(sourceZone, { sourceZone = it; edited(true) }, R.string.zone_source)
-            ConversionZoneField(targetZone, { targetZone = it; edited() }, R.string.zone_target)
             if (source.error == TimeZoneConversionError.GAP) Text(stringResource(R.string.zone_gap_error), color = MaterialTheme.colorScheme.error)
             if (source.offsets.size == 2) {
                 Text(stringResource(R.string.zone_overlap_error))
                 CompactChoiceSelector(stringResource(R.string.zone_offset), sourceOffset, listOf("AUTO") + source.offsets.map { it.id },
-                    { if (it == "AUTO") context.getString(R.string.zone_choose_offset) else context.getString(R.string.zone_offset_value, it) },
+                    { when (it) {
+                        "AUTO" -> context.getString(R.string.zone_choose_offset)
+                        source.offsets.first().id -> context.getString(R.string.zone_first_occurrence, it)
+                        else -> context.getString(R.string.zone_second_occurrence, it)
+                    } },
                     { sourceOffset = it; edited() })
-            } else if (source.offsets.size == 1) {
-                Text(stringResource(R.string.zone_automatic))
-                Text(stringResource(R.string.zone_offset_value, source.offsets.single().id))
             }
             Button(enabled = canConvert, onClick = { result = convertTimeZone(date, time, sourceZone, targetZone, sourceOffset); restoreError = false },
                 modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.zone_convert)) }
@@ -84,29 +94,89 @@ fun TimeZoneConverterScreen(onNavigateBack: () -> Unit) {
                 TimeZoneConversionError.OUT_OF_RANGE -> R.string.zone_range_error
             }), color = MaterialTheme.colorScheme.error) }
             if (restoreError) Text(stringResource(R.string.zone_restore_error), color = MaterialTheme.colorScheme.error)
-            Text(stringResource(R.string.zone_rules), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.zone_restore), style = MaterialTheme.typography.bodySmall)
         }, result = {
             Text(stringResource(R.string.zone_result_heading), style = MaterialTheme.typography.titleLarge)
-            if (output != null) ResultCard(output) else Text(stringResource(R.string.zone_empty))
+            if (output != null) {
+                val converted = requireNotNull(result)
+                val from = requireNotNull(converted.source)
+                val to = requireNotNull(converted.target)
+                val dayLabel = when {
+                    to.toLocalDate() == from.toLocalDate() -> R.string.zone_same_day
+                    to.toLocalDate() == from.toLocalDate().plusDays(1) -> R.string.zone_next_day
+                    to.toLocalDate() == from.toLocalDate().minusDays(1) -> R.string.zone_previous_day
+                    else -> R.string.zone_different_day
+                }
+                Text(stringResource(R.string.zone_destination, cityLabel(to.zone.id), stringResource(dayLabel)),
+                    style = MaterialTheme.typography.titleMedium)
+                ResultCard(output)
+            } else Text(stringResource(R.string.zone_empty))
             ToolActions(onCopy = { output?.let { context.copyToClipboard(context.getString(R.string.zone_converter_title), it) } },
                 onShare = { output?.let { context.shareText(it) } },
                 onClear = { date = initialDate; time = "12:00"; edited(true) },
                 resultEnabled = output != null, clearEnabled = date != initialDate || time != "12:00" || sourceOffset != "AUTO" || result != null)
+            TextButton(onClick = { showDetails = !showDetails }) {
+                Text(stringResource(if (showDetails) R.string.zone_hide_details else R.string.zone_show_details))
+            }
+            if (showDetails) {
+                Text(stringResource(R.string.zone_rules), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.zone_restore), style = MaterialTheme.typography.bodySmall)
+            }
         })
     }
 }
 
+private val commonConversionZones = listOf(
+    "UTC", "Asia/Kolkata", "Europe/London", "America/New_York", "America/Los_Angeles",
+    "Europe/Paris", "Asia/Dubai", "Asia/Singapore", "Asia/Tokyo", "Australia/Sydney",
+)
+
+private fun cityLabel(id: String): String = id.substringAfterLast('/').replace('_', ' ')
+
 @Composable
 private fun ConversionZoneField(value: String, onChange: (String) -> Unit, label: Int) {
-    OutlinedTextField(value, onChange, label = { Text(stringResource(label)) }, singleLine = true,
-        isError = !validConversionZone(value), supportingText = { if (!validConversionZone(value)) Text(stringResource(R.string.zone_id_error)) },
-        modifier = Modifier.fillMaxWidth())
-    if (!validConversionZone(value) && value.isNotBlank()) {
-        val suggestions = remember(value) { CONVERSION_ZONE_IDS.filter { it.contains(value, ignoreCase = true) }.take(8) }
-        if (suggestions.isNotEmpty()) {
-            Text(stringResource(R.string.zone_suggestions), style = MaterialTheme.typography.bodySmall)
-            suggestions.forEach { candidate -> TextButton(onClick = { onChange(candidate) }) { Text(candidate) } }
+    var showPicker by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val title = stringResource(label)
+    val selection = stringResource(R.string.shared_label_value, title, cityLabel(value))
+    OutlinedButton(onClick = { query = ""; showPicker = true }, modifier = Modifier.fillMaxWidth()) {
+        Text(selection)
+    }
+    if (showPicker) {
+        val choices = remember(query) {
+            val term = query.trim().replace('_', ' ')
+            if (term.isEmpty()) commonConversionZones.filter(::validConversionZone)
+            else (commonConversionZones.filter(::validConversionZone) + CONVERSION_ZONE_IDS).distinct()
+                .filter { cityLabel(it).contains(term, ignoreCase = true) || it.replace('_', ' ').contains(term, ignoreCase = true) }
+                .sortedBy { if (cityLabel(it).equals(term, ignoreCase = true) ||
+                    it.replace('_', ' ').equals(term, ignoreCase = true)) 0 else 1 }
+                .take(12)
         }
+        AlertDialog(
+            onDismissRequest = { showPicker = false },
+            title = { Text(title) },
+            text = {
+                Column {
+                    OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.zone_search)) },
+                        singleLine = true, modifier = Modifier.fillMaxWidth())
+                    if (choices.isEmpty()) Text(stringResource(R.string.zone_no_matches))
+                    else Column(Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
+                        choices.forEach { candidate ->
+                            TextButton(onClick = {
+                                if (candidate != value) onChange(candidate)
+                                showPicker = false
+                            }, modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.fillMaxWidth()) {
+                                    Text(cityLabel(candidate))
+                                    if (candidate != cityLabel(candidate)) {
+                                        Text(candidate, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.zone_close_picker)) } },
+        )
     }
 }

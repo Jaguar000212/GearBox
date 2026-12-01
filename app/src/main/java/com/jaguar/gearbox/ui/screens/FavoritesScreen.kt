@@ -141,7 +141,7 @@ fun FavoritesScreen(tools: List<Tool>, favorites: FavoritesStore, onOpenTool: (T
                         }
                     }
                     if (onOpenPreset != null && !editing) OutlinedButton(onClick = { finishDrag(); showPresets = true }) {
-                        Icon(Icons.Default.Bookmarks, null); Spacer(Modifier.width(8.dp)); Text(context.getString(R.string.screen_saved_presets))
+                        Icon(Icons.Default.Bookmarks, null); Spacer(Modifier.width(8.dp)); Text(context.getString(R.string.shared_presets))
                     }
                     if (editing) Text(context.getString(R.string.screen_drag_a_handle_or_use_the_arrows_to_reorder_remove_a_tool_with_the),
                         style = MaterialTheme.typography.bodySmall)
@@ -307,7 +307,7 @@ private fun FavoritePresetsDialog(onDismiss: () -> Unit, onOpen: (String, Map<St
         presets = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { store.presets() }
         loaded = true
     }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(context.getString(R.string.screen_saved_presets)) }, text = {
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(context.getString(R.string.shared_presets)) }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(context.getString(R.string.screen_open_a_saved_setup_without_pressing_generate_or_start_live_calcul))
             if (!loaded) Text(context.getString(R.string.screen_loading_presets))

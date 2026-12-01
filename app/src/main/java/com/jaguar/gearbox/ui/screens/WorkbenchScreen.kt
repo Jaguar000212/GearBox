@@ -108,7 +108,7 @@ fun WorkbenchScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(selected = !presetsSelected, enabled = !busy, onClick = { if (presetsSelected) { presetsSelected = false; leaveSelection() } },
-                            label = { Text(context.getString(R.string.screen_results_1_s, results.size)) })
+                            label = { Text(context.getString(R.string.memory_saved_results_count, results.size)) })
                         FilterChip(selected = presetsSelected, enabled = !busy, onClick = { if (!presetsSelected) { presetsSelected = true; leaveSelection() } },
                             label = { Text(context.getString(R.string.screen_presets_1_s, presets.size)) })
                     }
@@ -151,8 +151,8 @@ fun WorkbenchScreen(
                         Text(if (presetsSelected) context.getString(R.string.screen_your_shortcuts_to_a_ready_to_use_tool) else context.getString(R.string.screen_a_place_for_results_worth_keeping),
                             style = MaterialTheme.typography.titleMedium)
                         Text(if (presetsSelected)
-                            context.getString(R.string.screen_open_history_save_setup_in_a_supported_tool_to_name_a_setup_you_w)
-                            else context.getString(R.string.screen_open_history_keep_result_in_a_supported_tool_to_keep_its_inputs_a))
+                            context.getString(R.string.memory_presets_empty_help)
+                            else context.getString(R.string.memory_results_empty_help))
                     }
                 }
             }

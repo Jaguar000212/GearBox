@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_history_explanation">History shows recent runs when automatic history is on. Named presets and saved results are kept separately in Workbench.</string>
+    <string name="memory_save_preset">Save preset</string>
+    <string name="memory_save_result">Save result</string>
+    <string name="memory_preset_review">Save these settings as a named preset on this device. It will not run the tool.</string>
+    <string name="memory_result_review">Keep a named snapshot of these inputs and result on this device.</string>
+    <string name="memory_preset_saved">Preset saved</string>
+    <string name="memory_result_saved">Result saved</string>
+    <string name="memory_saved_results_count">Saved results (%1$d)</string>
+    <string name="memory_presets_empty_help">Open a tool’s menu and choose Save preset to keep a setup you want to reuse.</string>
+    <string name="memory_results_empty_help">Use Save result next to a tool’s result or in its menu to keep a named snapshot.</string>
+</resources>

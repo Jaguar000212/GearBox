@@ -27,53 +27,41 @@ fun ToolPresetsDialog(binding: ToolHistoryBinding, onDismiss: () -> Unit) {
     val workbench = LocalWorkbenchOpener.current
     var presets by remember { mutableStateOf<List<SavedToolItem>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
-    var name by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    var feedback by remember { mutableStateOf<String?>(null) }
+    var saveRequest by remember { mutableStateOf<ToolSaveRequest?>(null) }
     LaunchedEffect(binding.route) {
         presets = withContext(Dispatchers.IO) { store.presets().filter { it.route == binding.route } }
         loaded = true
     }
-    AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text(context.getString(com.jaguar.gearbox.R.string.shared_presets)) },
+    if (saveRequest == null) AlertDialog(onDismissRequest = onDismiss, title = { Text(context.getString(com.jaguar.gearbox.R.string.shared_presets)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(context.getString(com.jaguar.gearbox.R.string.shared_reuse_a_named_setup_without_changing_unrelated_inputs_presets_are_expl))
-                if (!loaded || busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (!loaded) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (loaded && presets.isEmpty()) Text(context.getString(com.jaguar.gearbox.R.string.shared_no_presets_for_this_tool_yet))
                 LazyColumn(Modifier.heightIn(max = 240.dp)) {
                     items(presets, key = { it.id }) { preset ->
                         ListItem(headlineContent = { Text(preset.name) },
                             supportingContent = { Text(preset.inputs.entries.joinToString(" · ") { context.getString(com.jaguar.gearbox.R.string.shared_label_value, localizedInputLabel(context, it.key), it.value) }) },
-                            modifier = Modifier.clickable(enabled = apply != null && !busy) {
+                            modifier = Modifier.clickable(enabled = apply != null) {
                                 onDismiss(); apply?.invoke(preset.inputs)
                             })
                     }
                 }
-                if (binding.configuration.isNotEmpty()) {
-                    OutlinedTextField(value = name, onValueChange = { name = it.take(80) },
-                        label = { Text(context.getString(com.jaguar.gearbox.R.string.shared_name_this_setup)) }, enabled = !busy, singleLine = true)
-                    TextButton(enabled = name.isNotBlank() && !busy, onClick = {
-                        if (!busy) {
-                            busy = true
-                            val label = name.trim()
-                            val configuration = binding.configuration.toMap()
-                            scope.launch {
-                                val saved = withContext(Dispatchers.IO) { store.savePreset(label, binding.route, configuration) }
-                                if (saved) {
-                                    presets = withContext(Dispatchers.IO) { store.presets().filter { it.route == binding.route } }
-                                    name = ""; feedback = context.getString(com.jaguar.gearbox.R.string.shared_preset_saved)
-                                } else feedback = context.getString(com.jaguar.gearbox.R.string.shared_could_not_save_check_the_100_preset_limit_and_input_size)
-                                busy = false
-                            }
-                        }
-                    }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_save_current_setup)) }
+                if (binding.canSavePreset()) {
+                    TextButton(onClick = { saveRequest = binding.snapshotForSave(preset = true) }) {
+                        Text(context.getString(com.jaguar.gearbox.R.string.memory_save_preset))
+                    }
                 }
-                feedback?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             }
         },
-        confirmButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(context.getString(com.jaguar.gearbox.R.string.shared_close)) } },
-        dismissButton = { if (workbench != null) TextButton(enabled = !busy, onClick = { onDismiss(); workbench() }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_open_workbench)) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(context.getString(com.jaguar.gearbox.R.string.shared_close)) } },
+        dismissButton = { if (workbench != null) TextButton(onClick = { onDismiss(); workbench() }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_open_workbench)) } },
     )
+    saveRequest?.let { request ->
+        SaveToolItemDialog(request, onDismiss = { saveRequest = null }, onSaved = {
+            scope.launch { presets = withContext(Dispatchers.IO) { store.presets().filter { it.route == binding.route } } }
+        })
+    }
 }
 
 @Composable

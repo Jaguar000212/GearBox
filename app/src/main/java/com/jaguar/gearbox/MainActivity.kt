@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -313,7 +314,8 @@ fun GearBoxApp(
             if (isTopLevel) BottomNavigationBar(navController, currentRoute, ::userNavigation)
         },
     ) { padding ->
-        Box(modifier = Modifier.padding(padding)) {
+        // The root has already applied these insets; nested tool app bars must not add them again.
+        Box(modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
             NavHost(navController = navController, startDestination = sessionStartRoute) {
                 composable(com.jaguar.gearbox.timer.StopwatchStatusNotification.RESET_ROUTE) {
                     CompositionLocalProvider(com.jaguar.gearbox.ui.tools.LocalClockNavigationTarget provides clockNavigationTarget) {

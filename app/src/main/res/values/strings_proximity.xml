@@ -28,4 +28,8 @@
         <item>check proximity sensor</item>
         <item>read near far</item>
     </string-array>
+    <string name="proximity_live_label">Sensor reading</string>
+    <string name="proximity_classification_unknown">Near or far unavailable: sensor range not reported.</string>
+    <string name="proximity_binary_hint">Many phones report only near or far, not a precise distance.</string>
+    <string name="proximity_try_it">Move an object toward and away from your phone’s proximity sensor.</string>
 </resources>

@@ -27,4 +27,10 @@
         <item>read air pressure</item>
         <item>estimate pressure altitude</item>
     </string-array>
+    <string name="barometer_live_label">Air pressure</string>
+    <string name="barometer_live_value">%1$s hPa</string>
+    <string name="barometer_estimate_label">Altitude estimate</string>
+    <string name="barometer_estimate_value">%1$s m</string>
+    <string name="barometer_estimate_note">Pressure-based estimate, not measured elevation. Do not use for navigation or safety decisions.</string>
+    <string name="barometer_default_note">The default is 1013.25 hPa, not a live weather reading.</string>
 </resources>

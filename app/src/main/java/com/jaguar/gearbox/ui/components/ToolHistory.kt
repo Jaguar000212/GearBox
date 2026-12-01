@@ -6,6 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -211,6 +212,8 @@ fun ToolHistoryDialog(binding: ToolHistoryBinding, onDismiss: () -> Unit) {
     var confirmClear by remember { mutableStateOf(false) }
     // Keep this payload in memory, never in saved-instance state.
     var pendingRestore by remember { mutableStateOf<ToolHistoryEntry?>(null) }
+    val dialogScroll = rememberScrollState()
+    val recordsScroll = rememberLazyListState()
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf<String?>(null) }
     var name by remember { mutableStateOf("") }
@@ -225,7 +228,7 @@ fun ToolHistoryDialog(binding: ToolHistoryBinding, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(context.getString(com.jaguar.gearbox.R.string.shared_tool_history)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(dialogScroll), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 Row {
                     TextButton(enabled = binding.configuration.isNotEmpty(), onClick = { saving = "preset"; name = "" }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_save_setup)) }
@@ -241,7 +244,7 @@ fun ToolHistoryDialog(binding: ToolHistoryBinding, onDismiss: () -> Unit) {
                 Text(context.getString(com.jaguar.gearbox.R.string.shared_large_entries_are_not_recorded_each_field_and_result_is_limited_to_4_0), style = MaterialTheme.typography.bodySmall)
                 if (!loaded) LinearProgressIndicator(Modifier.fillMaxWidth())
                 else if (records.isEmpty()) Text(context.getString(com.jaguar.gearbox.R.string.shared_no_saved_runs_yet_valid_results_are_recorded_after_you_pause_editing_w))
-                LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                LazyColumn(Modifier.heightIn(max = 420.dp), state = recordsScroll, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(records, key = { it.id }) { entry ->
                         OutlinedCard(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

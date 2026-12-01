@@ -2,13 +2,16 @@ package com.jaguar.gearbox.ui.tools
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -160,12 +163,14 @@ fun ColorBlendScreen(onNavigateBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.error
             )
         }, result = {
-            Text(
-                stringResource(R.string.blend_output_heading),
-                style = MaterialTheme.typography.titleLarge
-            )
-            generated?.let { BlendSwatch(it, stringResource(R.string.blend_result_swatch)) }
-            if (output != null) ResultCard(output) else Text(stringResource(R.string.blend_empty))
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.blend_output_heading), style = MaterialTheme.typography.titleMedium)
+                    generated?.let { BlendSwatch(it, stringResource(R.string.blend_result_swatch), height = 112.dp) }
+                    if (output == null) Text(stringResource(R.string.blend_empty))
+                }
+            }
+            if (output != null) ResultCard(output)
             ToolActions(
                 onCopy = {
                     output?.let {

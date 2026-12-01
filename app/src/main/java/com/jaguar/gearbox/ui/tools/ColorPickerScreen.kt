@@ -7,6 +7,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material3.Card
@@ -68,6 +69,7 @@ import kotlin.math.roundToInt
 private const val MAX_RECENT_COLORS = 8
 private const val KEY_RECENT_COLORS = "color_picker.recent"
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ColorPickerScreen(onNavigateBack: () -> Unit) {
     val context = LocalContext.current
@@ -135,94 +137,40 @@ fun ColorPickerScreen(onNavigateBack: () -> Unit) {
         onNavigateBack = onNavigateBack,
         history = history,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(180.dp)
-                    .background(color, RoundedCornerShape(12.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-                    .semantics { contentDescription = previewDescription },
-            )
-            IconButton(
-                onClick = {
-                    recentColors =
-                        (listOf(hex) + recentColors.filterNot { it == hex }).take(MAX_RECENT_COLORS)
-                    store.putString(KEY_RECENT_COLORS, recentColors.joinToString(","))
-                    savedNotice = context.getString(R.string.color_saved_notice, hex)
-                },
-            ) {
-                Icon(
-                    Icons.Filled.BookmarkAdd,
-                    contentDescription = stringResource(R.string.color_save, hex)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                Box(
+                    Modifier.fillMaxWidth().height(144.dp)
+                        .background(color, MaterialTheme.shapes.medium)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
+                        .semantics { contentDescription = previewDescription }
                 )
-            }
-        }
-
-        if (recentColors.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
-            Text(
-                stringResource(R.string.color_saved_palette),
-                style = MaterialTheme.typography.labelLarge
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                recentColors.forEach { savedHex ->
-                    val parsed = parseHex(savedHex)
-                    if (parsed != null) {
-                        val swatchDescription =
-                            stringResource(R.string.color_saved_swatch, savedHex)
-                        val selectLabel = stringResource(R.string.color_select_swatch, savedHex)
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier
-                                .clickable(role = Role.Button, onClickLabel = selectLabel) {
-                                    red = parsed.first.toFloat()
-                                    green = parsed.second.toFloat()
-                                    blue = parsed.third.toFloat()
-                                    hexInput = savedHex
-                                    hexError = ""
-                                    resetHslDraft(parsed.first, parsed.second, parsed.third)
-                                }
-                                .padding(4.dp)
-                                .semantics {
-                                    contentDescription = swatchDescription
-                                    selected = savedHex.equals(hex, ignoreCase = true)
-                                },
-                        ) {
-                            Box(
-                                Modifier
-                                    .size(48.dp)
-                                    .background(
-                                        Color(
-                                            parsed.first / 255f,
-                                            parsed.second / 255f,
-                                            parsed.third / 255f
-                                        ), CircleShape
-                                    )
-                                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
-                            )
-                            Text(
-                                savedHex, style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.clearAndSetSemantics { })
-                        }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        stringResource(R.string.color_preview_value, hex),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    IconButton(onClick = {
+                        recentColors = (listOf(hex) + recentColors.filterNot { it == hex }).take(MAX_RECENT_COLORS)
+                        store.putString(KEY_RECENT_COLORS, recentColors.joinToString(","))
+                        savedNotice = context.getString(R.string.color_saved_notice, hex)
+                    }) {
+                        Icon(Icons.Filled.BookmarkAdd,
+                            contentDescription = stringResource(R.string.color_save, hex))
                     }
                 }
             }
         }
-
         Spacer(Modifier.height(20.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("HEX", "RGB", "HSL").forEach { mode ->
-                FilterChip(view == mode, { view = mode }, label = { Text(mode) })
-            }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("HEX" to R.string.color_hex, "RGB" to R.string.color_rgb, "HSL" to R.string.color_hsl)
+                .forEach { (mode, label) ->
+                    FilterChip(view == mode, { view = mode }, label = { Text(stringResource(label)) })
+                }
         }
         fun updateDraft() {
             hexInput = String.format(
@@ -354,6 +302,62 @@ fun ColorPickerScreen(onNavigateBack: () -> Unit) {
         if (savedNotice.isNotEmpty()) {
             Text(savedNotice, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
+        if (recentColors.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                stringResource(R.string.color_saved_palette),
+                style = MaterialTheme.typography.labelLarge
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                recentColors.forEach { savedHex ->
+                    val parsed = parseHex(savedHex)
+                    if (parsed != null) {
+                        val swatchDescription =
+                            stringResource(R.string.color_saved_swatch, savedHex)
+                        val selectLabel = stringResource(R.string.color_select_swatch, savedHex)
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier
+                                .clickable(role = Role.Button, onClickLabel = selectLabel) {
+                                    red = parsed.first.toFloat()
+                                    green = parsed.second.toFloat()
+                                    blue = parsed.third.toFloat()
+                                    hexInput = savedHex
+                                    hexError = ""
+                                    resetHslDraft(parsed.first, parsed.second, parsed.third)
+                                }
+                                .padding(4.dp)
+                                .semantics {
+                                    contentDescription = swatchDescription
+                                    selected = savedHex.equals(hex, ignoreCase = true)
+                                },
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(48.dp)
+                                    .background(
+                                        Color(
+                                            parsed.first / 255f,
+                                            parsed.second / 255f,
+                                            parsed.third / 255f
+                                        ), CircleShape
+                                    )
+                                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+                            )
+                            Text(
+                                savedHex, style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.clearAndSetSemantics { })
+                        }
+                    }
+                }
+            }
+        }
+
         Spacer(Modifier.height(20.dp))
         com.jaguar.gearbox.ui.components.ColorInspection(
             red.roundToInt(),

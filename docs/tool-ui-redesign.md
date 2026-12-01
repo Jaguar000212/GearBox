@@ -33,3 +33,7 @@ These groups cover all 62 tools for implementation and QA. They do not change th
 ### Remaining device instruments
 
 Barometer shows air pressure before the optional altitude estimate. Proximity makes near/far the headline, with the device-reported value secondary. Bubble Level keeps the dial and tolerance ahead of Angle Finder and its zero controls. Screen Ruler and Flashlight already have direct, labeled controls and retain their layouts; confirm them in the device walkthrough.
+
+### Image and color tools
+
+Image Studio starts with the source picker; collage sources stay in one compact gallery and the generated file gets a distinct Export preview card. Color Picker keeps the active swatch and current HEX up front and lets editing come before the saved palette. Color Blend gives the output swatch visual emphasis without changing the explicit Blend step or invalidation.

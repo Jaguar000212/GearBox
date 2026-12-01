@@ -520,6 +520,8 @@ share. Preview cancellation never grants approval to process content.
 
 ## Color Picker image sampling and inspection
 
+- The current swatch and its HEX are visible above the mode controls. Save a swatch, then find it below Copy/Share; choosing it must update the preview and editable fields. Check 200% text and scroll to the local photo sampler.
+
 - Choose an image through Android's picker. No broad photo permission or persisted URI grant is
   requested. The image/URI stays transient and is never saved to History/Workbench; an explicitly
   sampled RGB color follows the existing color-memory settings.
@@ -682,6 +684,8 @@ each round.
   claims established by JVM/CI tests.
 
 ## Color Blend
+
+- After tapping Blend, the output card shows the new swatch with the text result. Change either input; the old swatch, text, Copy and Share must become unavailable.
 
 Color Blend is a separate two-color calculation tool. It interpolates opaque sRGB **encoded
 channels**; it does not simulate paint, physical light, transparency or a calibrated display. The
@@ -897,6 +901,8 @@ regional workday calendar.
   here.
 
 ## Image Studio: resize, crop and format
+
+- Check first-use photo selection, the compact collage source gallery, and the separate **Export preview** after generating. Edit again and check that the old preview and export actions disappear; cancelling a replacement must preserve the draft.
 
 - Select a local image explicitly through Android's picker. No broad photo permission, network
   upload or persistent URI grant is requested. Test cancellation, malformed/oversized images,

@@ -54,6 +54,7 @@ class ImageStudioScreenTest {
             compose.onAllNodesWithContentDescription(context.getString(R.string.studio_output_preview))
                 .fetchSemanticsNodes().isNotEmpty()
         }
+        compose.onNodeWithText(context.getString(R.string.studio_output_heading)).assertExists()
         compose.onNodeWithText(context.getString(R.string.studio_width)).performScrollTo()
             .performTextReplacement("4")
         compose.onNodeWithContentDescription(context.getString(R.string.studio_output_preview))

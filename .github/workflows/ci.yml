@@ -52,6 +52,30 @@ jobs:
         with:
           upload-debug-apks: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_debug_apks && 'true' || 'false' }}
 
+      - name: Detect Image Studio changes
+        if: github.event_name == 'pull_request' && steps.changes.outputs.docs_only != 'true'
+        id: studio
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff --name-only "$BASE...$HEAD" -- app/src/main/java/com/jaguar/gearbox/images/ app/src/main/java/com/jaguar/gearbox/ui/tools/ImageStudioScreen.kt app/src/androidTest/java/com/jaguar/gearbox/ImageStudioReplacementTest.kt app/src/androidTest/java/com/jaguar/gearbox/StudioReplacementOwnershipTest.kt scripts/run_image_studio_tests.sh > "$RUNNER_TEMP/studio-changed.txt"
+          if [[ -s "$RUNNER_TEMP/studio-changed.txt" && -f app/src/androidTest/java/com/jaguar/gearbox/ImageStudioReplacementTest.kt && -f app/src/androidTest/java/com/jaguar/gearbox/StudioReplacementOwnershipTest.kt ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run focused Image Studio tests on Android API 30
+        if: steps.studio.outputs.run == 'true'
+        timeout-minutes: 12
+        run: bash scripts/run_image_studio_tests.sh
+      - name: Upload Image Studio emulator diagnostics on failure
+        if: failure() && steps.studio.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-studio-emulator-diagnostics
+          path: app/build/image-studio-results/
+          if-no-files-found: warn
+          retention-days: 7
+
   cache-measurement:
     name: Measure Gradle build cache
     if: github.event_name == 'workflow_dispatch' && inputs.measure_build_cache

@@ -71,6 +71,7 @@ fun ToolScaffold(
     var showMore by remember { mutableStateOf(false) }
     var showPresets by remember { mutableStateOf(false) }
     var showHandoff by remember { mutableStateOf(false) }
+    var saveRequest by remember { mutableStateOf<ToolSaveRequest?>(null) }
     // Icons identify catalog tools even when screen titles are localized or shortened.
     val helpRoute = history?.route ?: Tools.all.firstOrNull { it.icon == icon }?.route
     val help = ToolHelpCatalog.localizedForRoute(context, helpRoute)
@@ -78,7 +79,12 @@ fun ToolScaffold(
     val openOperation = LocalToolOperationOpener.current
     val presetOpener = LocalToolPresetOpener.current
     val handoff = LocalToolHandoff.current
+    val canSavePreset = history?.canSavePreset() == true
+    val canSaveResult = history?.canSaveResult() == true
     val hasPresets = history != null && history.configuration.isNotEmpty() && presetOpener != null
+    val saveResult: (() -> Unit)? = if (canSaveResult) {
+        { saveRequest = history?.snapshotForSave(preset = false) }
+    } else null
     val hasHandoffs = history != null && handoff != null && com.jaguar.gearbox.data.compatibleToolHandoffs(history.route, history.inputs, history.output).isNotEmpty()
     Scaffold(
         topBar = {
@@ -91,13 +97,19 @@ fun ToolScaffold(
                 },
                 actions = {
                     if (history != null) IconButton(onClick = { showHistory = true }) { Icon(Icons.Filled.History, context.getString(com.jaguar.gearbox.R.string.shared_history)) }
-                    if (help != null || openTool != null || hasPresets || hasHandoffs) Box {
+                    if (help != null || openTool != null || hasPresets || hasHandoffs || canSavePreset || canSaveResult) Box {
                         IconButton(onClick = { showMore = true }) {
                             Icon(Icons.Filled.MoreVert, context.getString(com.jaguar.gearbox.R.string.shared_more_tool_actions))
                         }
                         DropdownMenu(expanded = showMore, onDismissRequest = { showMore = false }) {
                             if (hasPresets) DropdownMenuItem(text = { Text(context.getString(com.jaguar.gearbox.R.string.shared_presets)) }, onClick = {
                                 showMore = false; showPresets = true
+                            })
+                            if (canSavePreset) DropdownMenuItem(text = { Text(stringResource(R.string.memory_save_preset)) }, onClick = {
+                                showMore = false; saveRequest = history?.snapshotForSave(preset = true)
+                            })
+                            if (saveResult != null) DropdownMenuItem(text = { Text(stringResource(R.string.memory_save_result)) }, onClick = {
+                                showMore = false; saveResult()
                             })
                             if (hasHandoffs) DropdownMenuItem(text = { Text(context.getString(com.jaguar.gearbox.R.string.shared_use_result_in)) }, onClick = {
                                 showMore = false; showHandoff = true
@@ -134,10 +146,11 @@ fun ToolScaffold(
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
             ) {
-                content()
+                CompositionLocalProvider(LocalSaveToolResult provides saveResult) { content() }
             }
         }
     }
+    saveRequest?.let { request -> SaveToolItemDialog(request, onDismiss = { saveRequest = null }) }
     if (showPresets && history != null) ToolPresetsDialog(history) { showPresets = false }
     if (showHandoff && history != null) ToolHandoffDialog(history) { showHandoff = false }
     if (showHelp && help != null) ToolHelpDialog(

@@ -215,9 +215,6 @@ fun ToolHistoryDialog(binding: ToolHistoryBinding, onDismiss: () -> Unit) {
     val dialogScroll = rememberScrollState()
     val recordsScroll = rememberLazyListState()
     var error by remember { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf<String?>(null) }
-    var name by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
     LaunchedEffect(binding.route, binding.inputs, binding.output) {
         delay(1100)
         withContext(Dispatchers.IO) { store.history(binding.route) to store.settings().permitsHistory(binding.route) }.let {
@@ -230,10 +227,7 @@ fun ToolHistoryDialog(binding: ToolHistoryBinding, onDismiss: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(dialogScroll), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                Row {
-                    TextButton(enabled = binding.configuration.isNotEmpty(), onClick = { saving = "preset"; name = "" }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_save_setup)) }
-                    if (!binding.output.isNullOrBlank()) TextButton(onClick = { saving = "result"; name = "" }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_keep_result)) }
-                }
+                Text(stringResource(R.string.memory_history_explanation), style = MaterialTheme.typography.bodyMedium)
                 if (binding.route == com.jaguar.gearbox.data.Tools.ROUTE_TEXT_TOOLS && !binding.output.isNullOrBlank() && handoff != null) {
                     Row {
                         TextButton(onClick = { onDismiss(); handoff(com.jaguar.gearbox.data.Tools.ROUTE_QR_GENERATOR, mapOf("text" to binding.output.orEmpty())) }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_use_in_qr)) }
@@ -297,38 +291,6 @@ fun ToolHistoryDialog(binding: ToolHistoryBinding, onDismiss: () -> Unit) {
             confirmClear = false
         } }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_clear)) } },
         dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_cancel)) } },
-    )
-    if (saving != null) AlertDialog(onDismissRequest = { if (!busy) saving = null },
-        title = { Text(if (saving == "preset") context.getString(com.jaguar.gearbox.R.string.shared_save_setup) else context.getString(com.jaguar.gearbox.R.string.shared_keep_result)) },
-        text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(context.getString(com.jaguar.gearbox.R.string.shared_saved_only_on_this_device_in_your_workbench_review_inputs_before_savin))
-            if (ToolMemoryPolicy.isSensitiveTextRoute(binding.route)) {
-                Text(context.getString(com.jaguar.gearbox.R.string.shared_text_qr_and_hash_may_contain_passwords_tokens_or_private_information_t))
-                Text(context.getString(com.jaguar.gearbox.R.string.shared_save_preview), style = MaterialTheme.typography.titleSmall)
-                val previewInputs = if (saving == "preset") binding.configuration else binding.inputs
-                Text(previewInputs.filterKeys { !it.startsWith("_") }.entries.joinToString("\n") { context.getString(com.jaguar.gearbox.R.string.shared_label_value, localizedInputLabel(context, it.key), it.value) })
-                if (saving != "preset" && !binding.output.isNullOrBlank()) Text(binding.output.orEmpty())
-            }
-            OutlinedTextField(value = name, onValueChange = { name = it.take(80) }, label = { Text(context.getString(com.jaguar.gearbox.R.string.shared_name)) })
-        } },
-        confirmButton = { TextButton(enabled = name.isNotBlank() && !busy, onClick = {
-            if (!busy) {
-                busy = true
-                val saveKind = saving
-                val savedName = name.trim()
-                val snapshot = binding
-                scope.launch {
-                    val success = withContext(Dispatchers.IO) {
-                        if (saveKind == "preset") store.savePreset(savedName, snapshot.route, snapshot.configuration)
-                        else store.saveToWorkbench(savedName, snapshot.route, snapshot.inputs, snapshot.output.orEmpty())
-                    }
-                    if (!success) error = context.getString(com.jaguar.gearbox.R.string.shared_could_not_save_check_the_100_item_limit_and_input_size)
-                    saving = null
-                    busy = false
-                }
-            }
-        }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_save)) } },
-        dismissButton = { TextButton(enabled = !busy, onClick = { saving = null }) { Text(context.getString(com.jaguar.gearbox.R.string.shared_cancel)) } },
     )
 
 }

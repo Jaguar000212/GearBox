@@ -102,9 +102,6 @@ fun BusinessDaysScreen(onNavigateBack: () -> Unit) {
             Button(enabled = setup != null, onClick = { calculate() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.business_calculate)) }
             if (rangeError) Text(stringResource(R.string.business_range_error), color = MaterialTheme.colorScheme.error)
             if (restoreError) Text(stringResource(R.string.business_restore_error), color = MaterialTheme.colorScheme.error)
-            Text(stringResource(R.string.business_rules), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.business_calendar_note), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.business_restore_note), style = MaterialTheme.typography.bodySmall)
         }, result = {
             Text(stringResource(R.string.business_result_heading), style = MaterialTheme.typography.titleLarge)
             if (output != null) ResultCard(output) else Text(stringResource(R.string.business_empty))
@@ -114,6 +111,10 @@ fun BusinessDaysScreen(onNavigateBack: () -> Unit) {
                 resultEnabled = output != null,
                 clearEnabled = start != today || end != today || offset != "0" || exclusions.isNotEmpty() || output != null)
         })
+        ToolReferenceFooter(R.string.business_rules,
+            R.string.business_calendar_note,
+            R.string.business_restore_note)
+
     }
 }
 

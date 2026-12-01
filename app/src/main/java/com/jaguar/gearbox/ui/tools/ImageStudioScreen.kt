@@ -221,7 +221,7 @@ fun ImageStudioScreen(onNavigateBack: () -> Unit, initialImage: ImageStudioImage
             runCatching { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                 .onFailure { picking = false; cancelReplacement(); singleRequest = null; collageRequest = null; message = R.string.studio_failed }
         }) { Text(stringResource(R.string.studio_choose)) }
-        Text(stringResource(R.string.studio_disclosure), style = MaterialTheme.typography.bodySmall)
+
         (if (collageMode) collageImages.firstOrNull() else source)?.let { image ->
             AdaptiveToolLayout(input = {
                 if (collageMode) {
@@ -303,14 +303,15 @@ fun ImageStudioScreen(onNavigateBack: () -> Unit, initialImage: ImageStudioImage
                     OutlinedButton(enabled = !saving && !picking && !loadingReplacement && pendingSave == null, onClick = { review = StudioReview(generated, false) }) { Text(stringResource(R.string.studio_save)) }
                     OutlinedButton(enabled = !saving && !picking && !loadingReplacement && pendingSave == null, onClick = { review = StudioReview(generated, true) }) { Text(stringResource(R.string.studio_share)) }
                 }
-                Text(stringResource(R.string.studio_encoding), style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(R.string.studio_lifetime), style = MaterialTheme.typography.bodySmall)
             })
         } ?: Text(stringResource(R.string.studio_no_source))
         if ((busy || loadingReplacement) && (if (collageMode) collageImages.isEmpty() else source == null)) TextButton(onClick = { if (loadingReplacement) cancelReplacement() else invalidate() }) { Text(stringResource(R.string.studio_cancel_work)) }
         if (loadingReplacement) Text(stringResource(R.string.studio_replacement_loading))
         if (busy || saving || loadingReplacement) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text(stringResource(R.string.studio_busy)) }
         message?.let { Text(stringResource(it)) }
+        ToolReferenceFooter(R.string.studio_disclosure,
+            R.string.studio_encoding,
+            R.string.studio_lifetime)
     }
     review?.let { request ->
         val snapshot = request.output

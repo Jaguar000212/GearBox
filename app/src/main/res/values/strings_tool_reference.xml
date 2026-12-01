@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reference_show">Tool information</string>
+    <string name="reference_hide">Hide tool information</string>
+    <string name="reference_focus_brief">Background alerts may be delayed. Do not rely on this as a safety alarm.</string>
+    <string name="reference_deadline_brief">Uses calendar days, including weekends and holidays. It does not create reminders.</string>
+</resources>

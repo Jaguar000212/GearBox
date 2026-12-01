@@ -140,8 +140,7 @@ fun BillSplitterScreen(onNavigateBack: () -> Unit) {
             }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.bill_split_calculate)) }
             if (restoreError) Text(stringResource(R.string.bill_split_restore_error), color = MaterialTheme.colorScheme.error)
             Text(stringResource(R.string.bill_split_units), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.bill_split_math), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.bill_split_restore_note), style = MaterialTheme.typography.bodySmall)
+
             } else {
                 Text(stringResource(R.string.shared_bill_participants), style = MaterialTheme.typography.titleLarge)
                 participantIds.forEachIndexed { index, id ->
@@ -192,10 +191,8 @@ fun BillSplitterScreen(onNavigateBack: () -> Unit) {
                     currentShared()?.let { sharedResult = calculateSharedBill(it.participants, it.expenses); restoreError = false }
                 }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.shared_bill_calculate)) }
                 if (restoreError) Text(stringResource(R.string.bill_split_restore_error), color = MaterialTheme.colorScheme.error)
-                Text(stringResource(R.string.shared_bill_rules), style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(R.string.bill_split_restore_note), style = MaterialTheme.typography.bodySmall)
+
             }
-            Text(stringResource(R.string.shared_bill_privacy), style = MaterialTheme.typography.bodySmall)
         }, result = {
             Text(stringResource(R.string.bill_split_output_heading), style = MaterialTheme.typography.titleLarge)
             if (output != null) {
@@ -208,6 +205,10 @@ fun BillSplitterScreen(onNavigateBack: () -> Unit) {
                 onClear = if (view == "SIMPLE") ({ bill = ""; tax = "0"; tip = "0"; edited() }) else null,
                 resultEnabled = output != null, clearEnabled = bill.isNotEmpty() || tax != "0" || tip != "0" || result != null)
         })
+        ToolReferenceFooter(if (view == "SIMPLE") R.string.bill_split_math else R.string.shared_bill_rules,
+            R.string.bill_split_restore_note,
+            R.string.shared_bill_privacy)
+
     }
     removal?.let { request ->
         AlertDialog(onDismissRequest = { removal = null }, title = { Text(stringResource(R.string.shared_bill_remove_title)) },

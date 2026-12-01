@@ -107,7 +107,7 @@ fun JsonFormatterScreen(onNavigateBack: () -> Unit) {
                 HtmlFormatErrorKind.UNSUPPORTED -> R.string.html_unsupported
                 HtmlFormatErrorKind.PARSE_ERROR -> R.string.html_parse_error
             }),color=MaterialTheme.colorScheme.error) }
-            if(language=="HTML") Text(stringResource(R.string.html_rules),style=MaterialTheme.typography.bodySmall)
+
             cssEvaluation?.error?.let { error -> Text(stringResource(when(error) {
                 CssFormatErrorKind.INPUT_LIMIT -> R.string.json_error_input_limit
                 CssFormatErrorKind.DEPTH_LIMIT -> R.string.json_error_depth_limit
@@ -115,14 +115,8 @@ fun JsonFormatterScreen(onNavigateBack: () -> Unit) {
                 CssFormatErrorKind.OUTPUT_LIMIT -> R.string.json_error_output_limit
                 CssFormatErrorKind.UNSUPPORTED -> R.string.css_unsupported
             }),color=MaterialTheme.colorScheme.error) }
-            if(language=="CSS") Text(stringResource(R.string.css_rules),style=MaterialTheme.typography.bodySmall)
+
             if (restoreError) Text(stringResource(R.string.json_restore_error), color = MaterialTheme.colorScheme.error)
-            if(language=="XML") Text(stringResource(R.string.xml_rules),style=MaterialTheme.typography.bodySmall)
-            if(language=="JSON") Text(stringResource(R.string.json_rules), style = MaterialTheme.typography.bodySmall)
-            if(language=="JSON") Text(stringResource(R.string.json_preservation), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.json_limits), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.json_privacy), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.json_retention), style = MaterialTheme.typography.bodySmall)
         }, result = {
             Text(stringResource(R.string.json_result), style = MaterialTheme.typography.titleLarge)
             if (output != null) {
@@ -138,6 +132,13 @@ fun JsonFormatterScreen(onNavigateBack: () -> Unit) {
                 onShare = { output?.let { shareReview = inputs to it } }, onClear = { source = ""; edited() },
                 resultEnabled = output != null, clearEnabled = source.isNotEmpty() || evaluation != null || xmlEvaluation != null || htmlEvaluation != null || cssEvaluation != null)
         })
+        val formatNotes = when (language) {
+            "HTML" -> intArrayOf(R.string.html_rules)
+            "CSS" -> intArrayOf(R.string.css_rules)
+            "XML" -> intArrayOf(R.string.xml_rules)
+            else -> intArrayOf(R.string.json_rules, R.string.json_preservation)
+        }
+        ToolReferenceFooter(*formatNotes, R.string.json_limits, R.string.json_privacy, R.string.json_retention)
     }
     shareReview?.let { snapshot ->
         if (snapshot.first != inputs || snapshot.second != output) LaunchedEffect(snapshot) { shareReview = null }

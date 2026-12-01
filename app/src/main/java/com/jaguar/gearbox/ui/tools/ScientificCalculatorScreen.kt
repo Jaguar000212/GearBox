@@ -63,9 +63,7 @@ fun ScientificCalculatorScreen(onNavigateBack: () -> Unit) {
                 ScientificError.NON_FINITE -> R.string.scientific_nonfinite
             }), color = MaterialTheme.colorScheme.error) }
             if (restoreError) Text(stringResource(R.string.scientific_restore_error), color = MaterialTheme.colorScheme.error)
-            Text(stringResource(R.string.scientific_operators), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.scientific_functions), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.scientific_numbers), style = MaterialTheme.typography.bodySmall)
+
             Text(stringResource(R.string.scientific_angles), style = MaterialTheme.typography.bodySmall)
         }, result = {
             Text(stringResource(R.string.scientific_result_heading), style = MaterialTheme.typography.titleLarge)
@@ -73,8 +71,12 @@ fun ScientificCalculatorScreen(onNavigateBack: () -> Unit) {
             ToolActions(onCopy = { output?.let { context.copyToClipboard(context.getString(R.string.scientific_title), it) } },
                 onShare = { output?.let { context.shareText(it) } }, onClear = { expression = ""; edited() },
                 resultEnabled = output != null, clearEnabled = expression.isNotEmpty() || value != null || error != null)
-            Text(stringResource(R.string.scientific_precision), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.scientific_retention), style = MaterialTheme.typography.bodySmall)
         })
+        ToolReferenceFooter(R.string.scientific_operators,
+            R.string.scientific_functions,
+            R.string.scientific_numbers,
+            R.string.scientific_precision,
+            R.string.scientific_retention)
+
     }
 }

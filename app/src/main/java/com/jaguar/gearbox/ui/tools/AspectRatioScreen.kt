@@ -84,10 +84,6 @@ fun AspectRatioScreen(onNavigateBack: () -> Unit) {
             Button(enabled = setup != null, onClick = { calculate() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.aspect_calculate)) }
             if (result?.error != null) Text(stringResource(R.string.aspect_range_error), color = MaterialTheme.colorScheme.error)
             if (restoreError) Text(stringResource(R.string.aspect_restore_error), color = MaterialTheme.colorScheme.error)
-            Text(stringResource(R.string.aspect_setup_note), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.aspect_rounding), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.aspect_no_edit), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.aspect_restore), style = MaterialTheme.typography.bodySmall)
         }, result = {
             Text(stringResource(R.string.aspect_result_title), style = MaterialTheme.typography.titleLarge)
             if (output != null) ResultCard(output) else Text(stringResource(R.string.aspect_empty))
@@ -96,6 +92,11 @@ fun AspectRatioScreen(onNavigateBack: () -> Unit) {
                 onClear = { sourceWidth = ""; sourceHeight = ""; targetWidth = ""; targetHeight = ""; percent = "100"; edited() },
                 resultEnabled = output != null, clearEnabled = sourceWidth.isNotEmpty() || sourceHeight.isNotEmpty() || targetWidth.isNotEmpty() || targetHeight.isNotEmpty() || percent != "100" || result != null)
         })
+        ToolReferenceFooter(R.string.aspect_setup_note,
+            R.string.aspect_rounding,
+            R.string.aspect_no_edit,
+            R.string.aspect_restore)
+
     }
 }
 

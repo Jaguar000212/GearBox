@@ -83,9 +83,6 @@ fun TextDiffScreen(onNavigateBack: () -> Unit) {
                 onClick = { comparison = compareTextLines(first, second, mode).takeIf { it.error == null }; restoreError = false },
                 modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.text_diff_compare)) }
             if (restoreError) Text(stringResource(R.string.text_diff_restore_error), color = MaterialTheme.colorScheme.error)
-            Text(stringResource(R.string.text_diff_rules), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.text_diff_privacy), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.text_diff_retention), style = MaterialTheme.typography.bodySmall)
         }, result = {
             Text(stringResource(R.string.text_diff_result), style = MaterialTheme.typography.titleLarge)
             if (output == null) Text(stringResource(R.string.text_diff_empty)) else {
@@ -103,6 +100,10 @@ fun TextDiffScreen(onNavigateBack: () -> Unit) {
                 onClear = { first = ""; second = ""; edited() },
                 resultEnabled = output != null, clearEnabled = first.isNotEmpty() || second.isNotEmpty() || comparison != null)
         })
+        ToolReferenceFooter(R.string.text_diff_rules,
+            R.string.text_diff_privacy,
+            R.string.text_diff_retention)
+
     }
     shareReview?.let { snapshot ->
         if (snapshot.first != first || snapshot.second != second || snapshot.third != output) {

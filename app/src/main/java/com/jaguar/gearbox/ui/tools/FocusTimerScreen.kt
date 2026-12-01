@@ -24,6 +24,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.jaguar.gearbox.R
+import com.jaguar.gearbox.ui.components.ToolReferenceFooter
 import com.jaguar.gearbox.focus.*
 import com.jaguar.gearbox.ui.components.AdaptiveToolLayout
 import com.jaguar.gearbox.ui.components.CompactChoiceSelector
@@ -207,9 +208,7 @@ fun FocusTimerScreen(onNavigateBack: () -> Unit) {
             if (!notificationsAllowed) Text(stringResource(R.string.focus_notifications_off))
             if (!exactAlarmsAllowed) Text(stringResource(R.string.focus_inexact_alerts))
             if (scheduleFailed) Text(stringResource(R.string.focus_schedule_failed), color = MaterialTheme.colorScheme.error)
-            Text(stringResource(R.string.focus_notification_note), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.focus_background_note), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.focus_local_note), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.reference_focus_brief), style = MaterialTheme.typography.bodySmall)
         }, result = {
             Text(stringResource(R.string.focus_setup), style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() })
@@ -237,6 +236,10 @@ fun FocusTimerScreen(onNavigateBack: () -> Unit) {
                 }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.focus_start)) }
             }
         })
+        ToolReferenceFooter(R.string.focus_notification_note,
+            R.string.focus_background_note,
+            R.string.focus_local_note)
+
     }
     replaceConfig?.let { replacement ->
         AlertDialog(onDismissRequest = { replaceConfig = null }, title = { Text(stringResource(R.string.focus_replace_title)) },

@@ -4,6 +4,7 @@ import androidx.compose.ui.res.stringResource
 import com.jaguar.gearbox.logic.*
 import com.jaguar.gearbox.data.ToolMemoryPolicy
 import com.jaguar.gearbox.R
+import com.jaguar.gearbox.ui.components.ToolReferenceFooter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -296,7 +297,6 @@ fun UnitConverterScreen(onNavigateBack: () -> Unit) {
                     Text(stringResource(R.string.calc_swap_units))
                 }
             }
-
         }, result = {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -348,7 +348,7 @@ fun UnitConverterScreen(onNavigateBack: () -> Unit) {
             UnitDropdown(context.getString(R.string.calc_to_unit), units, toUnit, toExpanded,
                 { toExpanded = it }, { selected -> edit { toUnit = selected } })
             Text(stringResource(R.string.unit_batch_limits), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.unit_batch_retention), style = MaterialTheme.typography.bodySmall)
+
             OutlinedTextField(value = batchInput, onValueChange = { proposed ->
                 val problem = batchInputError(proposed)
                 if (problem == null) edit { batchInput = proposed }
@@ -375,6 +375,7 @@ fun UnitConverterScreen(onNavigateBack: () -> Unit) {
             ToolActions(onCopy = { batchOutput?.let { context.copyToClipboard(context.getString(R.string.unit_batch_title), it) } },
                 onShare = { batchOutput?.let { context.shareText(it) } }, resultEnabled = batchOutput != null,
                 onClear = { edit { batchInput = "" } }, clearEnabled = batchInput.isNotEmpty())
+            ToolReferenceFooter(R.string.unit_batch_retention)
         }
     }
 }
@@ -419,7 +420,6 @@ private fun UnitDropdown(
         }
     }
 }
-
 
 // English labels remain stable storage IDs for existing modes/history.
 private fun unitLabelResource(id: String): Int = when (id) {

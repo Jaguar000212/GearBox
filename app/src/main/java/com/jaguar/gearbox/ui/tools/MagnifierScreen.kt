@@ -122,7 +122,8 @@ import kotlinx.coroutines.*
         }
         if (failure) Text(stringResource(R.string.magnifier_export_failed), color = MaterialTheme.colorScheme.error)
         Text(stringResource(R.string.magnifier_warning), style = MaterialTheme.typography.bodySmall)
-        Text(stringResource(R.string.magnifier_privacy), style = MaterialTheme.typography.bodySmall)
+        ToolReferenceFooter(R.string.magnifier_privacy)
+
     }
     review?.let{frame->
         if(latest.status!=MagnifierStatus.FROZEN || latest.frozen!==frame)LaunchedEffect(frame){review=null}

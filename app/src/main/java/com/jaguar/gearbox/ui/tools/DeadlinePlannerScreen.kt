@@ -108,13 +108,9 @@ fun DeadlinePlannerScreen(onNavigateBack: () -> Unit) {
             Button(enabled = setup != null, onClick = { calculate() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.deadline_plan)) }
             if (result?.error != null) Text(stringResource(if (result?.error == DeadlinePlanError.OUT_OF_RANGE) R.string.deadline_range_error else R.string.deadline_invalid), color = MaterialTheme.colorScheme.error)
             if (restoreError) Text(stringResource(R.string.deadline_restore_error), color = MaterialTheme.colorScheme.error)
-            Text(stringResource(R.string.deadline_rules), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.deadline_scope), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.deadline_asof_note), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.deadline_privacy), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.deadline_retention), style = MaterialTheme.typography.bodySmall)
         }, result = {
             Text(stringResource(R.string.deadline_result_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.reference_deadline_brief), style = MaterialTheme.typography.bodySmall)
             if (output != null) {
                 ResultCard(output, selectable = false)
                 if (!ToolMemoryPolicy.validRecord(inputs, output)) Text(stringResource(R.string.deadline_not_saved), color = MaterialTheme.colorScheme.error)
@@ -122,6 +118,12 @@ fun DeadlinePlannerScreen(onNavigateBack: () -> Unit) {
             ToolActions(onCopy = { output?.let { context.copyToClipboard(context.getString(R.string.deadline_title), it, sensitive = true) } },
                 onShare = { output?.let { shareReview = inputs to it } }, resultEnabled = output != null)
         })
+        ToolReferenceFooter(R.string.deadline_rules,
+            R.string.deadline_scope,
+            R.string.deadline_asof_note,
+            R.string.deadline_privacy,
+            R.string.deadline_retention)
+
     }
     removal?.let { request ->
         AlertDialog(onDismissRequest = { removal = null }, title = { Text(stringResource(R.string.deadline_remove_title)) },

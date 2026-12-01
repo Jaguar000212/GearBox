@@ -39,7 +39,7 @@ import com.jaguar.gearbox.ui.components.*
                 val density=LocalDensity.current.density
                 AndroidView(factory={scanner.previewView},modifier=Modifier.size((640f/density).dp))
             }
-            Text(stringResource(R.string.scanner_warning));Text(stringResource(R.string.scanner_privacy))
+            Text(stringResource(R.string.scanner_warning))
         },result={
             if(result!=null){
                 Text(stringResource(R.string.scanner_format,result.format));Text(result.text)
@@ -49,6 +49,7 @@ import com.jaguar.gearbox.ui.components.*
             }
             if(openFailed)Text(stringResource(R.string.scanner_open_failed))
         })
+        ToolReferenceFooter(R.string.scanner_privacy)
     }
     shareReview?.let{reviewed->
         if(latest.result!==reviewed)LaunchedEffect(reviewed){shareReview=null}

@@ -108,19 +108,20 @@ fun DecisionMatrixScreen(onNavigateBack: () -> Unit) {
             if (setup == null) Text(stringResource(R.string.matrix_invalid), color = MaterialTheme.colorScheme.error)
             Button(enabled = setup != null, onClick = { calculate() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.matrix_compare)) }
             if (restoreError) Text(stringResource(R.string.matrix_restore_error), color = MaterialTheme.colorScheme.error)
-            Text(stringResource(R.string.matrix_rules), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.matrix_advisory), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.matrix_privacy), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.matrix_retention), style = MaterialTheme.typography.bodySmall)
         }, result = {
             Text(stringResource(R.string.matrix_result_title), style = MaterialTheme.typography.titleLarge)
             if (output != null) {
                 ResultCard(output, selectable = false)
+                Text(stringResource(R.string.matrix_advisory), style = MaterialTheme.typography.bodySmall)
                 if (!ToolMemoryPolicy.validRecord(inputs, output)) Text(stringResource(R.string.matrix_not_retained), color = MaterialTheme.colorScheme.error)
             } else Text(stringResource(R.string.matrix_empty))
             ToolActions(onCopy = { output?.let { context.copyToClipboard(context.getString(R.string.matrix_title), it, sensitive = true) } },
                 onShare = { output?.let { shareReview = inputs to it } }, resultEnabled = output != null)
         })
+        ToolReferenceFooter(R.string.matrix_rules,
+            R.string.matrix_privacy,
+            R.string.matrix_retention)
+
     }
     removal?.let { request ->
         AlertDialog(onDismissRequest = { removal = null }, title = { Text(stringResource(R.string.matrix_remove_title)) },

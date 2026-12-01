@@ -31,7 +31,8 @@ import java.text.NumberFormat
                     if(selected.components==1)stringResource(R.string.checker_scalar) else stringArrayResource(R.array.checker_axes)[index],format.format(value),units[selected.ordinal]))}
             }
             Text(stringResource(if(selected==CheckedSensor.ROTATION_VECTOR)R.string.checker_rotation else R.string.checker_axes_note))
-            Text(stringResource(R.string.checker_warning));Text(stringResource(R.string.checker_privacy))
+            Text(stringResource(R.string.checker_warning))
         })
+        ToolReferenceFooter(R.string.checker_privacy)
     }
 }

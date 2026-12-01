@@ -29,7 +29,6 @@ fun TimeZoneConverterScreen(onNavigateBack: () -> Unit) {
     var sourceOffset by rememberSaveable { mutableStateOf("AUTO") }
     var result by remember { mutableStateOf<TimeZoneConversionResult?>(null) }
     var restoreError by remember { mutableStateOf(false) }
-    var showDetails by rememberSaveable { mutableStateOf(false) }
     val source = resolveTimeZoneSource(date, time, sourceZone)
     val inputs = mapOf("date" to date, "time" to time, "sourceZone" to sourceZone, "targetZone" to targetZone, "sourceOffset" to sourceOffset)
     fun edited(resetOffset: Boolean = false) { result = null; restoreError = false; if (resetOffset) sourceOffset = "AUTO" }
@@ -115,14 +114,10 @@ fun TimeZoneConverterScreen(onNavigateBack: () -> Unit) {
                 onShare = { output?.let { context.shareText(it) } },
                 onClear = { date = initialDate; time = "12:00"; edited(true) },
                 resultEnabled = output != null, clearEnabled = date != initialDate || time != "12:00" || sourceOffset != "AUTO" || result != null)
-            TextButton(onClick = { showDetails = !showDetails }) {
-                Text(stringResource(if (showDetails) R.string.zone_hide_details else R.string.zone_show_details))
-            }
-            if (showDetails) {
-                Text(stringResource(R.string.zone_rules), style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(R.string.zone_restore), style = MaterialTheme.typography.bodySmall)
-            }
         })
+        ToolReferenceFooter(R.string.zone_rules,
+            R.string.zone_restore)
+
     }
 }
 

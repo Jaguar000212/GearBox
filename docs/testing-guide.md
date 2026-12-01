@@ -13,6 +13,11 @@ For current hands-on testing, download the **current APK linked in the public [P
 - If any installation rejects an update because of signing or version differences, **do not uninstall it or clear its data**. Report the error or use another test device/profile; do not bypass the signature/version checks.
 - Record phone model, Android version, build/commit, font/display scaling and steps when reporting an issue. Avoid sharing private inputs in screenshots.
 
+## Tool information footers
+
+- Check Aspect Ratio, Business-day Planner, Bill Splitter, Decision Matrix, Deadline Planner, Structured Formatter, Text Diff, Focus Timer, Scientific Calculator, Unit Converter (Batch), Color Blend, Time Zone Converter, Image Studio, Barcode Scanner, Sensor Checker, and Magnifier. **Tool information** should be the last section and collapsed by default. Expand it, check the original details and collapse it again. Calculations, live controls, inline validation and results must stay usable regardless of footer state.
+- Check narrow portrait, wide layout, large fonts and TalkBack. Where reference material varies by mode (e.g. Simple/Shared Bill or JSON/XML/HTML/CSS), it must follow the active mode. Verify live warnings and essential context remain visible, including timer alerts, camera/export review, scanner trust warnings, and date/DST or result caveats.
+
 ## Phase 1: navigation, presentation and local memory
 
 - Find a tool using a natural task in both Home and Choose tools in Favorites, e.g. `split a bill`. The Favorites picker must only select a tool and keep its Add/Cancel behavior. Home should show a description beside its category. Browse by task as a secondary filter and verify the tool still lives in its original category. Search for `colro blend` and use its suggested search; this must not launch the tool. When scope hides matches, **Search all tools** must retain the query and clear both filters. Check the consistent star icon and existing remove/Undo behavior.
@@ -294,7 +299,7 @@ This is a separate tool, not a replacement for Timer & Stopwatch. Test both cloc
 
 ## Color Blend
 
-Color Blend is a separate two-color calculation tool. It interpolates opaque sRGB **encoded channels**; it does not simulate paint, physical light, transparency or a calibrated display. The weight is the percentage of the second color. The mix percentage stays visible; endpoints, method and retention behavior are discoverable under **How blending works**.
+Color Blend is a separate two-color calculation tool. It interpolates opaque sRGB **encoded channels**; it does not simulate paint, physical light, transparency or a calibrated display. The weight is the percentage of the second color. The mix percentage stays visible; endpoints, method and retention behavior are discoverable under **Tool information**.
 
 - Pick Black and White from the named color menus without typing any codes. Blend at 50% and verify `#808080`. Changing either pick must clear the old result. With large text and TalkBack, verify that both menus are labeled and their color names are readable without seeing the swatches.
 - Test valid upper/lowercase six-digit HEX values, black/white, identical colors and weight endpoints. At 0% the first color wins; at 100% the second wins. Verify midpoint channel rounding and invalid/empty/out-of-range input handling.

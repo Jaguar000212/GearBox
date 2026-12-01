@@ -163,6 +163,12 @@ footers.
 
 ### Device snapshots
 
+- Compass: verify the large degrees-and-direction readout, upright rotating scale and fixed top
+  marker. At 90°, E should meet the marker and N should be left. Rotate through north and check the
+  display never says 360°. Check **Data** for accuracy guidance and Focus view. An unavailable
+  reading must not show a heading or enable capture. Check dark mode, narrow and landscape
+  layouts, larger text, and TalkBack.
+
 - Compass/Level Capture is unavailable until a reliable reading is available. History includes
   accuracy qualifiers; movement alone adds nothing.
 - Flashlight history captures confirmed status only. Restoring history or Workbench must never

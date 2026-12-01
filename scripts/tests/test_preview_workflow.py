@@ -4,6 +4,10 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 
+# Tolerate spacing inside the YAML flow lists without weakening the trigger checks.
+MAIN_PUSH = r"(?m)^  push:[ \t]*\n    branches:[ \t]*\[[ \t]*main[ \t]*\][ \t]*$"
+STABLE_PUSH = r'(?m)^  push:[ \t]*\n    tags:[ \t]*\[[ \t]*"v\*"[ \t]*\][ \t]*$'
+
 class PreviewWorkflowTest(unittest.TestCase):
     def test_publisher_is_manual_main_only_and_serialized(self):
         text = (ROOT / '.github/workflows/preview.yml').read_text()
@@ -26,13 +30,13 @@ class PreviewWorkflowTest(unittest.TestCase):
         self.assertNotIn('previewCheckpoint=', text)
         self.assertNotIn('scripts/publish_preview.py', text)
         self.assertIn('uses: ./.github/actions/android-checks', text)
-        self.assertIn('push:\n    branches: [main]', text)
+        self.assertRegex(text, MAIN_PUSH)
         shared = (ROOT / '.github/actions/android-checks/action.yml').read_text()
         self.assertIn('-PdeveloperPreview=true', shared)
 
     def test_existing_release_is_tag_driven_and_separate(self):
         text = (ROOT / '.github/workflows/release.yml').read_text()
-        self.assertIn('tags: ["v*"]', text)
+        self.assertRegex(text, STABLE_PUSH)
         self.assertNotIn('developerPreview', text)
         self.assertIn('draft: true', text)
         self.assertIn('make_latest: false', text)
@@ -45,7 +49,7 @@ class ConsolidationTest(unittest.TestCase):
         self.assertTrue(preview.startswith('name: Developer Preview\n'))
         self.assertIn('  workflow_dispatch:', preview)
         self.assertNotIn('  push:', preview)
-        self.assertIn('push:\n    branches: [main]', ci)
+        self.assertRegex(ci, MAIN_PUSH)
         self.assertIn('needs: checks', preview)
         self.assertIn('needs: build', preview)
         self.assertIn('uses: ./.github/actions/android-checks', preview)

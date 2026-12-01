@@ -29,3 +29,7 @@ These groups cover all 62 tools for implementation and QA. They do not change th
 2. Apply the pattern to the remaining device samples (Pitch Tuner, Light Meter, Sound-level Meter, Battery Information and Sensor Checker). Use only the actual live signals the app already has. Keep permission and unavailable states as first-class screens. Battery uses a device-reported charge ring and quick-read tiles. Sensor Checker labels unavailable choices before selection and reveals readings only after an explicit start; it does not buffer sample history.
 3. Rework the camera tools around the preview: Magnifier keeps zoom and freeze near the viewfinder, Barcode / QR Scanner adds a decorative aiming guide, and QR Generator offers Text and Website entry without changing the saved payload. Then walk the remaining utility, time, text and game routes. Reuse the shared patterns where they help; leave a clear screen alone instead of adding decoration just to change it.
 4. Verify narrow and wide layout, enlarged text, TalkBack, dark/dynamic themes, offline behavior, denial and unavailable hardware. Use the [testing guide](testing-guide.md) for specific checks.
+
+### Remaining device instruments
+
+Barometer shows air pressure before the optional altitude estimate. Proximity makes near/far the headline, with the device-reported value secondary. Bubble Level keeps the dial and tolerance ahead of Angle Finder and its zero controls. Screen Ruler and Flashlight already have direct, labeled controls and retain their layouts; confirm them in the device walkthrough.

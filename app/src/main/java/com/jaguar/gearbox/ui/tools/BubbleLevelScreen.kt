@@ -1,7 +1,10 @@
 package com.jaguar.gearbox.ui.tools
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,10 +35,12 @@ import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.logic.AngleFinderAxis
 import com.jaguar.gearbox.logic.angleFinderDegrees
 import com.jaguar.gearbox.logic.shortestAngleDelta
+import com.jaguar.gearbox.ui.components.CompactChoiceSelector
 import com.jaguar.gearbox.ui.components.OrientationState
 import com.jaguar.gearbox.ui.components.OrientationStatus
 import com.jaguar.gearbox.ui.components.OrientationStatusMessage
 import com.jaguar.gearbox.ui.components.ToolFocusView
+import com.jaguar.gearbox.ui.components.ToolReferenceFooter
 import com.jaguar.gearbox.ui.components.ToolScaffold
 import com.jaguar.gearbox.ui.components.rememberOrientationState
 import com.jaguar.gearbox.ui.components.rememberToolHistory
@@ -45,6 +50,7 @@ import kotlin.math.abs
 private const val LEVEL_TOLERANCE_DEGREES = 1.0
 private const val BUBBLE_SENSITIVITY = 2.5f
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BubbleLevelScreen(
     onNavigateBack: () -> Unit,
@@ -67,13 +73,14 @@ fun BubbleLevelScreen(
         } else null
     val shownAngle =
         absoluteAngle?.let { value -> zero?.let { shortestAngleDelta(value, it) } ?: value }
-    val axisLabel = stringResource(
-        when (angleAxis) {
+    val axisLabels = AngleFinderAxis.entries.map { axis ->
+        stringResource(when (axis) {
             AngleFinderAxis.FLAT -> R.string.angle_flat
             AngleFinderAxis.SCREEN_Y -> R.string.angle_screen_y
             AngleFinderAxis.SCREEN_X -> R.string.angle_screen_x
-        }
-    )
+        })
+    }
+    val axisLabel = axisLabels[angleAxis.ordinal]
     val angleSummary = shownAngle?.let {
         stringResource(R.string.angle_reading, axisLabel, "%.1f".format(it)) + "\n" +
                 stringResource(
@@ -141,31 +148,24 @@ fun BubbleLevelScreen(
         },
     ) {
         OrientationStatusMessage(sensorState.status)
-        Text(stringResource(R.string.angle_heading), style = MaterialTheme.typography.titleMedium)
-        AngleFinderAxis.entries.forEach { axis ->
-            TextButton(onClick = { angleAxis = axis }, enabled = angleAxis != axis) {
-                Text(
-                    stringResource(
-                        when (axis) {
-                            AngleFinderAxis.FLAT -> R.string.angle_flat
-                            AngleFinderAxis.SCREEN_Y -> R.string.angle_screen_y
-                            AngleFinderAxis.SCREEN_X -> R.string.angle_screen_x
-                        }
-                    )
-                )
+        val angleControls: @Composable () -> Unit = {
+            CompactChoiceSelector(
+                label = stringResource(R.string.angle_heading),
+                selected = angleAxis,
+                choices = AngleFinderAxis.entries,
+                choiceLabel = { axisLabels[it.ordinal] },
+                onSelect = { angleAxis = it }
+            )
+            angleSummary?.let { Text(it) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { zero = absoluteAngle }, enabled = absoluteAngle != null) {
+                    Text(stringResource(R.string.angle_set_zero))
+                }
+                TextButton(onClick = { zero = null }, enabled = zero != null) {
+                    Text(stringResource(R.string.angle_clear_zero))
+                }
             }
         }
-        angleSummary?.let { Text(it) }
-        TextButton(onClick = { zero = absoluteAngle }, enabled = absoluteAngle != null) {
-            Text(
-                stringResource(R.string.angle_set_zero)
-            )
-        }
-        TextButton(
-            onClick = { zero = null },
-            enabled = zero != null
-        ) { Text(stringResource(R.string.angle_clear_zero)) }
-        Text(stringResource(R.string.angle_explanation))
         if (snapshot == null || sensorState.status != OrientationStatus.READY) {
             Text(
                 stringResource(R.string.sensor_live_hidden),
@@ -180,6 +180,8 @@ fun BubbleLevelScreen(
                 capturedOutput = capturedOutput, onCapture = {},
                 onClear = { captureGeneration = null; capturedOutput = ""; captureId = "" },
             )
+            angleControls()
+            ToolReferenceFooter(R.string.angle_explanation)
             return@ToolScaffold
         }
 
@@ -303,5 +305,7 @@ fun BubbleLevelScreen(
             },
             onClear = { captureGeneration = null; capturedOutput = ""; captureId = "" },
         )
+        angleControls()
+        ToolReferenceFooter(R.string.angle_explanation)
     }
 }

@@ -1111,6 +1111,8 @@ regional workday calendar.
 
 ### Reconstructed Barometer / Altitude Estimate
 
+- The pressure reading must be distinct from the optional altitude estimate. Check the reference error, default reference explanation and sensor details under **Tool information**.
+
 - Pressure sensor only, foreground lifecycle registration with stop/disposal clearing and stale
   callback fencing. Missing sensor and registration failure must be honest; no
   location/weather/network fallback.
@@ -1125,6 +1127,8 @@ regional workday calendar.
 
 ### Reconstructed Proximity Checker
 
+- Cover and uncover a real sensor to check the large near/far reading. The secondary centimetre value must never imply precise distance, and a missing sensor must not show a fake zero.
+
 - Foreground TYPE_PROXIMITY only; missing sensor/registration failure must be explicit.
   Background/disposal unregisters and clears; queued callbacks from an old session must not restore
   readings.
@@ -1137,6 +1141,8 @@ regional workday calendar.
   unavailable.
 
 ### Reconstructed Angle Finder inside Bubble Level
+
+- The dial, tolerance and live pitch/roll come before Angle Finder. Open its axis picker and check the temporary zero controls still work, including after rotation and signal loss.
 
 - Tool count stays 62. Flat angle is acos (abs (display-up Z)), 0–90°; screen Y/X edge angles are
   asin (display-up Y/X), signed −90–90°. Labels describe display axes, never a physical long side

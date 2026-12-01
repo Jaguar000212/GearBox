@@ -1269,3 +1269,10 @@ regional workday calendar.
 - Time Zone Converter: cross midnight in both directions and check the destination time, date and day-shift label together. Confirm gaps/overlaps remain actionable and exports include source, destination and offsets.
 - Deadline Planner: check the highlighted start date against the first phase, change a duration, and verify the old summary is cleared. Sharing should still require review; this calculation does not set a reminder.
 - Date Calculator, Days Until, Business-day Planner, and Timer / Stopwatch: verify primary date/clock, clear/reset actions, date boundaries and empty states on a small display.
+
+## Text and privacy UI sweep
+
+- Formatter: switch JSON, XML, HTML and CSS with blank input. Each example is a hint, not a draft; typing code should retain capitalization and punctuation. Run, edit, and confirm the old output disappears.
+- Diff: compare two short texts containing removed, added and equal lines. Check the written labels without depending on color, and confirm Copy/Share retain the original report.
+- Text Tools and Hash: check the result before Copy/Share, wide and enlarged-text layouts, and restore/confirm the latest result. Ensure Share still presents a review and Copy still marks sensitive output.
+- Morse / Binary and Password Generator: check a conversion warning or character-set choice, then confirm the expected local-only result and no new retention.

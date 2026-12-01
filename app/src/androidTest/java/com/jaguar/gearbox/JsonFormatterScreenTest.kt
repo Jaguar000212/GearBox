@@ -3,12 +3,16 @@ package com.jaguar.gearbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.AnnotatedString
 import com.jaguar.gearbox.data.ToolMemorySettings
 import com.jaguar.gearbox.data.ToolMemoryStore
 import com.jaguar.gearbox.data.Tools
@@ -31,6 +35,13 @@ class JsonFormatterScreenTest {
     }
 
     private val inputs = mapOf("source" to " { \"n\": 1.00 } ", "mode" to "MINIFY", "indent" to "2")
+    @Test
+    fun exampleIsOnlyAHintAndDoesNotPopulateTheSource() {
+        compose.setContent { isolated.Provide { MaterialTheme { JsonFormatterScreen({}) } } }
+        compose.onNodeWithText(isolated.getString(R.string.code_source))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")))
+    }
+
     @Test
     fun explicitImportRequiresRunAndSameInputRestoreInvalidatesOutput() {
         val pending = mutableStateOf<ToolImport?>(ToolImport(Tools.ROUTE_JSON_FORMATTER, inputs))

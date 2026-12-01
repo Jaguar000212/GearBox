@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_example_json" translatable="false">{\"name\": \"example\"}</string>
+    <string name="code_example_xml" translatable="false">&lt;item&gt;example&lt;/item&gt;</string>
+    <string name="code_example_html" translatable="false">&lt;p&gt;example&lt;/p&gt;</string>
+    <string name="code_example_css" translatable="false">.card { padding: 8px; }</string>
+</resources>

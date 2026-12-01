@@ -8,6 +8,21 @@ class ToolSearchEngineTest {
     private val index get() = ToolSearchCatalog.englishDocuments()
     private fun matches(query: String) = ToolSearchEngine.rank(query, index)
 
+    @Test fun typoRecoveryIsBoundedAndDoesNotChangeRanking() {
+        val names = listOf("Business Day Planner", "Color Blend", "Sound Meter")
+        assertEquals(listOf("Business Day Planner"), ToolSearchEngine.nameSuggestions("buisness day", names))
+        assertEquals(listOf("Color Blend"), ToolSearchEngine.nameSuggestions("color bled", names))
+        assertTrue(ToolSearchEngine.nameSuggestions("col ble", names).isEmpty())
+        assertTrue(ToolSearchEngine.nameSuggestions("color blend plus unrelated", names).isEmpty())
+        assertTrue(matches("buisness day").isEmpty())
+    }
+
+    @Test fun taskTagsAreSecondaryAndUseKnownRoutes() {
+        assertTrue(ToolTaskTag.entries.all { tag -> tag.routes.isNotEmpty() && tag.routes.all { Tools.byRoute(it) != null } })
+        assertTrue(Tools.ROUTE_FLIP_COIN in ToolTaskTag.COMPARE_DECIDE.routes)
+        assertTrue(Tools.ROUTE_FLIP_COIN in ToolTaskTag.PLAY_SCORE.routes)
+    }
+
     @Test fun naturalTaskPhrasesNormalizePunctuationAndMatchExistingTools() {
         assertEquals(Tools.ROUTE_BUBBLE_LEVEL, matches("Is this straight?!").first().route)
         assertEquals(Tools.ROUTE_COMPASS, matches("which way is north?").first().route)

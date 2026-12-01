@@ -1,23 +1,34 @@
 package com.jaguar.gearbox
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.*
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import com.jaguar.gearbox.ui.tools.TextToolsScreen
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 
 class TextToolGroupsTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
     private val isolated = IsolatedToolTestContext()
-    @After fun cleanup() { isolated.cleanup() }
+    @After
+    fun cleanup() {
+        isolated.cleanup()
+    }
 
     private fun show() {
         compose.setContent { isolated.Provide { MaterialTheme { TextToolsScreen({}) } } }
     }
 
-    @Test fun conversionCanBeChosenBeforeTypingAndClearPreservesChoice() {
+    @Test
+    fun conversionCanBeChosenBeforeTypingAndClearPreservesChoice() {
         show()
         compose.onNodeWithText("Transform text").assertExists()
         compose.onNodeWithText("Convert to: Title Case").performScrollTo().performClick()
@@ -34,7 +45,8 @@ class TextToolGroupsTest {
         compose.onNodeWithText("HELLO WORLD").assertDoesNotExist()
     }
 
-    @Test fun informationDescribesOriginalNotCamelCaseResult() {
+    @Test
+    fun informationDescribesOriginalNotCamelCaseResult() {
         show()
         compose.onNode(hasSetTextAction()).performTextInput("A man a plan a canal Panama")
         compose.onNodeWithText("Convert to: Title Case").performScrollTo().performClick()

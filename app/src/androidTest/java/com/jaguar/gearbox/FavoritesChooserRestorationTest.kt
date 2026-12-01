@@ -2,9 +2,12 @@ package com.jaguar.gearbox
 
 import android.content.Context
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.*
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jaguar.gearbox.data.FavoritesStore
 import com.jaguar.gearbox.data.Tools
@@ -16,13 +19,18 @@ import org.junit.Test
 import java.util.UUID
 
 class FavoritesChooserRestorationTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
     private val context = InstrumentationRegistry.getInstrumentation().context
     private val prefsName = "favorites_chooser_${UUID.randomUUID()}"
     private val prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
-    @After fun cleanup() { context.deleteSharedPreferences(prefsName) }
+    @After
+    fun cleanup() {
+        context.deleteSharedPreferences(prefsName)
+    }
 
-    @Test fun chosenToolsSurviveRecreationWithoutApplyingUntilAdd() {
+    @Test
+    fun chosenToolsSurviveRecreationWithoutApplyingUntilAdd() {
         val tools = Tools.all.take(2)
         val store = FavoritesStore(prefs)
         val restoration = StateRestorationTester(compose)
@@ -38,7 +46,8 @@ class FavoritesChooserRestorationTest {
         compose.onNodeWithText("Choose tools").assertIsFocused()
     }
 
-    @Test fun cancelDoesNotApplyAndReturnsFocusToChooseTools() {
+    @Test
+    fun cancelDoesNotApplyAndReturnsFocusToChooseTools() {
         val store = FavoritesStore(prefs)
         val tools = Tools.all.take(1)
         compose.setContent { MaterialTheme { FavoritesScreen(tools, store, onOpenTool = {}) } }

@@ -32,11 +32,12 @@ object TimerAlerts {
     private const val NOTIFICATION_ID = 4101
     const val ACTION_COMPLETE = "com.jaguar.gearbox.TIMER_COMPLETE"
     const val EXTRA_GENERATION = "timer_generation"
-    @Volatile var schedulingFailed: Boolean = false
+    @Volatile
+    var schedulingFailed: Boolean = false
         private set
 
     fun exactAlarmsAllowed(context: Context): Boolean = Build.VERSION.SDK_INT < 31 ||
-        context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true
+            context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true
 
     fun notificationsAllowed(context: Context): Boolean {
         ensureChannel(context)
@@ -45,16 +46,19 @@ object TimerAlerts {
         ) == PackageManager.PERMISSION_GRANTED
         val manager = context.getSystemService(NotificationManager::class.java) ?: return false
         val channel = manager.getNotificationChannel(CHANNEL)
-        return runtimeAllowed && NotificationManagerCompat.from(context).areNotificationsEnabled() &&
-            channel != null && channel.importance != NotificationManager.IMPORTANCE_NONE
+        return runtimeAllowed && NotificationManagerCompat.from(context)
+            .areNotificationsEnabled() &&
+                channel != null && channel.importance != NotificationManager.IMPORTANCE_NONE
     }
 
-    private fun alarmIntent(context: Context, generation: Long = 0): PendingIntent = requireNotNull(PendingIntent.getBroadcast(
-        context, 4101,
-        Intent(context, TimerAlarmReceiver::class.java).setAction(ACTION_COMPLETE)
-            .putExtra(EXTRA_GENERATION, generation),
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    ))
+    private fun alarmIntent(context: Context, generation: Long = 0): PendingIntent = requireNotNull(
+        PendingIntent.getBroadcast(
+            context, 4101,
+            Intent(context, TimerAlarmReceiver::class.java).setAction(ACTION_COMPLETE)
+                .putExtra(EXTRA_GENERATION, generation),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    )
 
     fun cancel(context: Context) {
         context.getSystemService(AlarmManager::class.java)?.cancel(alarmIntent(context))
@@ -77,17 +81,30 @@ object TimerAlerts {
         val intent = alarmIntent(context, state.generation)
         val now = SystemClock.elapsedRealtime()
         val base = state.savedElapsed.takeIf { it >= 0 } ?: now
-        val trigger = (base + state.timerRemainingMillis.coerceAtMost(Long.MAX_VALUE - base)).coerceAtLeast(now)
+        val trigger =
+            (base + state.timerRemainingMillis.coerceAtMost(Long.MAX_VALUE - base)).coerceAtLeast(
+                now
+            )
         schedulingFailed = false
         try {
             if (exactAlarmsAllowed(context)) {
-                manager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, trigger, intent)
+                manager.setExactAndAllowWhileIdle(
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                    trigger,
+                    intent
+                )
             } else {
                 manager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, trigger, intent)
             }
         } catch (_: SecurityException) {
             // Permission can change between checking and scheduling. Keep a best-effort alarm.
-            runCatching { manager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, trigger, intent) }
+            runCatching {
+                manager.setAndAllowWhileIdle(
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                    trigger,
+                    intent
+                )
+            }
                 .onFailure { schedulingFailed = true }
         } catch (_: RuntimeException) {
             schedulingFailed = true
@@ -97,8 +114,13 @@ object TimerAlerts {
     private fun ensureChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (manager.getNotificationChannel(CHANNEL) != null) return
-        val channel = NotificationChannel(CHANNEL, context.getString(com.jaguar.gearbox.R.string.system_timer_completion), NotificationManager.IMPORTANCE_HIGH).apply {
-            description = context.getString(com.jaguar.gearbox.R.string.system_timer_completion_description)
+        val channel = NotificationChannel(
+            CHANNEL,
+            context.getString(com.jaguar.gearbox.R.string.system_timer_completion),
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description =
+                context.getString(com.jaguar.gearbox.R.string.system_timer_completion_description)
             enableVibration(true)
             setSound(
                 RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
@@ -115,7 +137,10 @@ object TimerAlerts {
             .putExtra(EXTRA_SHORTCUT_ROUTE, Tools.ROUTE_TIMER_STOPWATCH)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val contentIntent = PendingIntent.getActivity(
-            context, 4101, openTimer, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            context,
+            4101,
+            openTimer,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
@@ -127,7 +152,9 @@ object TimerAlerts {
             .setAutoCancel(true)
             .build()
         // A permission may be revoked after the check. Do not crash the broadcast receiver.
-        runCatching { NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification) }
+        runCatching {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        }
     }
 }
 
@@ -138,10 +165,15 @@ class TimerAlarmReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 runCatching {
-                    ClockRepository.refresh(context, intent.getLongExtra(TimerAlerts.EXTRA_GENERATION, -1))
+                    ClockRepository.refresh(
+                        context,
+                        intent.getLongExtra(TimerAlerts.EXTRA_GENERATION, -1)
+                    )
                     TimerWidget().updateAll(context)
                 }
-            } finally { pending.finish() }
+            } finally {
+                pending.finish()
+            }
         }
     }
 }
@@ -153,7 +185,8 @@ class TimerRestoreReceiver : BroadcastReceiver() {
                 Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
                 Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
                 AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
-            )) return
+            )
+        ) return
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
@@ -161,7 +194,9 @@ class TimerRestoreReceiver : BroadcastReceiver() {
                     ClockRepository.restoreAlarm(context)
                     TimerWidget().updateAll(context)
                 }
-            } finally { pending.finish() }
+            } finally {
+                pending.finish()
+            }
         }
     }
 }

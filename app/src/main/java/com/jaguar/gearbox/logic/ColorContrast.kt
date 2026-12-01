@@ -4,7 +4,9 @@ import kotlin.math.pow
 
 /** Opaque 8-bit sRGB, not arbitrary display RGB or a composited translucent color. */
 data class RgbColor(val red: Int, val green: Int, val blue: Int) {
-    init { require(red in 0..255 && green in 0..255 && blue in 0..255) }
+    init {
+        require(red in 0..255 && green in 0..255 && blue in 0..255)
+    }
 }
 
 /**
@@ -12,7 +14,8 @@ data class RgbColor(val red: Int, val green: Int, val blue: Int) {
  * Source: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
  * The earlier 0.03928 breakpoint was corrected in May 2021.
  */
-fun relativeLuminance(red: Int, green: Int, blue: Int): Double = relativeLuminance(RgbColor(red, green, blue))
+fun relativeLuminance(red: Int, green: Int, blue: Int): Double =
+    relativeLuminance(RgbColor(red, green, blue))
 
 fun relativeLuminance(color: RgbColor): Double {
     fun linear(channel: Int): Double {

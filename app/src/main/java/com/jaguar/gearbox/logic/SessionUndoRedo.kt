@@ -12,9 +12,16 @@ class SessionUndoRedo<T> private constructor(
     private val future: List<Entry<T>>,
 ) {
     constructor(estimateBytes: (T) -> Long, maxSteps: Int = 20, maxBytes: Long = 64L * 1024) :
-        this(estimateBytes, maxSteps.coerceIn(0, 20), maxBytes.coerceIn(0, 64L * 1024), emptyList(), emptyList())
+            this(
+                estimateBytes,
+                maxSteps.coerceIn(0, 20),
+                maxBytes.coerceIn(0, 64L * 1024),
+                emptyList(),
+                emptyList()
+            )
 
     private data class Entry<T>(val value: T, val bytes: Long)
+
     val canUndo: Boolean get() = past.isNotEmpty()
     val canRedo: Boolean get() = future.isNotEmpty()
     val undoCount: Int get() = past.size
@@ -62,7 +69,8 @@ class SessionUndoRedo<T> private constructor(
     // Keep the most recent reversal; evict the oldest distant state first.
     private fun trim(older: MutableList<Entry<T>>, newer: MutableList<Entry<T>>) {
         while (older.size + newer.size > maxSteps ||
-            older.sumOf { it.bytes } + newer.sumOf { it.bytes } > maxBytes) {
+            older.sumOf { it.bytes } + newer.sumOf { it.bytes } > maxBytes
+        ) {
             if (older.isNotEmpty()) older.removeAt(0) else newer.removeAt(0)
         }
     }

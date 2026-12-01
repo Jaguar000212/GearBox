@@ -7,7 +7,8 @@ import com.jaguar.gearbox.logic.nextCounterValue
 
 /** One atomic read/modify/write path shared by the screen and every widget instance. */
 class CounterStore(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("gearbox_prefs", Context.MODE_PRIVATE)
+    private val prefs =
+        context.applicationContext.getSharedPreferences("gearbox_prefs", Context.MODE_PRIVATE)
     val count: Int get() = prefs.getInt(KEY_COUNT, 0)
     val limitReached: Boolean get() = prefs.getBoolean(KEY_LIMIT, false)
 

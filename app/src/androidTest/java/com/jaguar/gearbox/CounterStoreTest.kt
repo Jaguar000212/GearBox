@@ -6,7 +6,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class CounterStoreTest {
-    @Test fun screenAndWidgetStoresShareAtomicCount() {
+    @Test
+    fun screenAndWidgetStoresShareAtomicCount() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val first = CounterStore(context)
         val second = CounterStore(context)

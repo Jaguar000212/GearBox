@@ -3,23 +3,28 @@ package com.jaguar.gearbox
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
-import java.io.File
-import org.junit.After
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
-import com.jaguar.gearbox.data.*
+import com.jaguar.gearbox.data.FavoritesStore
+import com.jaguar.gearbox.data.RecentToolsStore
+import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.ui.screens.HomeScreen
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
 import java.util.UUID
 
 class HomeFavoriteUndoTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
     private val base = InstrumentationRegistry.getInstrumentation().targetContext
     private val prefix = "home_undo_${UUID.randomUUID()}_"
@@ -34,12 +39,15 @@ class HomeFavoriteUndoTest {
             return base.getSharedPreferences(isolatedName, mode)
         }
     }
-    @After fun cleanup() {
+
+    @After
+    fun cleanup() {
         directory.deleteRecursively()
         preferenceNames.forEach { base.deleteSharedPreferences(it) }
     }
 
-    @Test fun undoRestoresOriginalPositionAndReAddCancelsStaleUndo() {
+    @Test
+    fun undoRestoresOriginalPositionAndReAddCancelsStaleUndo() {
         val prefs = context.getSharedPreferences("favorites", Context.MODE_PRIVATE)
         val recents = RecentToolsStore(context)
         val favorites = FavoritesStore(prefs)
@@ -52,14 +60,20 @@ class HomeFavoriteUndoTest {
                     MaterialTheme { HomeScreen(listOf(tool), favorites, recents, {}) }
                 }
             }
-            compose.onNodeWithContentDescription("Remove Average Calculator from favorites").performClick()
+            compose.onNodeWithContentDescription("Remove Average Calculator from favorites")
+                .performClick()
             compose.onNodeWithText("Undo").performClick()
             compose.runOnIdle { assertEquals(original, favorites.favorites.toList()) }
-            compose.onNodeWithContentDescription("Remove Average Calculator from favorites").performClick()
-            compose.onNodeWithContentDescription("Add Average Calculator to favorites").performClick()
+            compose.onNodeWithContentDescription("Remove Average Calculator from favorites")
+                .performClick()
+            compose.onNodeWithContentDescription("Add Average Calculator to favorites")
+                .performClick()
             compose.onNodeWithText("Undo").assertDoesNotExist()
             compose.runOnIdle {
-                assertEquals(listOf(Tools.ROUTE_BMI, Tools.ROUTE_RATIOS, Tools.ROUTE_AVERAGE), favorites.favorites.toList())
+                assertEquals(
+                    listOf(Tools.ROUTE_BMI, Tools.ROUTE_RATIOS, Tools.ROUTE_AVERAGE),
+                    favorites.favorites.toList()
+                )
             }
         } finally {
             prefs.edit().clear().commit()

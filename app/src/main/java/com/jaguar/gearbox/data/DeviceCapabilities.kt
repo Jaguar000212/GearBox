@@ -1,10 +1,10 @@
 package com.jaguar.gearbox.data
 
 import android.content.Context
-import com.jaguar.gearbox.R
 import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorManager
+import com.jaguar.gearbox.R
 
 /** Availability only: this does not request permissions, activate sensors, or open a camera. */
 data class DeviceCapabilities(val orientationSensor: Boolean?, val cameraFlash: Boolean?) {
@@ -14,11 +14,13 @@ data class DeviceCapabilities(val orientationSensor: Boolean?, val cameraFlash: 
             false -> "Required orientation sensor unavailable on this device"
             null -> "Requires an orientation sensor; availability could not be checked"
         }
+
         Tools.ROUTE_FLASHLIGHT -> when (cameraFlash) {
             true -> "Uses camera flash; it may be unavailable while another app uses the camera"
             false -> "Camera flash unavailable on this device"
             null -> "Requires camera flash; availability could not be checked"
         }
+
         Tools.ROUTE_SCREEN_RULER -> "Estimated scale; check against a physical ruler"
         else -> null
     }
@@ -29,11 +31,13 @@ data class DeviceCapabilities(val orientationSensor: Boolean?, val cameraFlash: 
             false -> context.getString(R.string.catalog_capability_2)
             null -> context.getString(R.string.catalog_capability_3)
         }
+
         Tools.ROUTE_FLASHLIGHT -> when (cameraFlash) {
             true -> context.getString(R.string.catalog_capability_4)
             false -> context.getString(R.string.catalog_capability_5)
             null -> context.getString(R.string.catalog_capability_6)
         }
+
         Tools.ROUTE_SCREEN_RULER -> context.getString(R.string.catalog_capability_7)
         else -> null
     }

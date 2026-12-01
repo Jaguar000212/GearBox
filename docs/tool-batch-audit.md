@@ -12,37 +12,37 @@ intentionally not recorded here because it changes independently of this audit.
 Paths below are under `app/src/main/java/com/jaguar/gearbox` unless stated otherwise.
 Tests are authored source evidence, not an assertion that they were executed.
 
-| Tool or extension | Source and test evidence | Important limitation |
-|---|---|---|
-| Focus Timer | `focus/FocusState`, repository/alerts; Focus state/storage tests | Device notification and lifecycle checks required |
-| Color Blend | `logic/ColorBlend`; logic/snapshot/screen tests | Encoded-sRGB, not perceptual mixing |
-| Bill Splitter and shared expenses | `logic/BillSplitter`, `SharedBill`; calculation/snapshot/hydration/screen tests | Bounded minor-unit arithmetic; settlement suggestions do not send payments |
-| Business-day Planner | `logic/BusinessDates`; logic/snapshot/screen tests | Explicit weekend mask and excluded dates, no holiday service |
-| Scientific Calculator | `logic/ScientificCalculator`; engine/snapshot/screen tests | Bounded supported expressions, not symbolic algebra |
-| Text Diff | `logic/TextDiff`; engine/snapshot/screen tests | Exact or ASCII-whitespace-ignore; 16,000 characters and 200 lines per input |
-| Time Zone Converter | `logic/TimeZoneConversion`; DST/snapshot/screen tests | Device timezone database; explicit gap rejection and overlap choice |
-| Decision Matrix | `logic/DecisionMatrix`; engine/snapshot/screen tests | 2–6 options, 1–6 criteria; transparent weighted scores, not objective advice |
-| Aspect Ratio / Image Size | `logic/AspectSizing`; engine/snapshot/screen tests | Calculates dimensions; does not edit files |
-| Deadline / Milestone Planner | `logic/DeadlinePlanner`; engine/snapshot/screen tests | Backward scheduling, not calendar creation |
-| JSON Code Formatter | `logic/JsonFormatter`; engine/snapshot/screen tests | Strict bounded grammar; not schema validation |
-| XML mode | `logic/XmlFormatter`; Android parser fixtures | XML 1.0, attribute layout only; conservative declaration preflight also rejects inert matching text |
-| HTML mode | `logic/HtmlFormatter`; engine/schema tests | Full-document normalization repairs/wraps input; not sanitization or rendering |
-| CSS mode | `logic/CssFormatter`; scanner/schema tests | Top-level line separation only; not validation or minification |
-| Image Studio crop/resize/export | `images/ImageStudio`, policy; bitmap/policy/screen tests | PNG/JPEG/lossy WebP; working/output cap 2048 edge and 4 million pixels |
-| Image markup and regional effects | `images/ImageStudioEdits`, policy; pixel/arrow tests | Rectangle, arrow, solid cover, blur, mosaic; blur is not secure redaction |
-| Image text | Annotation validation/drawing; text policy/pixel tests | Bounded single-line text, clipping and device-font limits; flattened pixels |
-| Collage and adjustments | Image composition policy/renderer; pixel/logic tests | 2–4 sources, contain/cover; basic brightness/contrast/saturation, not AI correction |
-| Light Meter | Light controller, lifecycle and UI tests | Hardware lux estimate, not calibrated |
-| Sound-level Meter | Audio source/controller; math/controller tests | Relative dBFS, not calibrated sound-pressure level |
-| Pitch Tuner | Pitch detection/controller; endpoint/lifecycle tests | Sustained single-tone estimate, bounded frequency range |
-| Battery Information | Battery model and lifecycle tests | Android-reported values, unavailable fields remain unknown |
-| Sensor Checker | Fixed inventory/controller/UI tests | Selected foreground sensors, not hardware certification |
-| Magnifier | Camera helper/screen; export tests | Bounded preview freeze/export; asynchronous control generations reject stale completions |
-| Barcode / QR Scanner | Bounded decoder/luminance/URL policy tests | Supported formats only; explicit copy/share/reviewed HTTP(S) open |
-| Barometer | Pressure/reference controller and lifecycle tests | Standard-atmosphere altitude estimate, not measured elevation |
-| Proximity Checker | Classification/controller and lifecycle tests | Frequently binary hardware, not precise distance |
-| Angle Finder | `logic/AngleFinder`, orientation remap and isolated UI tests | Extension of Bubble Level; session-only relative zero |
-| Weighted Picker | Integer-ticket logic/snapshot/isolated UI tests | Extension of Team Picker; bounded positive weights, no reroll on restore |
+| Tool or extension                 | Source and test evidence                                                        | Important limitation                                                                                |
+|-----------------------------------|---------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
+| Focus Timer                       | `focus/FocusState`, repository/alerts; Focus state/storage tests                | Device notification and lifecycle checks required                                                   |
+| Color Blend                       | `logic/ColorBlend`; logic/snapshot/screen tests                                 | Encoded-sRGB, not perceptual mixing                                                                 |
+| Bill Splitter and shared expenses | `logic/BillSplitter`, `SharedBill`; calculation/snapshot/hydration/screen tests | Bounded minor-unit arithmetic; settlement suggestions do not send payments                          |
+| Business-day Planner              | `logic/BusinessDates`; logic/snapshot/screen tests                              | Explicit weekend mask and excluded dates, no holiday service                                        |
+| Scientific Calculator             | `logic/ScientificCalculator`; engine/snapshot/screen tests                      | Bounded supported expressions, not symbolic algebra                                                 |
+| Text Diff                         | `logic/TextDiff`; engine/snapshot/screen tests                                  | Exact or ASCII-whitespace-ignore; 16,000 characters and 200 lines per input                         |
+| Time Zone Converter               | `logic/TimeZoneConversion`; DST/snapshot/screen tests                           | Device timezone database; explicit gap rejection and overlap choice                                 |
+| Decision Matrix                   | `logic/DecisionMatrix`; engine/snapshot/screen tests                            | 2–6 options, 1–6 criteria; transparent weighted scores, not objective advice                        |
+| Aspect Ratio / Image Size         | `logic/AspectSizing`; engine/snapshot/screen tests                              | Calculates dimensions; does not edit files                                                          |
+| Deadline / Milestone Planner      | `logic/DeadlinePlanner`; engine/snapshot/screen tests                           | Backward scheduling, not calendar creation                                                          |
+| JSON Code Formatter               | `logic/JsonFormatter`; engine/snapshot/screen tests                             | Strict bounded grammar; not schema validation                                                       |
+| XML mode                          | `logic/XmlFormatter`; Android parser fixtures                                   | XML 1.0, attribute layout only; conservative declaration preflight also rejects inert matching text |
+| HTML mode                         | `logic/HtmlFormatter`; engine/schema tests                                      | Full-document normalization repairs/wraps input; not sanitization or rendering                      |
+| CSS mode                          | `logic/CssFormatter`; scanner/schema tests                                      | Top-level line separation only; not validation or minification                                      |
+| Image Studio crop/resize/export   | `images/ImageStudio`, policy; bitmap/policy/screen tests                        | PNG/JPEG/lossy WebP; working/output cap 2048 edge and 4 million pixels                              |
+| Image markup and regional effects | `images/ImageStudioEdits`, policy; pixel/arrow tests                            | Rectangle, arrow, solid cover, blur, mosaic; blur is not secure redaction                           |
+| Image text                        | Annotation validation/drawing; text policy/pixel tests                          | Bounded single-line text, clipping and device-font limits; flattened pixels                         |
+| Collage and adjustments           | Image composition policy/renderer; pixel/logic tests                            | 2–4 sources, contain/cover; basic brightness/contrast/saturation, not AI correction                 |
+| Light Meter                       | Light controller, lifecycle and UI tests                                        | Hardware lux estimate, not calibrated                                                               |
+| Sound-level Meter                 | Audio source/controller; math/controller tests                                  | Relative dBFS, not calibrated sound-pressure level                                                  |
+| Pitch Tuner                       | Pitch detection/controller; endpoint/lifecycle tests                            | Sustained single-tone estimate, bounded frequency range                                             |
+| Battery Information               | Battery model and lifecycle tests                                               | Android-reported values, unavailable fields remain unknown                                          |
+| Sensor Checker                    | Fixed inventory/controller/UI tests                                             | Selected foreground sensors, not hardware certification                                             |
+| Magnifier                         | Camera helper/screen; export tests                                              | Bounded preview freeze/export; asynchronous control generations reject stale completions            |
+| Barcode / QR Scanner              | Bounded decoder/luminance/URL policy tests                                      | Supported formats only; explicit copy/share/reviewed HTTP(S) open                                   |
+| Barometer                         | Pressure/reference controller and lifecycle tests                               | Standard-atmosphere altitude estimate, not measured elevation                                       |
+| Proximity Checker                 | Classification/controller and lifecycle tests                                   | Frequently binary hardware, not precise distance                                                    |
+| Angle Finder                      | `logic/AngleFinder`, orientation remap and isolated UI tests                    | Extension of Bubble Level; session-only relative zero                                               |
+| Weighted Picker                   | Integer-ticket logic/snapshot/isolated UI tests                                 | Extension of Team Picker; bounded positive weights, no reroll on restore                            |
 
 There are nine added hardware tools when Light Meter is included. Angle Finder,
 Weighted Picker and the formatter/image operations extend existing catalog entries.

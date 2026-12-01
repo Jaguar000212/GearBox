@@ -28,7 +28,12 @@ import com.jaguar.gearbox.R
 @Composable
 fun ToolReferenceFooter(@StringRes vararg paragraphs: Int) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         HorizontalDivider()
         TextButton(onClick = { expanded = !expanded }) {
             Icon(Icons.Filled.Info, contentDescription = null)
@@ -37,8 +42,10 @@ fun ToolReferenceFooter(@StringRes vararg paragraphs: Int) {
         }
         if (expanded) {
             paragraphs.forEach { paragraph ->
-                Text(stringResource(paragraph), style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(paragraph), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

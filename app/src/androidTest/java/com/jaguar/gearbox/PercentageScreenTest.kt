@@ -1,19 +1,31 @@
 package com.jaguar.gearbox
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.*
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import com.jaguar.gearbox.ui.tools.PercentageCalculatorScreen
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 
 class PercentageScreenTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
     private val isolated = IsolatedToolTestContext()
-    @After fun cleanup() { isolated.cleanup() }
+    @After
+    fun cleanup() {
+        isolated.cleanup()
+    }
 
-    @Test fun resultIncludesContextAndActionsOnlyWhenValid() {
+    @Test
+    fun resultIncludesContextAndActionsOnlyWhenValid() {
         rule.setContent { isolated.Provide { MaterialTheme { PercentageCalculatorScreen {} } } }
         rule.onNodeWithText("Copy").assertDoesNotExist()
         rule.onNodeWithText("Percentage", substring = false).performTextInput("15")
@@ -23,7 +35,8 @@ class PercentageScreenTest {
         rule.onNodeWithText("Share").assertExists()
     }
 
-    @Test fun zeroTotalErrorWaitsForBlur() {
+    @Test
+    fun zeroTotalErrorWaitsForBlur() {
         rule.setContent { isolated.Provide { MaterialTheme { PercentageCalculatorScreen {} } } }
         rule.onNodeWithText("Calculation: Percentage of a value").performClick()
         rule.onNodeWithText("What percentage?").performClick()
@@ -33,7 +46,9 @@ class PercentageScreenTest {
         rule.onNodeWithText("Total must not be zero.").assertExists()
         rule.onNodeWithText("Copy").assertDoesNotExist()
     }
-    @Test fun clearInvalidInputsPreservesSelectedModeAndCanCalculateAgain() {
+
+    @Test
+    fun clearInvalidInputsPreservesSelectedModeAndCanCalculateAgain() {
         rule.setContent { isolated.Provide { MaterialTheme { PercentageCalculatorScreen {} } } }
         rule.onNodeWithText("Clear").assertIsNotEnabled()
         rule.onNodeWithText("Calculation: Percentage of a value").performClick()

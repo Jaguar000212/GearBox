@@ -4,6 +4,7 @@ This change only adjusts presentation. ClockRepository, countdown transitions,
 alarm scheduling, restoration, widget updates and persistence remain unchanged.
 
 Before merging, check the debug build on a device:
+
 - Stopwatch: Ready → Running → Paused → Resume, several laps, reset. Confirm
   split durations and total elapsed values; test backgrounding and reopening.
 - Timer: manual input and 1/5/10-minute presets, invalid/zero duration, start,

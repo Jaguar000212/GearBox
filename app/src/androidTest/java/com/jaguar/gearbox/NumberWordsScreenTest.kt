@@ -11,8 +11,10 @@ import org.junit.Rule
 import org.junit.Test
 
 class NumberWordsScreenTest {
-    @get:Rule val rule = createComposeRule()
-    @Test fun supportsSignAndSharedActions() {
+    @get:Rule
+    val rule = createComposeRule()
+    @Test
+    fun supportsSignAndSharedActions() {
         rule.setContent { MaterialTheme { NumberToWordsScreen {} } }
         rule.onNodeWithText("Whole number").performTextInput("12")
         rule.onNodeWithText("Twelve").assertExists()
@@ -22,7 +24,9 @@ class NumberWordsScreenTest {
         rule.onNodeWithText("Clear", substring = true).performClick()
         rule.onNodeWithText("Share").assertDoesNotExist()
     }
-    @Test fun signToggleNormalizesWhitespaceAndPreservesExplicitSigns() {
+
+    @Test
+    fun signToggleNormalizesWhitespaceAndPreservesExplicitSigns() {
         rule.setContent { MaterialTheme { NumberToWordsScreen {} } }
         listOf(" 12 ", " +12 ").forEach { input ->
             rule.onNodeWithText("Whole number").performTextReplacement(input)

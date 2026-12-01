@@ -1,8 +1,5 @@
 package com.jaguar.gearbox.ui.tools
 
-import com.jaguar.gearbox.R
-
-import com.jaguar.gearbox.ui.components.ToolFocusView
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,8 +14,6 @@ import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
-import com.jaguar.gearbox.ui.components.ToolActions
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -27,31 +22,32 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.runtime.rememberCoroutineScope
-import com.jaguar.gearbox.data.ScoreSnapshots
-import com.jaguar.gearbox.data.ToolMemoryStore
-import com.jaguar.gearbox.ui.components.ToolHistoryBinding
-import com.jaguar.gearbox.ui.components.rememberToolHistory
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.ScorePlayer
+import com.jaguar.gearbox.data.ScoreSnapshots
 import com.jaguar.gearbox.data.ScoreboardStore
+import com.jaguar.gearbox.data.ToolMemoryStore
 import com.jaguar.gearbox.data.Tools
+import com.jaguar.gearbox.ui.components.ToolActions
+import com.jaguar.gearbox.ui.components.ToolFocusView
+import com.jaguar.gearbox.ui.components.ToolHistoryBinding
 import com.jaguar.gearbox.ui.components.ToolScaffold
+import com.jaguar.gearbox.ui.components.rememberToolHistory
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun ScoreboardScreen(onNavigateBack: () -> Unit) {
@@ -70,13 +66,18 @@ fun ScoreboardScreen(onNavigateBack: () -> Unit) {
     val memory = remember { ToolMemoryStore(context) }
     val snapshotScope = rememberCoroutineScope()
     val snapshot = ScoreSnapshots.scoreboard(players.toList())
-    val snapshotSummary = players.mapIndexed { i, p -> "${i + 1}. ${p.name}: ${p.score}" }.joinToString("\n")
-    val restoreBinding = rememberToolHistory(Tools.ROUTE_SCOREBOARD, snapshot.orEmpty(), null,
+    val snapshotSummary =
+        players.mapIndexed { i, p -> "${i + 1}. ${p.name}: ${p.score}" }.joinToString("\n")
+    val restoreBinding = rememberToolHistory(
+        Tools.ROUTE_SCOREBOARD, snapshot.orEmpty(), null,
         onRestore = { values ->
-            if (store.isReadOnly || ScoreSnapshots.readScoreboard(values) == null) historyNotice = context.getString(R.string.game_this_snapshot_cannot_be_restored_safely)
+            if (store.isReadOnly || ScoreSnapshots.readScoreboard(values) == null) historyNotice =
+                context.getString(R.string.game_this_snapshot_cannot_be_restored_safely)
             else pendingRestore = values.toMap()
-        }, restoreLastResult = false)
-    val history = ToolHistoryBinding(Tools.ROUTE_SCOREBOARD, restoreBinding.restore, snapshot.orEmpty(),
+        }, restoreLastResult = false
+    )
+    val history = ToolHistoryBinding(
+        Tools.ROUTE_SCOREBOARD, restoreBinding.restore, snapshot.orEmpty(),
         snapshotSummary.takeIf { snapshot != null && players.isNotEmpty() })
 
     ToolScaffold(
@@ -86,22 +87,38 @@ fun ScoreboardScreen(onNavigateBack: () -> Unit) {
         history = history,
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(enabled = snapshot != null && players.isNotEmpty() && !savingSnapshot, onClick = {
-                val captured = snapshot ?: return@TextButton
-                val output = snapshotSummary
-                // Capture before dispatch: a later clear/delete invalidates this pending write.
-                val generation = memory.historyGeneration(Tools.ROUTE_SCOREBOARD)
-                savingSnapshot = true
-                snapshotScope.launch {
-                    historyNotice = withContext(Dispatchers.IO) {
-                        if (!memory.settings().historyEnabled) context.getString(R.string.game_enable_history_in_settings_tool_memory_to_save_snapshots)
-                        else if (memory.record(Tools.ROUTE_SCOREBOARD, captured, output, expectedGeneration = generation)) context.getString(R.string.game_snapshot_saved)
-                        else context.getString(R.string.game_snapshot_could_not_be_saved_the_data_may_exceed_the_histor)
+            TextButton(
+                enabled = snapshot != null && players.isNotEmpty() && !savingSnapshot,
+                onClick = {
+                    val captured = snapshot ?: return@TextButton
+                    val output = snapshotSummary
+                    // Capture before dispatch: a later clear/delete invalidates this pending write.
+                    val generation = memory.historyGeneration(Tools.ROUTE_SCOREBOARD)
+                    savingSnapshot = true
+                    snapshotScope.launch {
+                        historyNotice = withContext(Dispatchers.IO) {
+                            if (!memory.settings().historyEnabled) context.getString(R.string.game_enable_history_in_settings_tool_memory_to_save_snapshots)
+                            else if (memory.record(
+                                    Tools.ROUTE_SCOREBOARD,
+                                    captured,
+                                    output,
+                                    expectedGeneration = generation
+                                )
+                            ) context.getString(R.string.game_snapshot_saved)
+                            else context.getString(R.string.game_snapshot_could_not_be_saved_the_data_may_exceed_the_histor)
+                        }
+                        savingSnapshot = false
                     }
-                    savingSnapshot = false
-                }
-            }) { Text(if (savingSnapshot) context.getString(R.string.game_saving) else context.getString(R.string.game_save_snapshot)) }
-            TextButton(onClick = { focusView = true }) { Text(context.getString(R.string.game_focus_view)) }
+                }) {
+                Text(
+                    if (savingSnapshot) context.getString(R.string.game_saving) else context.getString(
+                        R.string.game_save_snapshot
+                    )
+                )
+            }
+            TextButton(onClick = {
+                focusView = true
+            }) { Text(context.getString(R.string.game_focus_view)) }
         }
         historyNotice?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         Row(
@@ -126,7 +143,10 @@ fun ScoreboardScreen(onNavigateBack: () -> Unit) {
                     }
                 },
             ) {
-                Icon(Icons.Filled.PersonAdd, contentDescription = context.getString(R.string.game_add_player))
+                Icon(
+                    Icons.Filled.PersonAdd,
+                    contentDescription = context.getString(R.string.game_add_player)
+                )
             }
         }
 
@@ -163,17 +183,45 @@ fun ScoreboardScreen(onNavigateBack: () -> Unit) {
                         )
                     }
                     IconButton(enabled = !store.isReadOnly, onClick = {
-                        limitMessage = if (store.adjustScore(index, -1)) null else context.getString(R.string.game_score_limit_reached)
+                        limitMessage = if (store.adjustScore(
+                                index,
+                                -1
+                            )
+                        ) null else context.getString(R.string.game_score_limit_reached)
                     }) {
-                        Icon(Icons.Filled.Remove, contentDescription = context.getString(R.string.game_decrease_score_for_1_s, player.name))
+                        Icon(
+                            Icons.Filled.Remove,
+                            contentDescription = context.getString(
+                                R.string.game_decrease_score_for_1_s,
+                                player.name
+                            )
+                        )
                     }
                     IconButton(enabled = !store.isReadOnly, onClick = {
-                        limitMessage = if (store.adjustScore(index, 1)) null else context.getString(R.string.game_score_limit_reached)
+                        limitMessage = if (store.adjustScore(
+                                index,
+                                1
+                            )
+                        ) null else context.getString(R.string.game_score_limit_reached)
                     }) {
-                        Icon(Icons.Filled.Add, contentDescription = context.getString(R.string.game_increase_score_for_1_s, player.name))
+                        Icon(
+                            Icons.Filled.Add,
+                            contentDescription = context.getString(
+                                R.string.game_increase_score_for_1_s,
+                                player.name
+                            )
+                        )
                     }
-                    IconButton(enabled = !store.isReadOnly, onClick = { pendingRemoval = index; pendingAction = "Remove player" }) {
-                        Icon(Icons.Filled.Delete, contentDescription = context.getString(R.string.game_remove_1_s, player.name))
+                    IconButton(
+                        enabled = !store.isReadOnly,
+                        onClick = { pendingRemoval = index; pendingAction = "Remove player" }) {
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = context.getString(
+                                R.string.game_remove_1_s,
+                                player.name
+                            )
+                        )
                     }
                 }
             }
@@ -181,10 +229,16 @@ fun ScoreboardScreen(onNavigateBack: () -> Unit) {
 
         limitMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (players.isNotEmpty()) {
-            val summary = players.mapIndexed { i, p -> "${i + 1}. ${p.name}: ${p.score}" }.joinToString("\n")
+            val summary =
+                players.mapIndexed { i, p -> "${i + 1}. ${p.name}: ${p.score}" }.joinToString("\n")
             Spacer(Modifier.height(12.dp))
             ToolActions(
-                onCopy = { context.copyToClipboard(context.getString(R.string.game_score_summary), summary) },
+                onCopy = {
+                    context.copyToClipboard(
+                        context.getString(R.string.game_score_summary),
+                        summary
+                    )
+                },
                 onShare = {
                     context.shareText(summary)
                 },
@@ -216,35 +270,68 @@ fun ScoreboardScreen(onNavigateBack: () -> Unit) {
     pendingAction?.let { action ->
         AlertDialog(
             onDismissRequest = { pendingAction = null; pendingRemoval = null },
-            title = { Text(context.getString(when (action) { "Remove player" -> R.string.game_remove_player_question; "Reset scores" -> R.string.game_reset_scores_question; else -> R.string.game_clear_all_question })) },
-            text = { Text(when (action) {
-                "Remove player" -> context.getString(R.string.game_remove_this_player_and_their_score)
-                "Reset scores" -> context.getString(R.string.game_set_every_score_to_zero_player_names_will_be_kept)
-                else -> if (store.hasRetainedLegacyData) context.getString(R.string.game_remove_every_current_player_and_score_older_recovery_data) else context.getString(R.string.game_remove_every_player_and_score)
-            }) },
-            confirmButton = { TextButton(onClick = {
-                when (action) {
-                    "Remove player" -> pendingRemoval?.let(store::removeAt)
-                    "Reset scores" -> store.resetScores()
-                    else -> store.clear()
-                }
-                pendingAction = null
-                pendingRemoval = null
-                limitMessage = null
-            }) { Text(context.getString(R.string.game_confirm)) } },
-            dismissButton = { TextButton(onClick = { pendingAction = null; pendingRemoval = null }) { Text(context.getString(R.string.game_cancel)) } },
+            title = {
+                Text(
+                    context.getString(
+                        when (action) {
+                            "Remove player" -> R.string.game_remove_player_question; "Reset scores" -> R.string.game_reset_scores_question; else -> R.string.game_clear_all_question
+                        }
+                    )
+                )
+            },
+            text = {
+                Text(
+                    when (action) {
+                        "Remove player" -> context.getString(R.string.game_remove_this_player_and_their_score)
+                        "Reset scores" -> context.getString(R.string.game_set_every_score_to_zero_player_names_will_be_kept)
+                        else -> if (store.hasRetainedLegacyData) context.getString(R.string.game_remove_every_current_player_and_score_older_recovery_data) else context.getString(
+                            R.string.game_remove_every_player_and_score
+                        )
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    when (action) {
+                        "Remove player" -> pendingRemoval?.let(store::removeAt)
+                        "Reset scores" -> store.resetScores()
+                        else -> store.clear()
+                    }
+                    pendingAction = null
+                    pendingRemoval = null
+                    limitMessage = null
+                }) { Text(context.getString(R.string.game_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    pendingAction = null; pendingRemoval = null
+                }) { Text(context.getString(R.string.game_cancel)) }
+            },
         )
     }
     pendingRestore?.let { values ->
-        AlertDialog(onDismissRequest = { pendingRestore = null }, title = { Text(context.getString(R.string.game_replace_current_scoreboard)) },
+        AlertDialog(
+            onDismissRequest = { pendingRestore = null },
+            title = { Text(context.getString(R.string.game_replace_current_scoreboard)) },
             text = { Text(context.getString(R.string.game_this_replaces_all_current_player_names_and_scores_with_the)) },
-            confirmButton = { TextButton(onClick = {
-                historyNotice = if (store.restoreSnapshot(values)) context.getString(R.string.game_scoreboard_restored) else context.getString(R.string.game_could_not_restore_current_scores_were_not_replaced)
-                pendingRestore = null
-            }) { Text(context.getString(R.string.game_replace_scoreboard)) } },
-            dismissButton = { TextButton(onClick = { pendingRestore = null }) { Text(context.getString(R.string.game_cancel)) } })
+            confirmButton = {
+                TextButton(onClick = {
+                    historyNotice =
+                        if (store.restoreSnapshot(values)) context.getString(R.string.game_scoreboard_restored) else context.getString(
+                            R.string.game_could_not_restore_current_scores_were_not_replaced
+                        )
+                    pendingRestore = null
+                }) { Text(context.getString(R.string.game_replace_scoreboard)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    pendingRestore = null
+                }) { Text(context.getString(R.string.game_cancel)) }
+            })
     }
-    if (focusView) ToolFocusView(context.getString(R.string.game_scoreboard), onExit = { focusView = false }) {
+    if (focusView) ToolFocusView(
+        context.getString(R.string.game_scoreboard),
+        onExit = { focusView = false }) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             players.forEach { player ->
                 Text(player.name, style = MaterialTheme.typography.titleLarge)

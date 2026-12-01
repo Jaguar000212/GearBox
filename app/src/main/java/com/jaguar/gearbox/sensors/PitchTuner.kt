@@ -1,9 +1,20 @@
 package com.jaguar.gearbox.sensors
 
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicLong
 
-data class PitchTunerState(val status: SoundMeterStatus = SoundMeterStatus.STOPPED, val estimate: PitchEstimate? = null)
+data class PitchTunerState(
+    val status: SoundMeterStatus = SoundMeterStatus.STOPPED,
+    val estimate: PitchEstimate? = null
+)
 
 /** Commands are main-thread only. One IO worker owns start/read/close; stop never releases under read. */
 class PitchTunerController(
@@ -15,7 +26,9 @@ class PitchTunerController(
     private var job: Job? = null
     fun start(foreground: Boolean, permitted: Boolean) {
         if (!foreground) return
-        if (!permitted) { stop(); onState(PitchTunerState(SoundMeterStatus.PERMISSION_REQUIRED)); return }
+        if (!permitted) {
+            stop(); onState(PitchTunerState(SoundMeterStatus.PERMISSION_REQUIRED)); return
+        }
         if (job?.isActive == true) return
         val generation = epoch.incrementAndGet()
         onState(PitchTunerState(SoundMeterStatus.STARTING))
@@ -23,7 +36,9 @@ class PitchTunerController(
             suspend fun publish(value: PitchTunerState) = withContext(Dispatchers.Main.immediate) {
                 if (epoch.get() == generation) onState(value)
             }
-            if (!soundCaptureMutex.tryLock()) { publish(PitchTunerState(SoundMeterStatus.BUSY)); return@launch }
+            if (!soundCaptureMutex.tryLock()) {
+                publish(PitchTunerState(SoundMeterStatus.BUSY)); return@launch
+            }
             val buffer = ShortArray(PITCH_WINDOW_SAMPLES)
             var source: SoundMeterSource? = null
             try {
@@ -35,26 +50,39 @@ class PitchTunerController(
                 while (isActive) {
                     val count = source.read(buffer, filled, buffer.size - filled)
                     check(count in 0..(buffer.size - filled))
-                    if (count == 0) { check(++empty < 250); delay(20); continue }
+                    if (count == 0) {
+                        check(++empty < 250); delay(20); continue
+                    }
                     empty = 0
                     filled += count
                     if (filled == buffer.size) {
-                        publish(PitchTunerState(SoundMeterStatus.READING, detectPitch(buffer) { ensureActive() }))
+                        publish(
+                            PitchTunerState(
+                                SoundMeterStatus.READING,
+                                detectPitch(buffer) { ensureActive() })
+                        )
                         buffer.fill(0)
                         filled = 0
                         delay(20)
                     }
                 }
-            } catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: SecurityException) { publish(PitchTunerState(SoundMeterStatus.PERMISSION_REQUIRED)) }
-            catch (_: Exception) { publish(PitchTunerState(SoundMeterStatus.ERROR)) }
-            finally {
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: SecurityException) {
+                publish(PitchTunerState(SoundMeterStatus.PERMISSION_REQUIRED))
+            } catch (_: Exception) {
+                publish(PitchTunerState(SoundMeterStatus.ERROR))
+            } finally {
                 buffer.fill(0)
-                try { source?.close() } catch (_: Exception) { /* Cleanup must always unlock. */ }
+                try {
+                    source?.close()
+                } catch (_: Exception) { /* Cleanup must always unlock. */
+                }
                 soundCaptureMutex.unlock()
             }
         }
     }
+
     fun stop() {
         epoch.incrementAndGet()
         job?.cancel()

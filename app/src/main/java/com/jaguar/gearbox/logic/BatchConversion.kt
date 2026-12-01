@@ -5,7 +5,14 @@ const val MAX_BATCH_CHARACTERS = 4096
 
 enum class BatchInputError { TOO_LONG, TOO_MANY_LINES }
 enum class BatchRowError { INVALID_NUMBER, OUT_OF_RANGE }
-data class BatchConversionRow(val line: Int, val input: String, val value: Double?, val result: Double?, val error: BatchRowError?)
+data class BatchConversionRow(
+    val line: Int,
+    val input: String,
+    val value: Double?,
+    val result: Double?,
+    val error: BatchRowError?
+)
+
 data class BatchConversion(val rows: List<BatchConversionRow>, val error: BatchInputError? = null)
 
 fun batchInputError(text: String): BatchInputError? {
@@ -18,15 +25,29 @@ fun batchInputError(text: String): BatchInputError? {
 /** One row per submitted line, including blanks; never omits, truncates or converts invalid input. */
 fun convertNumericBatch(text: String, convert: (Double) -> Double): BatchConversion {
     batchInputError(text)?.let { return BatchConversion(emptyList(), it) }
-    return BatchConversion(text.replace("\r\n", "\n").replace('\r', '\n').split('\n').mapIndexed { index, raw ->
-        val value = raw.trim().toDoubleOrNull()?.takeIf { it.isFinite() }
-        if (value == null) BatchConversionRow(index + 1, raw, null, null, BatchRowError.INVALID_NUMBER)
-        else {
-            val converted = convert(value).takeIf { it.isFinite() }
-            BatchConversionRow(index + 1, raw, value, converted, if (converted == null) BatchRowError.OUT_OF_RANGE else null)
-        }
-    })
+    return BatchConversion(
+        text.replace("\r\n", "\n").replace('\r', '\n').split('\n').mapIndexed { index, raw ->
+            val value = raw.trim().toDoubleOrNull()?.takeIf { it.isFinite() }
+            if (value == null) BatchConversionRow(
+                index + 1,
+                raw,
+                null,
+                null,
+                BatchRowError.INVALID_NUMBER
+            )
+            else {
+                val converted = convert(value).takeIf { it.isFinite() }
+                BatchConversionRow(
+                    index + 1,
+                    raw,
+                    value,
+                    converted,
+                    if (converted == null) BatchRowError.OUT_OF_RANGE else null
+                )
+            }
+        })
 }
 
 /** A finite round-trip editor value, not the potentially rounded display string. */
-fun reverseConversionInput(converted: Double): String? = converted.takeIf { it.isFinite() }?.toString()
+fun reverseConversionInput(converted: Double): String? =
+    converted.takeIf { it.isFinite() }?.toString()

@@ -1,7 +1,5 @@
 package com.jaguar.gearbox.ui.tools
 
-import androidx.compose.ui.res.stringResource
-import com.jaguar.gearbox.R
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,9 +19,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.ui.components.ResultCard
 import com.jaguar.gearbox.ui.components.ToolScaffold
@@ -65,23 +65,48 @@ fun NumberToRomanScreen(onNavigateBack: () -> Unit) {
 
         Spacer(Modifier.height(16.dp))
         if (roman != null) {
-            Text(stringResource(R.string.calc_roman_numeral), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.calc_roman_numeral),
+                style = MaterialTheme.typography.titleMedium
+            )
             Spacer(Modifier.height(8.dp))
             ResultCard(
                 text = roman,
                 textStyle = MaterialTheme.typography.headlineLarge,
                 textAlign = TextAlign.Center,
-                onCopy = { context.copyToClipboard(context.getString(R.string.calc_roman_numeral), roman) },
-                onShare = { context.shareText(context.getString(R.string.calc_1_s_2_s_3, parsed, roman)) },
+                onCopy = {
+                    context.copyToClipboard(
+                        context.getString(R.string.calc_roman_numeral),
+                        roman
+                    )
+                },
+                onShare = {
+                    context.shareText(
+                        context.getString(
+                            R.string.calc_1_s_2_s_3,
+                            parsed,
+                            roman
+                        )
+                    )
+                },
             )
-            Text(context.getString(R.string.calc_1_s_2_s_3, parsed, roman), style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(top = 8.dp))
+            Text(
+                context.getString(R.string.calc_1_s_2_s_3, parsed, roman),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 8.dp)
+            )
         } else if (input.isBlank()) {
-            Text(stringResource(R.string.calc_enter_a_whole_number_to_see_its_roman_numeral_for_examp),
-                style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.calc_enter_a_whole_number_to_see_its_roman_numeral_for_examp),
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
         Spacer(Modifier.height(12.dp))
-        OutlinedButton(onClick = { input = "" }, enabled = input.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onClick = { input = "" },
+            enabled = input.isNotEmpty(),
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Icon(Icons.Filled.Clear, contentDescription = null)
             Text(stringResource(R.string.calc_clear))
         }

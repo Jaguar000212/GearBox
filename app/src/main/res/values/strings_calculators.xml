@@ -335,6 +335,12 @@
     <string name="calc_interest_percentage_label">Interest Percentage:</string>
     <string name="calc_default_event">the date</string>
     <string name="calc_event_today">%1$s is today!</string>
-    <plurals name="calc_days_until"><item quantity="one">%1$d day until %2$s</item><item quantity="other">%1$d days until %2$s</item></plurals>
-    <plurals name="calc_days_since"><item quantity="one">%1$d day since %2$s</item><item quantity="other">%1$d days since %2$s</item></plurals>
+    <plurals name="calc_days_until">
+        <item quantity="one">%1$d day until %2$s</item>
+        <item quantity="other">%1$d days until %2$s</item>
+    </plurals>
+    <plurals name="calc_days_since">
+        <item quantity="one">%1$d day since %2$s</item>
+        <item quantity="other">%1$d days since %2$s</item>
+    </plurals>
 </resources>

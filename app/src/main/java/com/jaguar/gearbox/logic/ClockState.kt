@@ -28,6 +28,7 @@ fun advanceClockState(state: ClockState, now: Long, elapsed: Long, bootCount: In
     val gap = when {
         state.savedElapsed >= 0 && state.bootCount >= 0 && state.bootCount == bootCount ->
             (elapsed - state.savedElapsed).coerceAtLeast(0)
+
         state.savedAt > 0 -> (now - state.savedAt).coerceAtLeast(0)
         else -> 0
     }
@@ -64,7 +65,10 @@ fun claimTimerCompletion(state: ClockState, expectedGeneration: Long? = null): C
 fun toggleCountdown(state: ClockState, allowNewDuration: Boolean = true): ClockState {
     if (state.timerRunning) return state.copy(timerRunning = false)
     val remaining = state.timerRemainingMillis.takeIf { it > 0 }
-        ?: (if (allowNewDuration) timerDurationMillis(state.minutesInput, state.secondsInput) else null)
+        ?: (if (allowNewDuration) timerDurationMillis(
+            state.minutesInput,
+            state.secondsInput
+        ) else null)
         ?: return state
     return state.copy(
         timerRemainingMillis = remaining, timerRunning = true, timerFinished = false,
@@ -81,10 +85,10 @@ fun resetCountdown(state: ClockState): ClockState = state.copy(
 fun prepareTimerNotificationChange(previous: ClockState, next: ClockState): ClockState {
     val newTimer = next.timerRunning && previous.timerRemainingMillis == 0L
     val changed = previous.timerRunning != next.timerRunning ||
-        previous.timerRemainingMillis != next.timerRemainingMillis ||
-        previous.generation != next.generation ||
-        previous.ongoingNotificationEnabled != next.ongoingNotificationEnabled ||
-        previous.ongoingNotificationDismissed != next.ongoingNotificationDismissed
+            previous.timerRemainingMillis != next.timerRemainingMillis ||
+            previous.generation != next.generation ||
+            previous.ongoingNotificationEnabled != next.ongoingNotificationEnabled ||
+            previous.ongoingNotificationDismissed != next.ongoingNotificationDismissed
     return next.copy(
         ongoingNotificationDismissed = if (newTimer) false else next.ongoingNotificationDismissed,
         stopwatchNotificationDismissed = if (next.stopwatchRunning && previous.stopwatchElapsedMillis == 0L)
@@ -92,7 +96,8 @@ fun prepareTimerNotificationChange(previous: ClockState, next: ClockState): Cloc
         stopwatchNotificationRevision = if (previous.stopwatchRunning != next.stopwatchRunning ||
             previous.stopwatchElapsedMillis != next.stopwatchElapsedMillis ||
             previous.ongoingNotificationEnabled != next.ongoingNotificationEnabled ||
-            previous.stopwatchNotificationDismissed != next.stopwatchNotificationDismissed)
+            previous.stopwatchNotificationDismissed != next.stopwatchNotificationDismissed
+        )
             previous.stopwatchNotificationRevision + 1 else previous.stopwatchNotificationRevision,
         notificationRevision = if (changed) previous.notificationRevision + 1 else previous.notificationRevision,
     )
@@ -100,24 +105,43 @@ fun prepareTimerNotificationChange(previous: ClockState, next: ClockState): Cloc
 
 enum class TimerNotificationAction { PAUSE, RESUME, CANCEL, DISMISS }
 
-fun applyTimerNotificationAction(state: ClockState, revision: Long, action: TimerNotificationAction): ClockState {
+fun applyTimerNotificationAction(
+    state: ClockState,
+    revision: Long,
+    action: TimerNotificationAction
+): ClockState {
     if (revision != state.notificationRevision || !state.ongoingNotificationEnabled ||
-        state.ongoingNotificationDismissed || state.timerFinished || state.timerRemainingMillis <= 0) return state
+        state.ongoingNotificationDismissed || state.timerFinished || state.timerRemainingMillis <= 0
+    ) return state
     return when (action) {
         TimerNotificationAction.PAUSE -> if (state.timerRunning) state.copy(timerRunning = false) else state
-        TimerNotificationAction.RESUME -> if (!state.timerRunning) toggleCountdown(state, false) else state
+        TimerNotificationAction.RESUME -> if (!state.timerRunning) toggleCountdown(
+            state,
+            false
+        ) else state
+
         TimerNotificationAction.CANCEL -> resetCountdown(state)
         TimerNotificationAction.DISMISS -> state.copy(ongoingNotificationDismissed = true)
     }
 }
 
-fun applyStopwatchNotificationAction(state: ClockState, revision: Long, action: TimerNotificationAction): ClockState {
+fun applyStopwatchNotificationAction(
+    state: ClockState,
+    revision: Long,
+    action: TimerNotificationAction
+): ClockState {
     if (revision != state.stopwatchNotificationRevision || !state.ongoingNotificationEnabled ||
-        state.stopwatchNotificationDismissed || (!state.stopwatchRunning && state.stopwatchElapsedMillis <= 0)) return state
+        state.stopwatchNotificationDismissed || (!state.stopwatchRunning && state.stopwatchElapsedMillis <= 0)
+    ) return state
     return when (action) {
         TimerNotificationAction.PAUSE -> if (state.stopwatchRunning) state.copy(stopwatchRunning = false) else state
         TimerNotificationAction.RESUME -> if (!state.stopwatchRunning) state.copy(stopwatchRunning = true) else state
-        TimerNotificationAction.CANCEL -> state.copy(stopwatchRunning = false, stopwatchElapsedMillis = 0, laps = emptyList())
+        TimerNotificationAction.CANCEL -> state.copy(
+            stopwatchRunning = false,
+            stopwatchElapsedMillis = 0,
+            laps = emptyList()
+        )
+
         TimerNotificationAction.DISMISS -> state.copy(stopwatchNotificationDismissed = true)
     }
 }

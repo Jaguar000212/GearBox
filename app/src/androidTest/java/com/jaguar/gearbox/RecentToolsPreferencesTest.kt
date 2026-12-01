@@ -4,7 +4,9 @@ import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jaguar.gearbox.data.RecentToolsStore
 import org.junit.After
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.util.UUID
@@ -15,9 +17,13 @@ class RecentToolsPreferencesTest {
     private val directory = File(context.cacheDir, id)
     private val file = File(directory, "recent.json")
     private val legacy = context.getSharedPreferences(id, Context.MODE_PRIVATE)
-    @After fun cleanup() { directory.deleteRecursively(); context.deleteSharedPreferences(id) }
+    @After
+    fun cleanup() {
+        directory.deleteRecursively(); context.deleteSharedPreferences(id)
+    }
 
-    @Test fun defaultsAndMigrationPreserveRoutesAndOtherPreferences() {
+    @Test
+    fun defaultsAndMigrationPreserveRoutesAndOtherPreferences() {
         legacy.edit().putString("recent_routes", "tool/tip,tool/percentage,tool/tip")
             .putString("sentinel", "keep").commit()
         val store = RecentToolsStore.inFile(file, legacy)
@@ -28,7 +34,8 @@ class RecentToolsPreferencesTest {
         assertEquals("keep", legacy.getString("sentinel", null))
     }
 
-    @Test fun visibilityAndCollectionAreIndependentAndPersisted() {
+    @Test
+    fun visibilityAndCollectionAreIndependentAndPersisted() {
         val store = RecentToolsStore.inFile(file)
         assertTrue(store.setShowRecentTools(false))
         store.recordOpened("tool/tip")
@@ -46,7 +53,8 @@ class RecentToolsPreferencesTest {
         assertFalse(reopened.recordRecentTools)
     }
 
-    @Test fun boundedDeduplicatedAndInvalidRoutesRejected() {
+    @Test
+    fun boundedDeduplicatedAndInvalidRoutesRejected() {
         val store = RecentToolsStore.inFile(file)
         (1..8).forEach { store.recordOpened("tool/test$it") }
         assertEquals(5, store.recent.size)
@@ -57,7 +65,8 @@ class RecentToolsPreferencesTest {
         assertEquals(5, store.recent.size)
     }
 
-    @Test fun oldInstancesCannotReenableCollectionOrResurrectClearedRoutes() {
+    @Test
+    fun oldInstancesCannotReenableCollectionOrResurrectClearedRoutes() {
         val first = RecentToolsStore.inFile(file)
         val second = RecentToolsStore.inFile(file)
         first.recordOpened("tool/tip")
@@ -76,7 +85,8 @@ class RecentToolsPreferencesTest {
         assertTrue(persisted.recent.isEmpty())
     }
 
-    @Test fun mutationsRebaseOnPersistedPreferencesRatherThanCachedValues() {
+    @Test
+    fun mutationsRebaseOnPersistedPreferencesRatherThanCachedValues() {
         val store = RecentToolsStore.inFile(file)
         file.writeText("""{"version":1,"show":false,"record":false,"routes":[]}""")
         store.recordOpened("tool/tip")
@@ -85,7 +95,8 @@ class RecentToolsPreferencesTest {
         assertTrue(store.recent.isEmpty())
     }
 
-    @Test fun clearAndPauseFenceEventsCapturedBeforeTheAction() {
+    @Test
+    fun clearAndPauseFenceEventsCapturedBeforeTheAction() {
         val first = RecentToolsStore.inFile(file)
         val second = RecentToolsStore.inFile(file)
         val beforeEmptyClear = first.generation()
@@ -105,7 +116,8 @@ class RecentToolsPreferencesTest {
         assertTrue(first.recent.isEmpty())
     }
 
-    @Test fun migrationFailureRetainsLegacyKey() {
+    @Test
+    fun migrationFailureRetainsLegacyKey() {
         directory.mkdirs()
         val blocked = File(directory, "blocked").apply { writeText("keep") }
         legacy.edit().putString("recent_routes", "tool/tip").commit()

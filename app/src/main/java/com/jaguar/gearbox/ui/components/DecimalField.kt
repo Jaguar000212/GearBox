@@ -9,12 +9,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
-import com.jaguar.gearbox.R
-import com.jaguar.gearbox.logic.isInvalidNumericInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import com.jaguar.gearbox.R
+import com.jaguar.gearbox.logic.isInvalidNumericInput
 
 /**
  * The app's standard numeric input: a decimal-keyboard [OutlinedTextField] that only shows

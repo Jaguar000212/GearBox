@@ -1,8 +1,18 @@
 package com.jaguar.gearbox.sensors
 
-import kotlin.math.*
+import kotlin.math.abs
+import kotlin.math.log2
+import kotlin.math.round
+import kotlin.math.sqrt
+
 const val PITCH_WINDOW_SAMPLES = 4096
-data class PitchEstimate(val frequencyHz: Double, val noteNumber: Int, val cents: Double, val confidence: Double)
+
+data class PitchEstimate(
+    val frequencyHz: Double,
+    val noteNumber: Int,
+    val cents: Double,
+    val confidence: Double
+)
 
 /** Bounded single-tone periodicity estimate, not polyphonic transcription or calibrated measurement. */
 fun detectPitch(samples: ShortArray, checkActive: () -> Unit = {}): PitchEstimate? {
@@ -45,7 +55,10 @@ fun detectPitch(samples: ShortArray, checkActive: () -> Unit = {}): PitchEstimat
     val center = difference[lag]
     val right = difference[lag + 1]
     val denominator = left - 2 * center + right
-    val offset = if (abs(denominator) > 1e-12) (0.5 * (left - right) / denominator).coerceIn(-0.5, 0.5) else 0.0
+    val offset = if (abs(denominator) > 1e-12) (0.5 * (left - right) / denominator).coerceIn(
+        -0.5,
+        0.5
+    ) else 0.0
     val interpolated = 16000.0 / (lag + offset)
     // Allow 0.01 Hz for quantization/interpolation at the endpoints; clamp reported range.
     if (!interpolated.isFinite() || interpolated < 65.0 - 0.01 || interpolated > 1000.0 + 0.01) return null

@@ -3,22 +3,38 @@ package com.jaguar.gearbox
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
-import java.io.File
-import java.util.UUID
-import androidx.compose.ui.platform.LocalContext
-import com.jaguar.gearbox.data.FavoritesStore
-import org.junit.After
 import androidx.activity.ComponentActivity
-import androidx.compose.runtime.*
-import androidx.compose.ui.test.*
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.espresso.Espresso.pressBack
+import com.jaguar.gearbox.data.FavoritesStore
 import com.jaguar.gearbox.ui.theme.ThemeMode
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
+import java.util.UUID
 
 class ToolSwitchDraftTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val prefix = "switch_drafts_${UUID.randomUUID()}_"
     private val directory get() = File(compose.activity.cacheDir, prefix)
@@ -32,7 +48,9 @@ class ToolSwitchDraftTest {
             return compose.activity.getSharedPreferences(isolatedName, mode)
         }
     }
-    @After fun cleanup() {
+
+    @After
+    fun cleanup() {
         directory.deleteRecursively()
         preferenceNames.forEach { compose.activity.deleteSharedPreferences(it) }
     }
@@ -41,17 +59,22 @@ class ToolSwitchDraftTest {
         compose.onNodeWithContentDescription("More tool actions").performClick()
         compose.onNodeWithText("Switch tool").performClick()
         compose.onNodeWithText("Find a tool").performTextInput(name)
-        compose.onNode(hasText(name) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        compose.onNode(hasText(name) and hasClickAction() and hasAnyAncestor(isDialog()))
+            .performClick()
     }
 
-    @Test fun multipleSwitchesRestoreEachDraftAndBackLeavesTool() {
+    @Test
+    fun multipleSwitchesRestoreEachDraftAndBackLeavesTool() {
         val isolated = isolatedContext()
-        val favorites = FavoritesStore(isolated.getSharedPreferences("favorites", Context.MODE_PRIVATE))
+        val favorites =
+            FavoritesStore(isolated.getSharedPreferences("favorites", Context.MODE_PRIVATE))
         compose.setContent {
             CompositionLocalProvider(LocalContext provides isolated) {
-            var route by remember { mutableStateOf<String?>("tool/number_to_words") }
-            GearBoxApp(ThemeMode.SYSTEM, {}, false, {}, false, {}, pendingRoute = route,
-                onPendingRouteConsumed = { route = null }, favoritesStore = favorites)
+                var route by remember { mutableStateOf<String?>("tool/number_to_words") }
+                GearBoxApp(
+                    ThemeMode.SYSTEM, {}, false, {}, false, {}, pendingRoute = route,
+                    onPendingRouteConsumed = { route = null }, favoritesStore = favorites
+                )
             }
         }
         compose.onNodeWithText("Whole number").performTextReplacement("123")

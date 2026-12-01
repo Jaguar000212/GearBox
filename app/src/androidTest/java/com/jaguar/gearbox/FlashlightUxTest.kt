@@ -10,8 +10,10 @@ import org.junit.Rule
 import org.junit.Test
 
 class FlashlightUxTest {
-    @get:Rule val compose = createComposeRule()
-    @Test fun offControlHasExplicitAction() {
+    @get:Rule
+    val compose = createComposeRule()
+    @Test
+    fun offControlHasExplicitAction() {
         var clicks = 0
         compose.setContent { MaterialTheme { FlashlightControls(false) { clicks++ } } }
         compose.onNodeWithContentDescription("Turn on flashlight").performClick()

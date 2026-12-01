@@ -3,17 +3,25 @@ package com.jaguar.gearbox
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jaguar.gearbox.data.UiPreferencesStore
 import org.junit.After
-import org.junit.Assert.*
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.util.UUID
 
 class UiPreferencesStoreTest {
-    private val directory = File(InstrumentationRegistry.getInstrumentation().context.noBackupFilesDir,
-        "ui_preferences_test_${UUID.randomUUID()}").also { it.mkdirs() }
-    @After fun cleanup() { directory.deleteRecursively() }
+    private val directory = File(
+        InstrumentationRegistry.getInstrumentation().context.noBackupFilesDir,
+        "ui_preferences_test_${UUID.randomUUID()}"
+    ).also { it.mkdirs() }
 
-    @Test fun defaultsAreConservativeAndStoresObserveEachOther() {
+    @After
+    fun cleanup() {
+        directory.deleteRecursively()
+    }
+
+    @Test
+    fun defaultsAreConservativeAndStoresObserveEachOther() {
         val first = UiPreferencesStore.inDirectory(directory)
         val second = UiPreferencesStore.inDirectory(directory)
         assertFalse(first.preferences.value.reduceMotion)
@@ -25,7 +33,8 @@ class UiPreferencesStoreTest {
         assertFalse(first.preferences.value.showActiveClockShortcut)
     }
 
-    @Test fun preferencesPersistAndKeepUnrelatedChoice() {
+    @Test
+    fun preferencesPersistAndKeepUnrelatedChoice() {
         val first = UiPreferencesStore.inDirectory(directory)
         assertTrue(first.setReduceMotion(true))
         assertTrue(first.setShowActiveClockShortcut(false))
@@ -38,7 +47,8 @@ class UiPreferencesStoreTest {
         assertFalse(first.reduceMotion)
     }
 
-    @Test fun malformedAndOversizedFilesFallBackSafely() {
+    @Test
+    fun malformedAndOversizedFilesFallBackSafely() {
         File(directory, "ui_preferences_v1.json").writeText("not json")
         val malformed = UiPreferencesStore.inDirectory(directory)
         assertFalse(malformed.reduceMotion)

@@ -13,15 +13,24 @@ import org.junit.Rule
 import org.junit.Test
 
 class MagnifierZoomAccessibilityTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
     private val isolated = IsolatedToolTestContext()
-    @After fun cleanup() { isolated.cleanup() }
+    @After
+    fun cleanup() {
+        isolated.cleanup()
+    }
 
-    @Test fun zoomControlExposesLocalizedCurrentValueWithoutCamera() {
+    @Test
+    fun zoomControlExposesLocalizedCurrentValueWithoutCamera() {
         val zoom = mutableFloatStateOf(1.5f)
-        rule.setContent { isolated.Provide { MaterialTheme {
-            MagnifierZoomSlider(zoom.floatValue, 1f, 4f) { zoom.floatValue = it }
-        } } }
+        rule.setContent {
+            isolated.Provide {
+                MaterialTheme {
+                    MagnifierZoomSlider(zoom.floatValue, 1f, 4f) { zoom.floatValue = it }
+                }
+            }
+        }
         fun assertValue(value: Float) {
             val label = isolated.getString(R.string.magnifier_zoom, value)
             rule.onNodeWithContentDescription(label)

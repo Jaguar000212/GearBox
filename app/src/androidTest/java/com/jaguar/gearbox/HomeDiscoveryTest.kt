@@ -5,8 +5,8 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -21,11 +21,14 @@ import org.junit.Rule
 import org.junit.Test
 
 class HomeDiscoveryTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
 
-    @Test fun emptySearchCanResetAndOpenTheTool() {
+    @Test
+    fun emptySearchCanResetAndOpenTheTool() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val tool = Tool("Example calculator", "A readable description", Icons.Filled.Star,
+        val tool = Tool(
+            "Example calculator", "A readable description", Icons.Filled.Star,
             "test/home-example", ToolCategory.CALCULATORS, {})
         var opened: String? = null
         val favorites = FavoritesStore(context)

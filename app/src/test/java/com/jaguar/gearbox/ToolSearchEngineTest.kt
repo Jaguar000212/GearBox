@@ -1,29 +1,47 @@
 package com.jaguar.gearbox
 
-import com.jaguar.gearbox.data.*
-import org.junit.Assert.*
+import com.jaguar.gearbox.data.ToolMemoryPolicy
+import com.jaguar.gearbox.data.ToolSearchCatalog
+import com.jaguar.gearbox.data.ToolSearchEngine
+import com.jaguar.gearbox.data.ToolTaskTag
+import com.jaguar.gearbox.data.Tools
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ToolSearchEngineTest {
     private val index get() = ToolSearchCatalog.englishDocuments()
     private fun matches(query: String) = ToolSearchEngine.rank(query, index)
 
-    @Test fun typoRecoveryIsBoundedAndDoesNotChangeRanking() {
+    @Test
+    fun typoRecoveryIsBoundedAndDoesNotChangeRanking() {
         val names = listOf("Business Day Planner", "Color Blend", "Sound Meter")
-        assertEquals(listOf("Business Day Planner"), ToolSearchEngine.nameSuggestions("buisness day", names))
+        assertEquals(
+            listOf("Business Day Planner"),
+            ToolSearchEngine.nameSuggestions("buisness day", names)
+        )
         assertEquals(listOf("Color Blend"), ToolSearchEngine.nameSuggestions("color bled", names))
         assertTrue(ToolSearchEngine.nameSuggestions("col ble", names).isEmpty())
         assertTrue(ToolSearchEngine.nameSuggestions("color blend plus unrelated", names).isEmpty())
         assertTrue(matches("buisness day").isEmpty())
     }
 
-    @Test fun taskTagsAreSecondaryAndUseKnownRoutes() {
-        assertTrue(ToolTaskTag.entries.all { tag -> tag.routes.isNotEmpty() && tag.routes.all { Tools.byRoute(it) != null } })
+    @Test
+    fun taskTagsAreSecondaryAndUseKnownRoutes() {
+        assertTrue(ToolTaskTag.entries.all { tag ->
+            tag.routes.isNotEmpty() && tag.routes.all {
+                Tools.byRoute(
+                    it
+                ) != null
+            }
+        })
         assertTrue(Tools.ROUTE_FLIP_COIN in ToolTaskTag.COMPARE_DECIDE.routes)
         assertTrue(Tools.ROUTE_FLIP_COIN in ToolTaskTag.PLAY_SCORE.routes)
     }
 
-    @Test fun naturalTaskPhrasesNormalizePunctuationAndMatchExistingTools() {
+    @Test
+    fun naturalTaskPhrasesNormalizePunctuationAndMatchExistingTools() {
         assertEquals(Tools.ROUTE_BUBBLE_LEVEL, matches("Is this straight?!").first().route)
         assertEquals(Tools.ROUTE_COMPASS, matches("which way is north?").first().route)
         assertEquals(Tools.ROUTE_AGE, matches("HOW OLD AM I?").first().route)
@@ -45,7 +63,10 @@ class ToolSearchEngineTest {
         assertNull(matches("text diff").first().operationId)
         assertEquals("tool/scientific_calculator", matches("calculate square root").first().route)
         assertNull(matches("scientific calculator").first().operationId)
-        assertEquals("tool/business_day_planner", matches("business days between dates").first().route)
+        assertEquals(
+            "tool/business_day_planner",
+            matches("business days between dates").first().route
+        )
         assertNull(matches("add business days").first().operationId)
         assertEquals("tool/bill_splitter", matches("split the bill").first().route)
         assertEquals("tool/bill_splitter", matches("who owes whom").first().route)
@@ -57,14 +78,21 @@ class ToolSearchEngineTest {
         assertNull(matches("color blend").first().operationId)
     }
 
-    @Test fun explicitOperationsResolveToSafeActualSelectors() {
+    @Test
+    fun explicitOperationsResolveToSafeActualSelectors() {
         val circle = matches("circle area").first()
         assertEquals(Tools.ROUTE_GEOMETRY, circle.route)
         assertEquals("geometry.circle", circle.operationId)
-        assertEquals(mapOf("shape" to "CIRCLE"), ToolSearchCatalog.operationInputs(circle.operationId!!)!!.second)
+        assertEquals(
+            mapOf("shape" to "CIRCLE"),
+            ToolSearchCatalog.operationInputs(circle.operationId!!)!!.second
+        )
         val temperature = matches("temperature").first()
         assertEquals("units.temperature", temperature.operationId)
-        assertEquals(mapOf("category" to "TEMPERATURE"), ToolSearchCatalog.operationInputs(temperature.operationId!!)!!.second)
+        assertEquals(
+            mapOf("category" to "TEMPERATURE"),
+            ToolSearchCatalog.operationInputs(temperature.operationId!!)!!.second
+        )
         assertEquals("text.upper", matches("uppercase").first().operationId)
         assertEquals("hash.md5", matches("MD5").first().operationId)
         assertEquals("percentage.what_percent", matches("what percent").first().operationId)
@@ -75,7 +103,8 @@ class ToolSearchEngineTest {
         assertEquals("text.lower", matches("make text lowercase").first().operationId)
     }
 
-    @Test fun broadOrTiedQueryDoesNotChooseArbitraryModeAndToolsNeverDuplicate() {
+    @Test
+    fun broadOrTiedQueryDoesNotChooseArbitraryModeAndToolsNeverDuplicate() {
         assertNull(matches("area").first { it.route == Tools.ROUTE_GEOMETRY }.operationId)
         assertNull(matches("Unit Converter").first().operationId)
         for (query in listOf("area", "convert", "text", "hash", "")) {
@@ -86,14 +115,16 @@ class ToolSearchEngineTest {
         assertEquals(Tools.all.map { it.route }, matches("").map { it.route })
     }
 
-    @Test fun matchingRequiresAllMeaningfulWordsAndSupportsTypingPrefixes() {
+    @Test
+    fun matchingRequiresAllMeaningfulWordsAndSupportsTypingPrefixes() {
         assertTrue(matches("circle impossibleword").isEmpty())
         assertEquals("units.temperature", matches("tempera").first().operationId)
         assertEquals("geometry.circle", matches("geometry circle area").first().operationId)
         assertEquals("café", ToolSearchEngine.normalize("CAFÉ?!"))
     }
 
-    @Test fun operationInputsContainOnlyKnownConfigurationKeysAndNeverUserContent() {
+    @Test
+    fun operationInputsContainOnlyKnownConfigurationKeysAndNeverUserContent() {
         val allowed = setOf("shape", "category", "mode", "case", "fromBase", "algorithm")
         index.flatMap { it.operations }.forEach { op ->
             val (route, values) = ToolSearchCatalog.operationInputs(op.id)!!

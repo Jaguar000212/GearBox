@@ -5,7 +5,8 @@ import com.jaguar.gearbox.logic.parseOpaqueHex
 
 /** Named palette setup / completed-run inputs only. Restoring it never performs a blend. */
 data class ColorBlendSnapshot(val firstHex: String, val secondHex: String, val weight: Int) {
-    fun toInputs(): Map<String, String> = mapOf("firstHex" to firstHex, "secondHex" to secondHex, "weight" to weight.toString())
+    fun toInputs(): Map<String, String> =
+        mapOf("firstHex" to firstHex, "secondHex" to secondHex, "weight" to weight.toString())
 }
 
 /** Fail closed on unsupported schemas, alpha, partial hex, non-integer percentages or extra fields. */

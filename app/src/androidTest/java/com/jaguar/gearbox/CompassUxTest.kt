@@ -11,9 +11,18 @@ import org.junit.Rule
 import org.junit.Test
 
 class CompassUxTest {
-    @get:Rule val rule = createComposeRule()
-    @Test fun magneticHeadingHasAccuracyGuidance() {
-        rule.setContent { MaterialTheme { CompassScreen({}, OrientationState(OrientationSnapshot(0f, 0f, 0f), OrientationStatus.READY)) } }
+    @get:Rule
+    val rule = createComposeRule()
+    @Test
+    fun magneticHeadingHasAccuracyGuidance() {
+        rule.setContent {
+            MaterialTheme {
+                CompassScreen(
+                    {},
+                    OrientationState(OrientationSnapshot(0f, 0f, 0f), OrientationStatus.READY)
+                )
+            }
+        }
         rule.onNodeWithText("Magnetic heading").assertExists()
         rule.onNodeWithText("Hold the device flat", substring = true).assertExists()
         rule.onNodeWithText("0°", substring = true).assertExists()

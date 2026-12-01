@@ -25,11 +25,14 @@ import org.junit.Rule
 import org.junit.Test
 
 class ToolCardAccessibilityTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
 
-    @Test fun favoriteHasNamedTouchTargetAndLargeTextRemainsVisible() = verifyCard(compact = false)
+    @Test
+    fun favoriteHasNamedTouchTargetAndLargeTextRemainsVisible() = verifyCard(compact = false)
 
-    @Test fun compactCardKeepsDescriptionAndFavoriteTouchTargetAtLargeText() = verifyCard(compact = true)
+    @Test
+    fun compactCardKeepsDescriptionAndFavoriteTouchTargetAtLargeText() = verifyCard(compact = true)
 
     private fun verifyCard(compact: Boolean) {
         var toggled = false

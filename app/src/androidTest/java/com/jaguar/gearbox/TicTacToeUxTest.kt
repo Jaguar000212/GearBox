@@ -18,9 +18,11 @@ import org.junit.Rule
 import org.junit.Test
 
 class TicTacToeUxTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
 
-    @Test fun unfinishedRoundRequiresConfirmationAndCancelPreservesTurn() {
+    @Test
+    fun unfinishedRoundRequiresConfirmationAndCancelPreservesTurn() {
         rule.setContent { MaterialTheme { TicTacToeScreen {} } }
         rule.onNodeWithTag("tic_cell_0").performScrollTo().performClick()
         rule.onNodeWithTag("tic_new_round").performScrollTo().performClick()
@@ -37,7 +39,8 @@ class TicTacToeUxTest {
         rule.onNodeWithText("X's turn").assertExists()
     }
 
-    @Test fun toolbarBackConfirmsOnlyAnUnfinishedRound() {
+    @Test
+    fun toolbarBackConfirmsOnlyAnUnfinishedRound() {
         var backCalls = 0
         rule.setContent { MaterialTheme { TicTacToeScreen { backCalls++ } } }
         rule.onNodeWithContentDescription("Back").performClick()
@@ -51,7 +54,8 @@ class TicTacToeUxTest {
         rule.runOnIdle { assertEquals(2, backCalls) }
     }
 
-    @Test fun recreationPreservesBoardTurnAndPendingConfirmation() {
+    @Test
+    fun recreationPreservesBoardTurnAndPendingConfirmation() {
         val restoration = StateRestorationTester(rule)
         restoration.setContent { MaterialTheme { TicTacToeScreen {} } }
         rule.onNodeWithTag("tic_cell_4").performScrollTo().performClick()
@@ -64,7 +68,8 @@ class TicTacToeUxTest {
         rule.onNodeWithText("O's turn").assertExists()
     }
 
-    @Test fun completedRoundRestartsWithoutConfirmationOrErasingScore() {
+    @Test
+    fun completedRoundRestartsWithoutConfirmationOrErasingScore() {
         val prefs = InstrumentationRegistry.getInstrumentation().targetContext
             .getSharedPreferences("gearbox_prefs", 0)
         val originalWins = prefs.getInt("tic_tac_toe.x_wins", 0)

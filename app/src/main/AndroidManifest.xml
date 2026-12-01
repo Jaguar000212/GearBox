@@ -3,7 +3,10 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
@@ -14,11 +17,22 @@
          accelerometer, or magnetometer - only the Flashlight/Bubble Level/Compass tools degrade
          (they already show a "not available" message at runtime), nothing else is affected. -->
     <uses-permission android:name="android.permission.CAMERA" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
-    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
-    <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
-    <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.flash"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.sensor.accelerometer"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.sensor.compass"
+        android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -32,9 +46,9 @@
         tools:targetApi="31">
         <activity
             android:name=".MainActivity"
-            android:launchMode="singleTop"
             android:exported="true"
             android:label="${appDisplayName}"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.GearBox">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -72,8 +86,12 @@
                 android:resource="@xml/timer_widget_info" />
         </receiver>
 
-        <receiver android:name=".focus.FocusAlarmReceiver" android:exported="false" />
-        <receiver android:name=".focus.FocusRestoreReceiver" android:exported="false">
+        <receiver
+            android:name=".focus.FocusAlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".focus.FocusRestoreReceiver"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
@@ -81,10 +99,18 @@
             </intent-filter>
         </receiver>
 
-        <receiver android:name=".timer.StopwatchStatusActionReceiver" android:exported="false" />
-        <receiver android:name=".timer.TimerStatusActionReceiver" android:exported="false" />
-        <receiver android:name=".timer.TimerAlarmReceiver" android:exported="false" />
-        <receiver android:name=".timer.TimerRestoreReceiver" android:exported="false">
+        <receiver
+            android:name=".timer.StopwatchStatusActionReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".timer.TimerStatusActionReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".timer.TimerAlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".timer.TimerRestoreReceiver"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
@@ -96,10 +122,10 @@
 
         <service
             android:name=".tiles.TimerLaunchTileService"
-            android:label="@string/quick_tile_timer"
+            android:exported="true"
             android:icon="@drawable/ic_quick_timer"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true">
+            android:label="@string/quick_tile_timer"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
@@ -107,10 +133,10 @@
 
         <service
             android:name=".tiles.StopwatchLaunchTileService"
-            android:label="@string/quick_tile_stopwatch"
+            android:exported="true"
             android:icon="@drawable/ic_quick_stopwatch"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true">
+            android:label="@string/quick_tile_stopwatch"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>

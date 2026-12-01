@@ -1,16 +1,20 @@
 package com.jaguar.gearbox
+
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import com.jaguar.gearbox.ui.tools.RatiosScreen
 import org.junit.Rule
 import org.junit.Test
+
 class RatiosRefreshTest {
-    @get:Rule val rule = createComposeRule()
-    @Test fun showsContextAndClearsResult() {
+    @get:Rule
+    val rule = createComposeRule()
+    @Test
+    fun showsContextAndClearsResult() {
         rule.setContent { MaterialTheme { RatiosScreen {} } }
         rule.onNodeWithText("First value").performTextInput("12")
         rule.onNodeWithText("Second value").performTextInput("18")
@@ -20,7 +24,8 @@ class RatiosRefreshTest {
         rule.onNodeWithText("Copy", substring = true).assertDoesNotExist()
     }
 
-    @Test fun distinguishesMissingAndInvalidValuesAndRecovers() {
+    @Test
+    fun distinguishesMissingAndInvalidValuesAndRecovers() {
         rule.setContent { MaterialTheme { RatiosScreen {} } }
         rule.onNodeWithText("First value").performTextInput("12")
         rule.onNodeWithText("Enter both values to see the simplified ratio.").assertExists()

@@ -1,11 +1,16 @@
 package com.jaguar.gearbox
 
-import com.jaguar.gearbox.logic.*
-import org.junit.Assert.*
+import com.jaguar.gearbox.logic.parseTambolaSnapshot
+import com.jaguar.gearbox.logic.parseTicTacToeSnapshot
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GameSnapshotsTest {
-    @Test fun tambolaPreservesOrderAndRejectsInvalidCalls() {
+    @Test
+    fun tambolaPreservesOrderAndRejectsInvalidCalls() {
         val snapshot = parseTambolaSnapshot(mapOf("calls" to "90,1,42"))!!
         assertEquals(listOf(90, 1, 42), snapshot.calls)
         assertEquals(42, snapshot.last)
@@ -17,16 +22,29 @@ class GameSnapshotsTest {
         assertEquals(0, parseTambolaSnapshot(mapOf("calls" to ""))!!.last)
     }
 
-    @Test fun ticTacToeRestoresValidPositionAndDerivesTurn() {
-        val snapshot = parseTicTacToeSnapshot(mapOf("board" to "XO..X....", "currentPlayer" to "X"))!!
+    @Test
+    fun ticTacToeRestoresValidPositionAndDerivesTurn() {
+        val snapshot =
+            parseTicTacToeSnapshot(mapOf("board" to "XO..X....", "currentPlayer" to "X"))!!
         assertEquals("O", snapshot.nextPlayer)
         assertEquals(snapshot, parseTicTacToeSnapshot(snapshot.inputs()))
         assertNotNull(parseTicTacToeSnapshot(mapOf("board" to "XXXOO....")))
-        assertTrue(parseTicTacToeSnapshot(mapOf("board" to "XXXOO...."))!!.summary().contains("X wins"))
+        assertTrue(
+            parseTicTacToeSnapshot(mapOf("board" to "XXXOO...."))!!.summary().contains("X wins")
+        )
     }
 
-    @Test fun ticTacToeRejectsInvalidSymbolsCountsAndPostWinPlay() {
-        listOf("", ".........X", "Z........", "O........", "XX.......", "XXXOOO...", "XXXOO.O..").forEach {
+    @Test
+    fun ticTacToeRejectsInvalidSymbolsCountsAndPostWinPlay() {
+        listOf(
+            "",
+            ".........X",
+            "Z........",
+            "O........",
+            "XX.......",
+            "XXXOOO...",
+            "XXXOO.O.."
+        ).forEach {
             assertNull(it, parseTicTacToeSnapshot(mapOf("board" to it)))
         }
         assertNotNull(parseTicTacToeSnapshot(mapOf("board" to ".........")))

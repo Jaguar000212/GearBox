@@ -1,5 +1,5 @@
-import com.jaguar.versioning.ReleaseVersion
 import com.jaguar.versioning.DeveloperPreviewVersion
+import com.jaguar.versioning.ReleaseVersion
 
 plugins {
     alias(libs.plugins.android.application)
@@ -26,13 +26,19 @@ val developerPreview = providers.gradleProperty("developerPreview").orNull?.let 
 } ?: false
 require(!developerPreview || !isolatedPreview) { "developerPreview and isolatedPreview cannot be combined" }
 val developerPreviewVersion = if (developerPreview) DeveloperPreviewVersion.fromBuild(
-    providers.gradleProperty("developerPreviewRunNumber").orElse(providers.environmentVariable("DEVELOPER_PREVIEW_RUN_NUMBER")).orNull,
-    providers.gradleProperty("developerPreviewSha").orElse(providers.environmentVariable("DEVELOPER_PREVIEW_SHA")).orNull,
+    providers.gradleProperty("developerPreviewRunNumber")
+        .orElse(providers.environmentVariable("DEVELOPER_PREVIEW_RUN_NUMBER")).orNull,
+    providers.gradleProperty("developerPreviewSha")
+        .orElse(providers.environmentVariable("DEVELOPER_PREVIEW_SHA")).orNull,
 ) else null
 // Unsigned validation builds are allowed. Publication separately verifies signing; if signing
 // is requested here, fail closed on incomplete credentials rather than producing a false candidate.
 if (developerPreview && releaseKeystorePath != null) {
-    require(releaseKeystorePath.isNotBlank() && file(releaseKeystorePath).isFile && file(releaseKeystorePath).canRead()) {
+    require(
+        releaseKeystorePath.isNotBlank() && file(releaseKeystorePath).isFile && file(
+            releaseKeystorePath
+        ).canRead()
+    ) {
         "Developer preview signing requires a readable KEYSTORE_PATH"
     }
     listOf("KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD").forEach { key ->
@@ -53,9 +59,10 @@ fun resolveVersionTag(): String {
     val refName = System.getenv("GITHUB_REF_NAME")
     if (System.getenv("GITHUB_REF_TYPE") == "tag" && refName != null) return refName
     val localTag = runCatching {
-        val process = ProcessBuilder("git", "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*")
-            .redirectErrorStream(true)
-            .start()
+        val process =
+            ProcessBuilder("git", "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*")
+                .redirectErrorStream(true)
+                .start()
         val output = process.inputStream.bufferedReader().readText().trim()
         if (process.waitFor() == 0) output else null
     }.getOrNull()?.takeIf { it.isNotBlank() }

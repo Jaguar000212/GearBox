@@ -17,7 +17,8 @@ abstract class ClockLaunchTileService : TileService() {
     override fun onStartListening() {
         super.onStartListening()
         qsTile?.apply {
-            label = getString(if (target == ClockTileLaunch.TIMER) R.string.quick_tile_timer else R.string.quick_tile_stopwatch)
+            label =
+                getString(if (target == ClockTileLaunch.TIMER) R.string.quick_tile_timer else R.string.quick_tile_stopwatch)
             subtitle = getString(R.string.quick_tile_open_app)
             contentDescription = getString(R.string.quick_tile_launch_description, label)
             stateDescription = getString(R.string.quick_tile_launch_only)
@@ -37,8 +38,10 @@ abstract class ClockLaunchTileService : TileService() {
         try {
             val intent = buildClockTileIntent(this, target)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                val pending = PendingIntent.getActivity(this, target.requestCode, intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                val pending = PendingIntent.getActivity(
+                    this, target.requestCode, intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
                 startActivityAndCollapse(pending)
             } else {
                 launchLegacy(intent)
@@ -66,6 +69,7 @@ abstract class ClockLaunchTileService : TileService() {
 class TimerLaunchTileService : ClockLaunchTileService() {
     override val target = ClockTileLaunch.TIMER
 }
+
 class StopwatchLaunchTileService : ClockLaunchTileService() {
     override val target = ClockTileLaunch.STOPWATCH
 }

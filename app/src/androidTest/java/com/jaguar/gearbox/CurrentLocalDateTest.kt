@@ -10,17 +10,19 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.jaguar.gearbox.ui.components.rememberCurrentLocalDate
+import org.junit.Rule
+import org.junit.Test
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
-import org.junit.Rule
-import org.junit.Test
 
 class CurrentLocalDateTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
 
-    @Test fun resumeRefreshesDateAndTimezoneWithoutInputChanges() {
+    @Test
+    fun resumeRefreshesDateAndTimezoneWithoutInputChanges() {
         val owner = object : LifecycleOwner {
             val registry = LifecycleRegistry(this)
             override val lifecycle: Lifecycle get() = registry

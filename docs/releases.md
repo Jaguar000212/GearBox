@@ -73,11 +73,11 @@ Version names retain the tag without its leading `v`. The owner-approved code is
 
 `channel` is 0 for beta and 1 for stable. Therefore:
 
-| Tag | versionName | versionCode |
-| --- | --- | --- |
-| `v2.41.0-beta` | `2.41.0-beta` | 241000 |
-| `v2.41.0` | `2.41.0` | 241001 |
-| `v2.41.1-beta` | `2.41.1-beta` | 241010 |
+| Tag            | versionName   | versionCode |
+|----------------|---------------|-------------|
+| `v2.41.0-beta` | `2.41.0-beta` | 241000      |
+| `v2.41.0`      | `2.41.0`      | 241001      |
+| `v2.41.1-beta` | `2.41.1-beta` | 241010      |
 
 Both 2.41.0 variants exceed the old distributed v2.29.0 code of 22900.
 An unchanged application ID and signing certificate are also required for an

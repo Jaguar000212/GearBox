@@ -4,7 +4,9 @@ package com.jaguar.gearbox.logic
 data class TambolaSnapshot(val calls: List<Int>) {
     val last: Int get() = calls.lastOrNull() ?: 0
     fun inputs() = mapOf("calls" to calls.joinToString(","))
-    fun summary() = "Tambola: ${calls.size} of 90 called\nCurrent: $last\nCalled in order: ${calls.joinToString(", ")}"
+    fun summary() = "Tambola: ${calls.size} of 90 called\nCurrent: $last\nCalled in order: ${
+        calls.joinToString(", ")
+    }"
 }
 
 fun parseTambolaSnapshot(inputs: Map<String, String>): TambolaSnapshot? {

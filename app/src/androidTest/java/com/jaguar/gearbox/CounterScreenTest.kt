@@ -9,18 +9,27 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.jaguar.gearbox.data.CounterStore
 import com.jaguar.gearbox.ui.tools.CounterScreen
 import org.junit.After
-import org.junit.Before
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 class CounterScreenTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
     private val store get() = CounterStore(InstrumentationRegistry.getInstrumentation().targetContext)
-    @Before fun resetBefore() { store.reset() }
-    @After fun resetAfter() { store.reset() }
+    @Before
+    fun resetBefore() {
+        store.reset()
+    }
 
-    @Test fun selectingStepDoesNotCountAndButtonsUseStep() {
+    @After
+    fun resetAfter() {
+        store.reset()
+    }
+
+    @Test
+    fun selectingStepDoesNotCountAndButtonsUseStep() {
         rule.setContent { MaterialTheme { CounterScreen {} } }
         rule.onNodeWithText("5").performClick()
         rule.runOnIdle { assertEquals(0, store.count) }
@@ -30,7 +39,8 @@ class CounterScreenTest {
         rule.runOnIdle { assertEquals(0, store.count) }
     }
 
-    @Test fun resetRequiresConfirmationAndCancelPreservesCount() {
+    @Test
+    fun resetRequiresConfirmationAndCancelPreservesCount() {
         store.adjust(22)
         rule.setContent { MaterialTheme { CounterScreen {} } }
         rule.onNodeWithText("  Reset").performClick()

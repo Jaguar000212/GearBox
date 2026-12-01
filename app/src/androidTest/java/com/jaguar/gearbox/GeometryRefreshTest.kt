@@ -11,10 +11,16 @@ import org.junit.Rule
 import org.junit.Test
 
 class GeometryRefreshTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
     private val isolated = IsolatedToolTestContext()
-    @After fun cleanup() { isolated.cleanup() }
-    @Test fun rectangleShowsUnitMeaningAndClearRemovesResult() {
+    @After
+    fun cleanup() {
+        isolated.cleanup()
+    }
+
+    @Test
+    fun rectangleShowsUnitMeaningAndClearRemovesResult() {
         rule.setContent { isolated.Provide { MaterialTheme { GeometryCalculatorScreen {} } } }
         rule.onNodeWithText("Shape: Circle").performClick()
         rule.onNodeWithText("Rectangle").performClick()

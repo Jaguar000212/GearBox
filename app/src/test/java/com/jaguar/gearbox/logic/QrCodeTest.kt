@@ -1,14 +1,14 @@
 package com.jaguar.gearbox.logic
 
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.MultiFormatReader
+import com.google.zxing.RGBLuminanceSource
+import com.google.zxing.common.HybridBinarizer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.google.zxing.BinaryBitmap
-import com.google.zxing.MultiFormatReader
-import com.google.zxing.RGBLuminanceSource
-import com.google.zxing.common.HybridBinarizer
 
 class QrCodeTest {
 
@@ -36,6 +36,7 @@ class QrCodeTest {
     fun `empty text returns null instead of encoding`() {
         assertNull(generateQrMatrix(""))
     }
+
     @Test
     fun `unicode and whitespace round trip without substitution`() {
         val text = "  नमस्ते 世界 👋  "
@@ -43,7 +44,8 @@ class QrCodeTest {
         val pixels = IntArray(matrix.width * matrix.height) { index ->
             if (matrix[index % matrix.width, index / matrix.width]) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
         }
-        val bitmap = BinaryBitmap(HybridBinarizer(RGBLuminanceSource(matrix.width, matrix.height, pixels)))
+        val bitmap =
+            BinaryBitmap(HybridBinarizer(RGBLuminanceSource(matrix.width, matrix.height, pixels)))
         assertEquals(text, MultiFormatReader().decode(bitmap).text)
     }
 
@@ -53,16 +55,29 @@ class QrCodeTest {
         assertNull(generateQrMatrix("hello", size = -1))
         assertNull(generateQrMatrix("x".repeat(5000)))
     }
-    @Test fun `payloads decode exactly across sizes with four module quiet zone`() {
-        for (text in listOf("https", "https://example.com/a?b=c", "  नमस्ते 世界 👋  ", "abc123 ".repeat(100))) {
+
+    @Test
+    fun `payloads decode exactly across sizes with four module quiet zone`() {
+        for (text in listOf(
+            "https",
+            "https://example.com/a?b=c",
+            "  नमस्ते 世界 👋  ",
+            "abc123 ".repeat(100)
+        )) {
             for (size in listOf(256, 512)) {
                 val matrix = generateQrMatrix(text, size)!!
                 val pixels = IntArray(matrix.width * matrix.height) { i ->
                     if (matrix[i % matrix.width, i / matrix.width]) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
                 }
-                assertEquals(text, MultiFormatReader().decode(BinaryBitmap(HybridBinarizer(
-                    RGBLuminanceSource(matrix.width, matrix.height, pixels)
-                ))).text)
+                assertEquals(
+                    text, MultiFormatReader().decode(
+                        BinaryBitmap(
+                            HybridBinarizer(
+                                RGBLuminanceSource(matrix.width, matrix.height, pixels)
+                            )
+                        )
+                    ).text
+                )
                 val start = matrix.topLeftOnBit!!
                 var finderWidth = 0
                 while (start[0] + finderWidth < matrix.width && matrix[start[0] + finderWidth, start[1]]) finderWidth++

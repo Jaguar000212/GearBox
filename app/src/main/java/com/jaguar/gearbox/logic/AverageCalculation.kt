@@ -11,8 +11,8 @@ data class AverageStatistics(
     val sum: String, val count: Int, val largest: String, val smallest: String,
 ) {
     fun asText(): String = "Result: $arithmetic\n\n" +
-        "Geometric Mean: $geometric\nHarmonic Mean: $harmonic\n\n" +
-        "Sum: $sum\nCount: $count\nLargest: $largest\nSmallest: $smallest"
+            "Geometric Mean: $geometric\nHarmonic Mean: $harmonic\n\n" +
+            "Sum: $sum\nCount: $count\nLargest: $largest\nSmallest: $smallest"
 }
 
 fun computeAverageResult(input: String): String? = computeAverageStatistics(input)?.asText()
@@ -61,6 +61,13 @@ fun computeAverageStatistics(input: String): AverageStatistics? {
     val largest = numbers.max()
     val smallest = numbers.min()
 
-    return AverageStatistics(formatNonzeroTrimmed(average), geometricMeanText, harmonicMeanText,
-        formatNonzeroTrimmed(sum), numbers.size, formatNonzeroTrimmed(largest), formatNonzeroTrimmed(smallest))
+    return AverageStatistics(
+        formatNonzeroTrimmed(average),
+        geometricMeanText,
+        harmonicMeanText,
+        formatNonzeroTrimmed(sum),
+        numbers.size,
+        formatNonzeroTrimmed(largest),
+        formatNonzeroTrimmed(smallest)
+    )
 }

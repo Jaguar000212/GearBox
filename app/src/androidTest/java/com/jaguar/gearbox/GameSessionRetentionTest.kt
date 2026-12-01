@@ -4,9 +4,18 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
 import androidx.test.platform.app.InstrumentationRegistry
-import com.jaguar.gearbox.data.*
+import com.jaguar.gearbox.data.ChessMatch
+import com.jaguar.gearbox.data.ChessMatchStore
+import com.jaguar.gearbox.data.GameSessionPolicy
+import com.jaguar.gearbox.data.ScorePlayer
+import com.jaguar.gearbox.data.ScoreSnapshots
+import com.jaguar.gearbox.data.ScoreboardStore
+import com.jaguar.gearbox.data.SimplePrefsStore
+import com.jaguar.gearbox.data.ToolMemoryStore
 import org.junit.After
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.util.UUID
@@ -27,17 +36,25 @@ class GameSessionRetentionTest {
     private val memory = ToolMemoryStore.inDirectory(directory)
     private val policy = GameSessionPolicy(context, memory)
     private val prefs get() = context.getSharedPreferences("gearbox_prefs", Context.MODE_PRIVATE)
-    @After fun cleanup() { directory.deleteRecursively(); base.deleteSharedPreferences("${id}_gearbox_prefs") }
+    @After
+    fun cleanup() {
+        directory.deleteRecursively(); base.deleteSharedPreferences("${id}_gearbox_prefs")
+    }
 
-    @Test fun legacySettingsDefaultToRememberingAndNewChoicePersists() {
+    @Test
+    fun legacySettingsDefaultToRememberingAndNewChoicePersists() {
         directory.mkdirs()
-        File(directory, "settings.json").writeText("""{"version":1,"historyEnabled":false,"historyLimit":20}""")
+        File(
+            directory,
+            "settings.json"
+        ).writeText("""{"version":1,"historyEnabled":false,"historyLimit":20}""")
         assertTrue(memory.settings().rememberGameSessions)
         assertTrue(memory.saveSettings(memory.settings().copy(rememberGameSessions = false)))
         assertFalse(ToolMemoryStore.inDirectory(directory).settings().rememberGameSessions)
     }
 
-    @Test fun defaultPreservesGamesAndToggleStopsSimpleSessionReadsAndWritesOnly() {
+    @Test
+    fun defaultPreservesGamesAndToggleStopsSimpleSessionReadsAndWritesOnly() {
         assertTrue(memory.settings().rememberGameSessions)
         val games = SimplePrefsStore(context, gameSession = true, sessionPolicy = policy)
         games.putString("team_picker.names", "Alex\nSam")
@@ -57,7 +74,8 @@ class GameSessionRetentionTest {
         assertEquals("Alex\nSam", games.getString("team_picker.names", ""))
     }
 
-    @Test fun disabledScoreboardsRemainUsableWithoutReplacingSavedSession() {
+    @Test
+    fun disabledScoreboardsRemainUsableWithoutReplacingSavedSession() {
         val original = ScoreboardStore(context, "scoreboard_players", policy)
         original.add(ScorePlayer("Saved", 8))
         memory.saveSettings(memory.settings().copy(rememberGameSessions = false))
@@ -69,10 +87,14 @@ class GameSessionRetentionTest {
         temporary.resetScores()
         assertEquals(listOf(ScorePlayer("Temporary", 0)), temporary.players.toList())
         memory.saveSettings(memory.settings().copy(rememberGameSessions = true))
-        assertEquals(listOf(ScorePlayer("Saved", 8)), ScoreboardStore(context, "scoreboard_players", policy).players.toList())
+        assertEquals(
+            listOf(ScorePlayer("Saved", 8)),
+            ScoreboardStore(context, "scoreboard_players", policy).players.toList()
+        )
     }
 
-    @Test fun disabledChessReadsDefaultsAndPreservesPriorMatch() {
+    @Test
+    fun disabledChessReadsDefaultsAndPreservesPriorMatch() {
         val store = ChessMatchStore(context, policy)
         val saved = ChessMatch("Alex", "Sam", 1f, 0f, 1)
         store.save(saved)
@@ -83,23 +105,39 @@ class GameSessionRetentionTest {
         assertEquals(saved, store.load())
     }
 
-    @Test fun explicitHistoryRestoreWhileDisabledChangesOnlyCurrentMatch() {
+    @Test
+    fun explicitHistoryRestoreWhileDisabledChangesOnlyCurrentMatch() {
         val scoreboard = ScoreboardStore(context, "scoreboard_players", policy)
         scoreboard.add(ScorePlayer("Old", 1))
         val chess = ChessMatchStore(context, policy)
         val oldChess = ChessMatch("Old white", "Old black", 1f, 0f, 1)
         chess.save(oldChess)
         memory.saveSettings(memory.settings().copy(rememberGameSessions = false))
-        assertTrue(scoreboard.restoreSnapshot(ScoreSnapshots.scoreboard(listOf(ScorePlayer("Imported", 7)))!!))
+        assertTrue(
+            scoreboard.restoreSnapshot(
+                ScoreSnapshots.scoreboard(
+                    listOf(
+                        ScorePlayer(
+                            "Imported",
+                            7
+                        )
+                    )
+                )!!
+            )
+        )
         assertEquals(listOf(ScorePlayer("Imported", 7)), scoreboard.players.toList())
         val importedChess = ChessMatch("New white", "New black", 0f, 1f, 1)
         assertEquals(importedChess, chess.restoreSnapshot(ScoreSnapshots.chess(importedChess)!!))
         memory.saveSettings(memory.settings().copy(rememberGameSessions = true))
-        assertEquals(listOf(ScorePlayer("Old", 1)), ScoreboardStore(context, "scoreboard_players", policy).players.toList())
+        assertEquals(
+            listOf(ScorePlayer("Old", 1)),
+            ScoreboardStore(context, "scoreboard_players", policy).players.toList()
+        )
         assertEquals(oldChess, chess.load())
     }
 
-    @Test fun disableWaitsForAnAlreadyStartedGameWriteAndBlocksLaterWrites() {
+    @Test
+    fun disableWaitsForAnAlreadyStartedGameWriteAndBlocksLaterWrites() {
         raceAnInFlightWrite {
             memory.saveSettings(memory.settings().copy(rememberGameSessions = false))
         }
@@ -109,7 +147,8 @@ class GameSessionRetentionTest {
         assertFalse(memory.settings().rememberGameSessions)
     }
 
-    @Test fun clearRunsAfterAnAlreadyStartedGameWriteRatherThanBeingUndoneByIt() {
+    @Test
+    fun clearRunsAfterAnAlreadyStartedGameWriteRatherThanBeingUndoneByIt() {
         raceAnInFlightWrite { policy.clearSavedSessions() }
         assertFalse(prefs.contains("rps.wins"))
     }
@@ -128,13 +167,20 @@ class GameSessionRetentionTest {
                     check(releaseWriter.await(5, TimeUnit.SECONDS))
                     putInt("rps.wins", 7)
                 }
-            } catch (error: Throwable) { failure.set(error) }
+            } catch (error: Throwable) {
+                failure.set(error)
+            }
         }
         assertTrue(entered.await(5, TimeUnit.SECONDS))
         val mutation = thread {
             mutationStarted.countDown()
-            try { change() } catch (error: Throwable) { failure.set(error) }
-            finally { mutationDone.countDown() }
+            try {
+                change()
+            } catch (error: Throwable) {
+                failure.set(error)
+            } finally {
+                mutationDone.countDown()
+            }
         }
         try {
             assertTrue(mutationStarted.await(5, TimeUnit.SECONDS))
@@ -149,7 +195,8 @@ class GameSessionRetentionTest {
         failure.get()?.let { throw AssertionError("Concurrent persistence failed", it) }
     }
 
-    @Test fun explicitClearWorksWhileDisabledAndLeavesUnrelatedDataAlone() {
+    @Test
+    fun explicitClearWorksWhileDisabledAndLeavesUnrelatedDataAlone() {
         val scoreboard = ScoreboardStore(context, "scoreboard_players", policy)
         scoreboard.add(ScorePlayer("Saved", 5))
         ChessMatchStore(context, policy).save(ChessMatch("Alex", "Sam", 1f, 0f, 1))
@@ -158,7 +205,9 @@ class GameSessionRetentionTest {
             .putInt("tambola.last_called", 2).putInt("rps.wins", 3)
             .putString("favorites", "tool/tip").putInt("counter.value", 7)
             .putString("palette", "#FFFFFF").commit()
-        memory.saveSettings(memory.settings().copy(rememberGameSessions = false, historyEnabled = true))
+        memory.saveSettings(
+            memory.settings().copy(rememberGameSessions = false, historyEnabled = true)
+        )
         memory.record("tool/tip", emptyMap(), "20")
         assertTrue(policy.clearSavedSessions())
         assertFalse(prefs.contains("scoreboard_players_v2"))

@@ -6,20 +6,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.assertIsDisplayed
 import com.jaguar.gearbox.ui.components.LocalDateSaver
-import java.time.LocalDate
 import org.junit.Rule
 import org.junit.Test
+import java.time.LocalDate
 
 class DateStateRestorationTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
 
-    @Test fun selectedDateSurvivesSavedStateRestoration() {
+    @Test
+    fun selectedDateSurvivesSavedStateRestoration() {
         val restoration = StateRestorationTester(rule)
         restoration.setContent {
             var date by rememberSaveable(stateSaver = LocalDateSaver) {

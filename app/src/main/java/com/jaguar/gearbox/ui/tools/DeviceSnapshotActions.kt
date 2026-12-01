@@ -1,7 +1,7 @@
 package com.jaguar.gearbox.ui.tools
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -27,12 +27,24 @@ internal fun DeviceSnapshotActions(
         OutlinedButton(onClick = onCapture, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
             Text(captureLabel)
         }
-        Text(context.getString(com.jaguar.gearbox.R.string.shared_device_history_disclosure),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            context.getString(com.jaguar.gearbox.R.string.shared_device_history_disclosure),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         if (capturedOutput.isNotEmpty()) {
-            Text(context.getString(com.jaguar.gearbox.R.string.shared_captured_snapshot), style = MaterialTheme.typography.titleSmall)
-            ResultCard(text = capturedOutput,
-                onCopy = { context.copyToClipboard(context.getString(com.jaguar.gearbox.R.string.shared_device_snapshot), capturedOutput) },
+            Text(
+                context.getString(com.jaguar.gearbox.R.string.shared_captured_snapshot),
+                style = MaterialTheme.typography.titleSmall
+            )
+            ResultCard(
+                text = capturedOutput,
+                onCopy = {
+                    context.copyToClipboard(
+                        context.getString(com.jaguar.gearbox.R.string.shared_device_snapshot),
+                        capturedOutput
+                    )
+                },
                 onShare = { context.shareText(capturedOutput) })
             TextButton(onClick = onClear) { Text(context.getString(com.jaguar.gearbox.R.string.shared_dismiss_snapshot)) }
         }

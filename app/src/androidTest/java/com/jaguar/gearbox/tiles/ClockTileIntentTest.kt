@@ -5,14 +5,23 @@ import android.content.Intent
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jaguar.gearbox.MainActivity
 import com.jaguar.gearbox.data.EXTRA_SHORTCUT_ROUTE
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ClockTileIntentTest {
-    @Test fun launchIntentIsExplicitImmutableTargetDataAndInstallScoped() {
+    @Test
+    fun launchIntentIsExplicitImmutableTargetDataAndInstallScoped() {
         val base = InstrumentationRegistry.getInstrumentation().targetContext
-        listOf("com.jaguar.gearbox", "com.jaguar.gearbox.beta", "com.jaguar.gearbox.preview", "com.jaguar.gearbox.preview2").forEach { id ->
-            val context = object : ContextWrapper(base) { override fun getPackageName() = id }
+        listOf(
+            "com.jaguar.gearbox",
+            "com.jaguar.gearbox.beta",
+            "com.jaguar.gearbox.preview",
+            "com.jaguar.gearbox.preview2"
+        ).forEach { id ->
+            val context = object : ContextWrapper(base) {
+                override fun getPackageName() = id
+            }
             ClockTileLaunch.entries.forEach { target ->
                 val intent = buildClockTileIntent(context, target)
                 assertEquals(id, intent.component?.packageName)

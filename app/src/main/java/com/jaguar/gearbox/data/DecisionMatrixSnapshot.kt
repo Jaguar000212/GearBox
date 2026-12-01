@@ -22,13 +22,18 @@ data class DecisionMatrixSnapshot(
  */
 fun parseDecisionMatrixSnapshot(values: Map<String, String>): DecisionMatrixSnapshot? {
     if (values.keys != setOf("optionLabels", "criterionLabels", "weights", "scores") ||
-        !ToolMemoryPolicy.validInputs(values)) return null
+        !ToolMemoryPolicy.validInputs(values)
+    ) return null
     val options = values.getValue("optionLabels").split('\n')
     val criteria = values.getValue("criterionLabels").split('\n')
     if (options.size !in 2..6 || criteria.size !in 1..6) return null
     if ((options + criteria).any { !validDecisionLabel(it) }) return null
     val weightTokens = values.getValue("weights").split(',')
-    if (weightTokens.size != criteria.size || weightTokens.any { !Regex("0|[1-9][0-9]?|100").matches(it) }) return null
+    if (weightTokens.size != criteria.size || weightTokens.any {
+            !Regex("0|[1-9][0-9]?|100").matches(
+                it
+            )
+        }) return null
     val weights = weightTokens.map(String::toInt)
     if (weights.none { it > 0 }) return null
     val rows = values.getValue("scores").split('\n')

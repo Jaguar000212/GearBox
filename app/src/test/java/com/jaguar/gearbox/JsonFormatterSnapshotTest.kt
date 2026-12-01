@@ -1,14 +1,27 @@
 package com.jaguar.gearbox
 
-import com.jaguar.gearbox.data.*
-import org.junit.Assert.*
+import com.jaguar.gearbox.data.ToolAutomaticMemory
+import com.jaguar.gearbox.data.ToolMemoryPolicy
+import com.jaguar.gearbox.data.ToolMemorySettings
+import com.jaguar.gearbox.data.parseJsonFormatterSnapshot
+import com.jaguar.gearbox.data.validJsonFormatterMode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class JsonFormatterSnapshotTest {
-    private val inputs = mapOf("source" to " {\r\n\"n\":1.00e+2,\"s\":\"\\u0061\"} ", "mode" to "PRETTY", "indent" to "2")
+    private val inputs = mapOf(
+        "source" to " {\r\n\"n\":1.00e+2,\"s\":\"\\u0061\"} ",
+        "mode" to "PRETTY",
+        "indent" to "2"
+    )
     private val route = "tool/json_formatter"
 
-    @Test fun rawLexicalSourceAndInvalidDraftsRoundTripWithoutParsing() {
+    @Test
+    fun rawLexicalSourceAndInvalidDraftsRoundTripWithoutParsing() {
         assertEquals(inputs, parseJsonFormatterSnapshot(inputs)!!.toInputs())
         listOf("", "{broken", "{\"a\":1,\"a\":2}").forEach { source ->
             val draft = inputs + ("source" to source)
@@ -16,31 +29,53 @@ class JsonFormatterSnapshotTest {
         }
     }
 
-    @Test fun optionalLanguagePreservesLegacyAndExplicitShape() {
-        assertEquals(inputs,parseJsonFormatterSnapshot(inputs)!!.toInputs())
-        for(language in listOf("JSON","XML")) {
-            val values=inputs+mapOf("language" to language)
-            assertEquals(values,parseJsonFormatterSnapshot(values)!!.toInputs())
-            assertTrue(validJsonFormatterMode(values-"source"))
+    @Test
+    fun optionalLanguagePreservesLegacyAndExplicitShape() {
+        assertEquals(inputs, parseJsonFormatterSnapshot(inputs)!!.toInputs())
+        for (language in listOf("JSON", "XML")) {
+            val values = inputs + mapOf("language" to language)
+            assertEquals(values, parseJsonFormatterSnapshot(values)!!.toInputs())
+            assertTrue(validJsonFormatterMode(values - "source"))
             assertFalse(validJsonFormatterMode(values))
         }
-        assertNull(parseJsonFormatterSnapshot(inputs+mapOf("language" to "XML","mode" to "MINIFY")))
-        assertNull(parseJsonFormatterSnapshot(inputs+mapOf("language" to "SQL")))
+        assertNull(
+            parseJsonFormatterSnapshot(
+                inputs + mapOf(
+                    "language" to "XML",
+                    "mode" to "MINIFY"
+                )
+            )
+        )
+        assertNull(parseJsonFormatterSnapshot(inputs + mapOf("language" to "SQL")))
     }
 
-    @Test fun exactEnvelopeModesAndBoundsFailClosed() {
+    @Test
+    fun exactEnvelopeModesAndBoundsFailClosed() {
         assertNull(parseJsonFormatterSnapshot(inputs - "source"))
         assertNull(parseJsonFormatterSnapshot(inputs + ("extra" to "value")))
         assertNull(parseJsonFormatterSnapshot(inputs + ("mode" to "pretty")))
-        listOf("02", "3", "+2", " 4").forEach { assertNull(parseJsonFormatterSnapshot(inputs + ("indent" to it))) }
+        listOf(
+            "02",
+            "3",
+            "+2",
+            " 4"
+        ).forEach { assertNull(parseJsonFormatterSnapshot(inputs + ("indent" to it))) }
         assertNotNull(parseJsonFormatterSnapshot(inputs + ("source" to "x".repeat(64000))))
         assertNull(parseJsonFormatterSnapshot(inputs + ("source" to "x".repeat(64001))))
         listOf("VALIDATE", "PRETTY", "MINIFY").forEach { mode ->
-            assertNotNull(parseJsonFormatterSnapshot(inputs + mapOf("mode" to mode, "indent" to "4")))
+            assertNotNull(
+                parseJsonFormatterSnapshot(
+                    inputs + mapOf(
+                        "mode" to mode,
+                        "indent" to "4"
+                    )
+                )
+            )
         }
     }
 
-    @Test fun editorBoundsDoNotExpandPersistenceOrTruncateContent() {
+    @Test
+    fun editorBoundsDoNotExpandPersistenceOrTruncateContent() {
         val long = inputs + ("source" to "x".repeat(4097))
         assertNotNull(parseJsonFormatterSnapshot(long))
         assertFalse(ToolMemoryPolicy.validRecord(long, "output"))
@@ -48,7 +83,8 @@ class JsonFormatterSnapshotTest {
         assertTrue(ToolMemoryPolicy.validRecord(inputs, "output"))
     }
 
-    @Test fun contentNeverBecomesAModeAndAutomaticCaptureNeedsBothConsents() {
+    @Test
+    fun contentNeverBecomesAModeAndAutomaticCaptureNeedsBothConsents() {
         assertTrue(ToolMemoryPolicy.isSensitiveTextRoute(route))
         val global = ToolMemorySettings(historyEnabled = true, rememberResults = true)
         assertFalse(global.permitsHistory(route))

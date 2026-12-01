@@ -12,11 +12,16 @@ import org.junit.Rule
 import org.junit.Test
 
 class PasswordStateRestorationTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
     private val isolated = IsolatedToolTestContext()
-    @After fun cleanup() { isolated.cleanup() }
+    @After
+    fun cleanup() {
+        isolated.cleanup()
+    }
 
-    @Test fun preciseLengthAndClear() {
+    @Test
+    fun preciseLengthAndClear() {
         rule.setContent { isolated.Provide { MaterialTheme { PasswordGeneratorScreen {} } } }
         rule.onNodeWithText("16 characters · Customize").performClick()
         rule.onNodeWithText("Longer").performScrollTo().performClick()
@@ -29,7 +34,8 @@ class PasswordStateRestorationTest {
         rule.onNodeWithText("Estimated strength: Very strong").assertDoesNotExist()
     }
 
-    @Test fun changingControlsDoesNotRerateButRecreationClearsSecretAndStrength() {
+    @Test
+    fun changingControlsDoesNotRerateButRecreationClearsSecretAndStrength() {
         val restoration = StateRestorationTester(rule)
         restoration.setContent { isolated.Provide { MaterialTheme { PasswordGeneratorScreen {} } } }
         rule.onNodeWithText("Generate", substring = true).performScrollTo().performClick()

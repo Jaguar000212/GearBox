@@ -1,29 +1,25 @@
 package com.jaguar.gearbox.ui.tools
 
-import com.jaguar.gearbox.data.localizedLabel
-import com.jaguar.gearbox.data.localizedMessage
-import com.jaguar.gearbox.R
-
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,15 +29,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import com.jaguar.gearbox.data.SimplePrefsStore
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.RandomResultSnapshots
+import com.jaguar.gearbox.data.SimplePrefsStore
 import com.jaguar.gearbox.data.Tools
+import com.jaguar.gearbox.data.localizedLabel
+import com.jaguar.gearbox.data.localizedMessage
 import com.jaguar.gearbox.ui.components.ToolScaffold
 import com.jaguar.gearbox.ui.components.rememberToolHistory
 
@@ -74,18 +73,35 @@ fun RockPaperScissorsScreen(onNavigateBack: () -> Unit) {
 
     val history = rememberToolHistory(
         route = Tools.ROUTE_RPS,
-        inputs = mapOf("playerMove" to (playerMove ?: ""), "_run" to runId, "_cpuMove" to computerMove.orEmpty()),
+        inputs = mapOf(
+            "playerMove" to (playerMove ?: ""),
+            "_run" to runId,
+            "_cpuMove" to computerMove.orEmpty()
+        ),
         output = if (playerMove != null && computerMove != null)
-            context.getString(R.string.game_you_1_s_ncpu_2_s_n_3_s, RpsMove.valueOf(playerMove!!).localizedLabel(context), RpsMove.valueOf(computerMove!!).localizedLabel(context), resultText) else null,
+            context.getString(
+                R.string.game_you_1_s_ncpu_2_s_n_3_s,
+                RpsMove.valueOf(playerMove!!).localizedLabel(context),
+                RpsMove.valueOf(computerMove!!).localizedLabel(context),
+                resultText
+            ) else null,
         recordingDelayMillis = 0L,
         onRestore = { saved ->
             playerMove = RpsMove.entries.firstOrNull { it.name == saved["playerMove"] }?.name
             computerMove = null
-            resultText = playerMove?.let { context.getString(R.string.game_previous_choice_1_s_tap_a_move_to_play, RpsMove.valueOf(it).localizedLabel(context)) }
+            resultText = playerMove?.let {
+                context.getString(
+                    R.string.game_previous_choice_1_s_tap_a_move_to_play,
+                    RpsMove.valueOf(it).localizedLabel(context)
+                )
+            }
                 ?: context.getString(R.string.game_choose_your_move)
             RandomResultSnapshots.rps(saved)?.let { (player, cpu) ->
                 playerMove = player; computerMove = cpu
-                resultText = rpsOutcome(RpsMove.valueOf(player), RpsMove.valueOf(cpu)).localizedMessage(context)
+                resultText =
+                    rpsOutcome(RpsMove.valueOf(player), RpsMove.valueOf(cpu)).localizedMessage(
+                        context
+                    )
                 runId = saved["_run"].orEmpty()
                 // This is display hydration only: no RNG and no tally update.
             }
@@ -98,7 +114,10 @@ fun RockPaperScissorsScreen(onNavigateBack: () -> Unit) {
         onNavigateBack = onNavigateBack,
         history = history,
     ) {
-        Text(context.getString(R.string.game_pick_a_move_the_cpu_chooses_randomly), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            context.getString(R.string.game_pick_a_move_the_cpu_chooses_randomly),
+            style = MaterialTheme.typography.bodyMedium
+        )
         Spacer(Modifier.height(12.dp))
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -118,7 +137,9 @@ fun RockPaperScissorsScreen(onNavigateBack: () -> Unit) {
                     text = resultText,
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
         }
@@ -148,7 +169,8 @@ fun RockPaperScissorsScreen(onNavigateBack: () -> Unit) {
                     modifier = Modifier.widthIn(min = 100.dp),
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(move.emoji, style = MaterialTheme.typography.headlineMedium,
+                        Text(
+                            move.emoji, style = MaterialTheme.typography.headlineMedium,
                             modifier = Modifier.clearAndSetSemantics { })
                         Text(move.localizedLabel(context), textAlign = TextAlign.Center)
                     }
@@ -157,11 +179,20 @@ fun RockPaperScissorsScreen(onNavigateBack: () -> Unit) {
         }
 
         Spacer(Modifier.height(20.dp))
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(context.getString(R.string.game_wins) to wins, context.getString(R.string.game_losses) to losses, context.getString(R.string.game_draws) to draws).forEach { (label, count) ->
+        FlowRow(
+            Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf(
+                context.getString(R.string.game_wins) to wins,
+                context.getString(R.string.game_losses) to losses,
+                context.getString(R.string.game_draws) to draws
+            ).forEach { (label, count) ->
                 Card(Modifier.widthIn(min = 100.dp)) {
-                    Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        Modifier.padding(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         Text(count.toString(), style = MaterialTheme.typography.headlineSmall)
                         Text(label, style = MaterialTheme.typography.labelLarge)
                     }
@@ -196,7 +227,11 @@ fun RockPaperScissorsScreen(onNavigateBack: () -> Unit) {
                     confirmReset = false
                 }) { Text(context.getString(R.string.game_reset_45)) }
             },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(context.getString(R.string.game_cancel)) } },
+            dismissButton = {
+                TextButton(onClick = {
+                    confirmReset = false
+                }) { Text(context.getString(R.string.game_cancel)) }
+            },
         )
     }
 
@@ -212,6 +247,8 @@ private fun MoveDisplay(label: String, moveName: String?) {
             style = MaterialTheme.typography.displaySmall,
             modifier = Modifier.clearAndSetSemantics { },
         )
-        Text(moveName?.let { RpsMove.valueOf(it).localizedLabel(context) } ?: context.getString(R.string.game_not_chosen), style = MaterialTheme.typography.bodyMedium)
+        Text(moveName?.let { RpsMove.valueOf(it).localizedLabel(context) }
+            ?: context.getString(R.string.game_not_chosen),
+            style = MaterialTheme.typography.bodyMedium)
     }
 }

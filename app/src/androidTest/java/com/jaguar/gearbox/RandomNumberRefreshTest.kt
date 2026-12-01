@@ -1,16 +1,26 @@
 package com.jaguar.gearbox
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.*
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import com.jaguar.gearbox.ui.tools.RandomNumberScreen
 import org.junit.Rule
 import org.junit.Test
 
 class RandomNumberRefreshTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule
+    val rule = createComposeRule()
 
-    @Test fun editedBoundsInvalidateResultAndSharing() {
+    @Test
+    fun editedBoundsInvalidateResultAndSharing() {
         rule.setContent { MaterialTheme { RandomNumberScreen {} } }
         rule.onNodeWithText("Minimum").performTextInput("12")
         rule.onNodeWithText("Maximum").performTextInput("12")
@@ -22,7 +32,8 @@ class RandomNumberRefreshTest {
         rule.onNodeWithText("Share").assertIsNotEnabled()
     }
 
-    @Test fun signToggleNormalizesExplicitSignsAndWhitespace() {
+    @Test
+    fun signToggleNormalizesExplicitSignsAndWhitespace() {
         rule.setContent { MaterialTheme { RandomNumberScreen {} } }
         rule.onNodeWithText("Minimum").performTextInput(" +12 ")
         rule.onNodeWithText("Maximum").performTextInput(" 12 ")
@@ -38,7 +49,8 @@ class RandomNumberRefreshTest {
         rule.onNodeWithText("Copy").performScrollTo().assertIsNotEnabled()
     }
 
-    @Test fun invalidBoundsHaveFieldErrorsAndClearResetsForm() {
+    @Test
+    fun invalidBoundsHaveFieldErrorsAndClearResetsForm() {
         rule.setContent { MaterialTheme { RandomNumberScreen {} } }
         rule.onNodeWithText("Minimum").performTextInput("20")
         rule.onNodeWithText("Maximum").performTextInput("10")

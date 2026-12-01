@@ -7,7 +7,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class CounterRestoreTest {
-    @Test fun restoreClearsLimitAndWorksAcrossStoreInstances() {
+    @Test
+    fun restoreClearsLimitAndWorksAcrossStoreInstances() {
         // Instrumentation package storage, never the user's application data.
         val context = InstrumentationRegistry.getInstrumentation().context
         val first = CounterStore(context)

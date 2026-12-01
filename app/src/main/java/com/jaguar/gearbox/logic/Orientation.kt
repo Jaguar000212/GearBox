@@ -17,7 +17,10 @@ private const val DEADBAND_DEGREES = 0.1
  * Returns null if the change since [previous] is within the deadband - i.e. nothing worth
  * re-rendering - so the caller should keep displaying [previous] in that case.
  */
-fun smoothOrientation(previous: OrientationSnapshot, raw: OrientationSnapshot): OrientationSnapshot? {
+fun smoothOrientation(
+    previous: OrientationSnapshot,
+    raw: OrientationSnapshot
+): OrientationSnapshot? {
     var diffAzimuth = raw.azimuthRad - previous.azimuthRad
     if (diffAzimuth > Math.PI) diffAzimuth -= (2 * Math.PI).toFloat()
     if (diffAzimuth < -Math.PI) diffAzimuth += (2 * Math.PI).toFloat()

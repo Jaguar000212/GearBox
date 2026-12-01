@@ -1,6 +1,7 @@
 package com.jaguar.gearbox.images
 
 const val IMAGE_STUDIO_MAX_EDITS = 20
+
 enum class ImageStudioEditKind { RECTANGLE, ARROW, SOLID, BLUR, MOSAIC, TEXT }
 
 /** Working-bitmap coordinates, applied in order before crop/resize. For ARROW only, region fields are inclusive start/end pixel coordinates in any direction.
@@ -14,20 +15,25 @@ data class ImageStudioEdit(
 ) {
     fun validFor(width: Int, height: Int): Boolean = (if (kind == ImageStudioEditKind.ARROW)
         region.left in 0 until width && region.right in 0 until width &&
-            region.top in 0 until height && region.bottom in 0 until height &&
-            (region.left != region.right || region.top != region.bottom)
-        else region.validFor(width, height)) && when (kind) {
+                region.top in 0 until height && region.bottom in 0 until height &&
+                (region.left != region.right || region.top != region.bottom)
+    else region.validFor(width, height)) && when (kind) {
         ImageStudioEditKind.RECTANGLE -> color ushr 24 == 255 && strength in 1..32
         ImageStudioEditKind.ARROW -> color ushr 24 == 255 && strength in 1..32
         ImageStudioEditKind.SOLID -> color ushr 24 == 255
         ImageStudioEditKind.BLUR -> strength in 1..32
         ImageStudioEditKind.MOSAIC -> strength in 2..128
-        ImageStudioEditKind.TEXT -> color ushr 24 == 255 && strength in 8..128 && validStudioAnnotation(text)
+        ImageStudioEditKind.TEXT -> color ushr 24 == 255 && strength in 8..128 && validStudioAnnotation(
+            text
+        )
     }
 }
 
 fun validStudioEdits(edits: List<ImageStudioEdit>, width: Int, height: Int): Boolean =
-    ImageStudioLimits.validOutput(width, height) && edits.size <= IMAGE_STUDIO_MAX_EDITS && edits.all { it.validFor(width, height) }
+    ImageStudioLimits.validOutput(
+        width,
+        height
+    ) && edits.size <= IMAGE_STUDIO_MAX_EDITS && edits.all { it.validFor(width, height) }
 
 /** Single-line Unicode scalar text, at most 120 code points; never retained as a mode. */
 fun validStudioAnnotation(text: String): Boolean {
@@ -41,6 +47,7 @@ fun validStudioAnnotation(text: String): Boolean {
                 if (index + 1 >= text.length || !Character.isLowSurrogate(text[index + 1])) return false
                 Character.toCodePoint(ch, text[++index])
             }
+
             Character.isLowSurrogate(ch) -> return false
             else -> ch.code
         }

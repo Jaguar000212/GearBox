@@ -1,14 +1,7 @@
 package com.jaguar.gearbox.ui.tools
 
-import androidx.compose.ui.res.stringResource
-import com.jaguar.gearbox.R
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,13 +11,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.jaguar.gearbox.R
 import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.logic.calculateFuelCost
 import com.jaguar.gearbox.logic.formatTrimmed
+import com.jaguar.gearbox.ui.components.AdaptiveToolLayout
 import com.jaguar.gearbox.ui.components.DecimalField
 import com.jaguar.gearbox.ui.components.ResultCard
-import com.jaguar.gearbox.ui.components.AdaptiveToolLayout
 import com.jaguar.gearbox.ui.components.ToolActions
 import com.jaguar.gearbox.ui.components.ToolScaffold
 import com.jaguar.gearbox.ui.components.rememberToolHistory
@@ -46,7 +41,13 @@ fun FuelCostScreen(onNavigateBack: () -> Unit) {
     val history = rememberToolHistory(
         route = Tools.ROUTE_FUEL_COST,
         inputs = mapOf("distance" to distance, "mileage" to mileage, "price" to price),
-        output = historyResult?.let { context.getString(R.string.calc_fuel_needed_1_s_ntotal_cost_2_s, formatTrimmed(it.fuelNeeded, 2), formatTrimmed(it.totalCost, 2)) },
+        output = historyResult?.let {
+            context.getString(
+                R.string.calc_fuel_needed_1_s_ntotal_cost_2_s,
+                formatTrimmed(it.fuelNeeded, 2),
+                formatTrimmed(it.totalCost, 2)
+            )
+        },
         onRestore = { saved ->
             distance = saved["distance"] ?: ""
             mileage = saved["mileage"] ?: ""
@@ -61,9 +62,15 @@ fun FuelCostScreen(onNavigateBack: () -> Unit) {
         history = history,
     ) {
         AdaptiveToolLayout(input = {
-            Text(stringResource(R.string.calc_plan_your_trip_cost), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.calc_keep_units_consistent_km_with_km_l_and_price_l_or_miles),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.calc_plan_your_trip_cost),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                stringResource(R.string.calc_keep_units_consistent_km_with_km_l_and_price_l_or_miles),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(Modifier.height(16.dp))
             DecimalField(
                 value = distance,
@@ -92,26 +99,52 @@ fun FuelCostScreen(onNavigateBack: () -> Unit) {
             if (distanceValue != null && mileageValue != null && priceValue != null) {
                 val result = calculateFuelCost(distanceValue, mileageValue, priceValue)
                 if (result != null) {
-                    val summary = context.getString(R.string.calc_fuel_needed_1_s_n, formatTrimmed(result.fuelNeeded, 2)) +
-                            context.getString(R.string.calc_total_cost_1_s, formatTrimmed(result.totalCost, 2))
+                    val summary = context.getString(
+                        R.string.calc_fuel_needed_1_s_n,
+                        formatTrimmed(result.fuelNeeded, 2)
+                    ) +
+                            context.getString(
+                                R.string.calc_total_cost_1_s,
+                                formatTrimmed(result.totalCost, 2)
+                            )
 
                     Spacer(Modifier.height(20.dp))
-                    Text(stringResource(R.string.calc_estimated_trip_cost), style = MaterialTheme.typography.labelLarge)
-                    Text(formatTrimmed(result.totalCost, 2), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        stringResource(R.string.calc_estimated_trip_cost),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Text(
+                        formatTrimmed(result.totalCost, 2),
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                     Spacer(Modifier.height(12.dp))
                     ResultCard(
-                        text = context.getString(R.string.calc_fuel_needed_1_s_units_ncost_uses_the_currency_of_your_f, formatTrimmed(result.fuelNeeded, 2)),
-                        onCopy = { context.copyToClipboard(context.getString(R.string.calc_fuel_cost), summary) },
+                        text = context.getString(
+                            R.string.calc_fuel_needed_1_s_units_ncost_uses_the_currency_of_your_f,
+                            formatTrimmed(result.fuelNeeded, 2)
+                        ),
+                        onCopy = {
+                            context.copyToClipboard(
+                                context.getString(R.string.calc_fuel_cost),
+                                summary
+                            )
+                        },
                         onShare = { context.shareText(summary) },
                     )
                 } else {
                     Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.calc_values_exceed_the_supported_numeric_range), color = MaterialTheme.colorScheme.error)
+                    Text(
+                        stringResource(R.string.calc_values_exceed_the_supported_numeric_range),
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             }
             Spacer(Modifier.height(16.dp))
-            ToolActions(onClear = { distance = ""; mileage = ""; price = "" },
-                clearEnabled = distance.isNotEmpty() || mileage.isNotEmpty() || price.isNotEmpty())
+            ToolActions(
+                onClear = { distance = ""; mileage = ""; price = "" },
+                clearEnabled = distance.isNotEmpty() || mileage.isNotEmpty() || price.isNotEmpty()
+            )
         })
     }
 }

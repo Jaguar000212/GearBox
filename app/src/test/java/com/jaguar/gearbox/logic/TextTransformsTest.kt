@@ -5,7 +5,8 @@ import org.junit.Test
 
 /** Locks down existing transformations; Unicode behavior changes require a product decision. */
 class TextTransformsTest {
-    @Test fun existingRulesRemainStable() {
+    @Test
+    fun existingRulesRemainStable() {
         assertEquals("Hello  World", convertCase("hello  world", TextCase.TITLE))
         assertEquals("Hello\tworld", convertCase("hello\tworld", TextCase.TITLE))
         assertEquals("helloWorld", convertCase("Hello-world", TextCase.CAMEL))

@@ -14,6 +14,7 @@ import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.updateAll
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
@@ -28,7 +29,6 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.jaguar.gearbox.data.CounterStore
-import androidx.glance.appwidget.updateAll
 
 private val KEY_OP = ActionParameters.Key<String>("op")
 
@@ -58,7 +58,10 @@ class CounterWidget : GlanceAppWidget() {
                     ),
                 )
                 Text(
-                    text = if (store.limitReached) context.getString(com.jaguar.gearbox.R.string.system_counter_limit, count) else count.toString(),
+                    text = if (store.limitReached) context.getString(
+                        com.jaguar.gearbox.R.string.system_counter_limit,
+                        count
+                    ) else count.toString(),
                     style = TextStyle(
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
@@ -69,7 +72,10 @@ class CounterWidget : GlanceAppWidget() {
                 Row(horizontalAlignment = Alignment.CenterHorizontally) {
                     WidgetActionText(label = "−", op = "dec")
                     Spacer(modifier = GlanceModifier.width(16.dp))
-                    WidgetActionText(label = context.getString(com.jaguar.gearbox.R.string.system_reset), op = "reset")
+                    WidgetActionText(
+                        label = context.getString(com.jaguar.gearbox.R.string.system_reset),
+                        op = "reset"
+                    )
                     Spacer(modifier = GlanceModifier.width(16.dp))
                     WidgetActionText(label = "+", op = "inc")
                 }

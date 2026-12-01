@@ -4,124 +4,124 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.automirrored.filled.RotateRight
+import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Adjust
+import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Balance
+import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.Cake
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Casino
-import androidx.compose.material.icons.filled.Image
-import com.jaguar.gearbox.ui.tools.ImageStudioScreen
-import androidx.compose.material.icons.filled.DataObject
-import com.jaguar.gearbox.ui.tools.JsonFormatterScreen
-import androidx.compose.material.icons.filled.AccountTree
-import com.jaguar.gearbox.ui.tools.DeadlinePlannerScreen
-import androidx.compose.material.icons.filled.AspectRatio
-import com.jaguar.gearbox.ui.tools.AspectRatioScreen
-import androidx.compose.material.icons.filled.TableChart
-import com.jaguar.gearbox.ui.tools.DecisionMatrixScreen
-import androidx.compose.material.icons.filled.Public
-import com.jaguar.gearbox.ui.tools.TimeZoneConverterScreen
-import androidx.compose.material.icons.filled.Difference
-import com.jaguar.gearbox.ui.tools.TextDiffScreen
-import androidx.compose.material.icons.filled.Science
-import com.jaguar.gearbox.ui.tools.ScientificCalculatorScreen
-import androidx.compose.material.icons.filled.EventAvailable
-import com.jaguar.gearbox.ui.tools.BusinessDaysScreen
-import androidx.compose.material.icons.filled.RequestQuote
-import com.jaguar.gearbox.ui.tools.BillSplitterScreen
-import androidx.compose.material.icons.filled.Palette
-import com.jaguar.gearbox.ui.tools.ColorBlendScreen
 import androidx.compose.material.icons.filled.Colorize
+import androidx.compose.material.icons.filled.DataObject
+import androidx.compose.material.icons.filled.Difference
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.FlashlightOn
 import androidx.compose.material.icons.filled.FrontHand
 import androidx.compose.material.icons.filled.Functions
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Grid3x3
 import androidx.compose.material.icons.filled.Grid4x4
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.HistoryEdu
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.LocalOffer
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MonetizationOn
 import androidx.compose.material.icons.filled.MonitorWeight
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.PlusOne
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.QrCode
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material.icons.filled.RequestQuote
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Scoreboard
+import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SquareFoot
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Timelapse
-import com.jaguar.gearbox.ui.tools.FocusTimerScreen
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.ZoomIn
 import com.jaguar.gearbox.ui.tools.AgeCalculatorScreen
+import com.jaguar.gearbox.ui.tools.AspectRatioScreen
 import com.jaguar.gearbox.ui.tools.AverageCalculatorScreen
+import com.jaguar.gearbox.ui.tools.BarcodeScannerScreen
+import com.jaguar.gearbox.ui.tools.BarometerScreen
 import com.jaguar.gearbox.ui.tools.BaseConverterScreen
+import com.jaguar.gearbox.ui.tools.BatteryInfoScreen
+import com.jaguar.gearbox.ui.tools.BillSplitterScreen
 import com.jaguar.gearbox.ui.tools.BmiCalculatorScreen
 import com.jaguar.gearbox.ui.tools.BubbleLevelScreen
+import com.jaguar.gearbox.ui.tools.BusinessDaysScreen
 import com.jaguar.gearbox.ui.tools.ChessScoreboardScreen
+import com.jaguar.gearbox.ui.tools.ColorBlendScreen
 import com.jaguar.gearbox.ui.tools.ColorPickerScreen
-import com.jaguar.gearbox.ui.tools.BarcodeScannerScreen
-import androidx.compose.material.icons.filled.QrCodeScanner
-import com.jaguar.gearbox.ui.tools.MagnifierScreen
-import androidx.compose.material.icons.filled.ZoomIn
-import com.jaguar.gearbox.ui.tools.SensorCheckerScreen
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.TouchApp
-import androidx.compose.material.icons.filled.Sensors
-import com.jaguar.gearbox.ui.tools.ProximityScreen
-import com.jaguar.gearbox.ui.tools.BarometerScreen
-import androidx.compose.material.icons.filled.Speed
-import com.jaguar.gearbox.ui.tools.BatteryInfoScreen
-import androidx.compose.material.icons.filled.BatteryFull
-import com.jaguar.gearbox.ui.tools.PitchTunerScreen
-import com.jaguar.gearbox.ui.tools.SoundMeterScreen
-import androidx.compose.material.icons.filled.Mic
-import com.jaguar.gearbox.ui.tools.LightMeterScreen
-import androidx.compose.material.icons.filled.LightMode
 import com.jaguar.gearbox.ui.tools.CompassScreen
 import com.jaguar.gearbox.ui.tools.CounterScreen
 import com.jaguar.gearbox.ui.tools.DateCalculatorScreen
 import com.jaguar.gearbox.ui.tools.DaysUntilScreen
+import com.jaguar.gearbox.ui.tools.DeadlinePlannerScreen
 import com.jaguar.gearbox.ui.tools.DecimalToFractionScreen
+import com.jaguar.gearbox.ui.tools.DecisionMatrixScreen
 import com.jaguar.gearbox.ui.tools.DiceRollScreen
 import com.jaguar.gearbox.ui.tools.DiscountCalculatorScreen
 import com.jaguar.gearbox.ui.tools.FlashlightScreen
 import com.jaguar.gearbox.ui.tools.FlipCoinScreen
+import com.jaguar.gearbox.ui.tools.FocusTimerScreen
 import com.jaguar.gearbox.ui.tools.FuelCostScreen
 import com.jaguar.gearbox.ui.tools.GeometryCalculatorScreen
 import com.jaguar.gearbox.ui.tools.GstCalculatorScreen
 import com.jaguar.gearbox.ui.tools.HashGeneratorScreen
+import com.jaguar.gearbox.ui.tools.ImageStudioScreen
+import com.jaguar.gearbox.ui.tools.JsonFormatterScreen
+import com.jaguar.gearbox.ui.tools.LightMeterScreen
 import com.jaguar.gearbox.ui.tools.LoanCalculatorScreen
+import com.jaguar.gearbox.ui.tools.MagnifierScreen
 import com.jaguar.gearbox.ui.tools.MorseBinaryScreen
 import com.jaguar.gearbox.ui.tools.NumberToRomanScreen
 import com.jaguar.gearbox.ui.tools.NumberToWordsScreen
 import com.jaguar.gearbox.ui.tools.OneOfTwoScreen
 import com.jaguar.gearbox.ui.tools.PasswordGeneratorScreen
 import com.jaguar.gearbox.ui.tools.PercentageCalculatorScreen
+import com.jaguar.gearbox.ui.tools.PitchTunerScreen
+import com.jaguar.gearbox.ui.tools.ProximityScreen
 import com.jaguar.gearbox.ui.tools.QrGeneratorScreen
 import com.jaguar.gearbox.ui.tools.RandomNumberScreen
 import com.jaguar.gearbox.ui.tools.RatiosScreen
 import com.jaguar.gearbox.ui.tools.RockPaperScissorsScreen
+import com.jaguar.gearbox.ui.tools.ScientificCalculatorScreen
 import com.jaguar.gearbox.ui.tools.ScoreboardScreen
 import com.jaguar.gearbox.ui.tools.ScreenRulerScreen
+import com.jaguar.gearbox.ui.tools.SensorCheckerScreen
+import com.jaguar.gearbox.ui.tools.SoundMeterScreen
 import com.jaguar.gearbox.ui.tools.SpinBottleScreen
 import com.jaguar.gearbox.ui.tools.TambolaScreen
 import com.jaguar.gearbox.ui.tools.TeamPickerScreen
+import com.jaguar.gearbox.ui.tools.TextDiffScreen
 import com.jaguar.gearbox.ui.tools.TextToolsScreen
 import com.jaguar.gearbox.ui.tools.TicTacToeScreen
+import com.jaguar.gearbox.ui.tools.TimeZoneConverterScreen
 import com.jaguar.gearbox.ui.tools.TimerStopwatchScreen
 import com.jaguar.gearbox.ui.tools.TipCalculatorScreen
 import com.jaguar.gearbox.ui.tools.UnitConverterScreen
@@ -469,7 +469,15 @@ object Tools {
             route = ROUTE_IMAGE_STUDIO,
             category = ToolCategory.UTILITIES,
             content = { onNavigateBack -> ImageStudioScreen(onNavigateBack) },
-            keywords = listOf("image editor", "resize image", "crop image", "compress image", "PNG", "JPEG", "WebP"),
+            keywords = listOf(
+                "image editor",
+                "resize image",
+                "crop image",
+                "compress image",
+                "PNG",
+                "JPEG",
+                "WebP"
+            ),
         ),
         Tool(
             name = "Code Formatter",
@@ -487,7 +495,13 @@ object Tools {
             route = ROUTE_DEADLINE_PLANNER,
             category = ToolCategory.TIME,
             content = { onNavigateBack -> DeadlinePlannerScreen(onNavigateBack) },
-            keywords = listOf("deadline planner", "milestones", "backward planning", "phase durations", "project dates"),
+            keywords = listOf(
+                "deadline planner",
+                "milestones",
+                "backward planning",
+                "phase durations",
+                "project dates"
+            ),
         ),
         Tool(
             name = "Aspect Ratio & Image Size",
@@ -496,7 +510,15 @@ object Tools {
             route = ROUTE_ASPECT_RATIO,
             category = ToolCategory.CALCULATORS,
             content = { onNavigateBack -> AspectRatioScreen(onNavigateBack) },
-            keywords = listOf("aspect ratio", "image size", "resize dimensions", "fit", "fill", "crop", "padding"),
+            keywords = listOf(
+                "aspect ratio",
+                "image size",
+                "resize dimensions",
+                "fit",
+                "fill",
+                "crop",
+                "padding"
+            ),
         ),
         Tool(
             name = "Decision Matrix",
@@ -505,7 +527,13 @@ object Tools {
             route = ROUTE_DECISION_MATRIX,
             category = ToolCategory.CALCULATORS,
             content = { onNavigateBack -> DecisionMatrixScreen(onNavigateBack) },
-            keywords = listOf("decision matrix", "weighted scores", "compare options", "criteria", "ratings"),
+            keywords = listOf(
+                "decision matrix",
+                "weighted scores",
+                "compare options",
+                "criteria",
+                "ratings"
+            ),
         ),
         Tool(
             name = "Time Zone Converter",
@@ -514,7 +542,14 @@ object Tools {
             route = ROUTE_TIME_ZONE_CONVERTER,
             category = ToolCategory.TIME,
             content = { onNavigateBack -> TimeZoneConverterScreen(onNavigateBack) },
-            keywords = listOf("time zone", "timezone", "IANA", "UTC", "daylight saving", "world time"),
+            keywords = listOf(
+                "time zone",
+                "timezone",
+                "IANA",
+                "UTC",
+                "daylight saving",
+                "world time"
+            ),
         ),
         Tool(
             name = "Text Diff",
@@ -532,7 +567,15 @@ object Tools {
             route = ROUTE_SCIENTIFIC_CALCULATOR,
             category = ToolCategory.CALCULATORS,
             content = { onNavigateBack -> ScientificCalculatorScreen(onNavigateBack) },
-            keywords = listOf("scientific calculator", "trigonometry", "sine", "cosine", "logarithm", "square root", "expression"),
+            keywords = listOf(
+                "scientific calculator",
+                "trigonometry",
+                "sine",
+                "cosine",
+                "logarithm",
+                "square root",
+                "expression"
+            ),
         ),
         Tool(
             name = "Business-day Planner",
@@ -550,7 +593,18 @@ object Tools {
             route = ROUTE_BILL_SPLITTER,
             category = ToolCategory.MONEY,
             content = { onNavigateBack -> BillSplitterScreen(onNavigateBack) },
-            keywords = listOf("split the bill", "split bill", "equal shares", "diners", "tax", "tip", "shared expenses", "payer", "beneficiaries", "settlement"),
+            keywords = listOf(
+                "split the bill",
+                "split bill",
+                "equal shares",
+                "diners",
+                "tax",
+                "tip",
+                "shared expenses",
+                "payer",
+                "beneficiaries",
+                "settlement"
+            ),
         ),
         Tool(
             name = "Color Blend",
@@ -559,7 +613,14 @@ object Tools {
             route = ROUTE_COLOR_BLEND,
             category = ToolCategory.UTILITIES,
             content = { onNavigateBack -> ColorBlendScreen(onNavigateBack) },
-            keywords = listOf("color blend", "colour blend", "mix colors", "mix colours", "interpolate", "sRGB"),
+            keywords = listOf(
+                "color blend",
+                "colour blend",
+                "mix colors",
+                "mix colours",
+                "interpolate",
+                "sRGB"
+            ),
         ),
         Tool(
             name = "Color Picker",
@@ -630,30 +691,78 @@ object Tools {
             content = { onNavigateBack -> BubbleLevelScreen(onNavigateBack) },
             keywords = listOf("spirit level", "tilt", "check if straight"),
         ),
-        Tool(name = "Barcode / QR Scanner", description = "Read supported codes locally with explicit camera access.",
-            icon = Icons.Filled.QrCodeScanner, route = ROUTE_BARCODE_SCANNER, category = ToolCategory.DEVICE,
-            content = { BarcodeScannerScreen(it) }, keywords = listOf("scanner", "QR", "barcode")),
-        Tool(name = "Magnifier", description = "Magnify a live camera preview and optionally export a frozen frame.",
-            icon = Icons.Filled.ZoomIn, route = ROUTE_MAGNIFIER, category = ToolCategory.DEVICE,
-            content = { MagnifierScreen(it) }, keywords = listOf("magnifier", "camera zoom")),
-        Tool(name = "Sensor Checker", description = "Inspect selected foreground sensor readings and availability.",
-            icon = Icons.Filled.Sensors, route = ROUTE_SENSOR_CHECKER, category = ToolCategory.DEVICE,
-            content = { SensorCheckerScreen(it) }, keywords = listOf("sensor", "hardware", "accelerometer")),
-        Tool(name = "Proximity Checker", description = "Read the device proximity sensor and near/far indication.",
-            icon = Icons.Filled.TouchApp, route = ROUTE_PROXIMITY, category = ToolCategory.DEVICE,
-            content = { ProximityScreen(it) }, keywords = listOf("proximity", "near", "far", "distance sensor")),
-        Tool(name = "Barometer / Altitude Estimate", description = "Read air pressure and estimate altitude with an explicit reference.",
-            icon = Icons.Filled.Speed, route = ROUTE_BAROMETER, category = ToolCategory.DEVICE,
-            content = { BarometerScreen(it) }, keywords = listOf("pressure", "barometer", "altitude estimate", "hPa")),
-        Tool(name = "Battery Information", description = "View battery readings reported by Android.",
-            icon = Icons.Filled.BatteryFull, route = ROUTE_BATTERY_INFO, category = ToolCategory.DEVICE,
-            content = { BatteryInfoScreen(it) }, keywords = listOf("battery", "charging", "voltage", "temperature", "current")),
-        Tool(name = "Pitch Tuner", description = "Estimate a sustained single note from microphone input.",
-            icon = Icons.Filled.Mic, route = ROUTE_PITCH_TUNER, category = ToolCategory.DEVICE,
-            content = { PitchTunerScreen(it) }, keywords = listOf("tuner", "pitch", "frequency", "note", "cents")),
-        Tool(name = "Sound-level Meter", description = "Read relative microphone levels in dBFS.",
-            icon = Icons.Filled.GraphicEq, route = ROUTE_SOUND_METER, category = ToolCategory.DEVICE,
-            content = { SoundMeterScreen(it) }, keywords = listOf("microphone", "audio", "dBFS", "RMS")),
+        Tool(
+            name = "Barcode / QR Scanner",
+            description = "Read supported codes locally with explicit camera access.",
+            icon = Icons.Filled.QrCodeScanner,
+            route = ROUTE_BARCODE_SCANNER,
+            category = ToolCategory.DEVICE,
+            content = { BarcodeScannerScreen(it) },
+            keywords = listOf("scanner", "QR", "barcode")
+        ),
+        Tool(
+            name = "Magnifier",
+            description = "Magnify a live camera preview and optionally export a frozen frame.",
+            icon = Icons.Filled.ZoomIn,
+            route = ROUTE_MAGNIFIER,
+            category = ToolCategory.DEVICE,
+            content = { MagnifierScreen(it) },
+            keywords = listOf("magnifier", "camera zoom")
+        ),
+        Tool(
+            name = "Sensor Checker",
+            description = "Inspect selected foreground sensor readings and availability.",
+            icon = Icons.Filled.Sensors,
+            route = ROUTE_SENSOR_CHECKER,
+            category = ToolCategory.DEVICE,
+            content = { SensorCheckerScreen(it) },
+            keywords = listOf("sensor", "hardware", "accelerometer")
+        ),
+        Tool(
+            name = "Proximity Checker",
+            description = "Read the device proximity sensor and near/far indication.",
+            icon = Icons.Filled.TouchApp,
+            route = ROUTE_PROXIMITY,
+            category = ToolCategory.DEVICE,
+            content = { ProximityScreen(it) },
+            keywords = listOf("proximity", "near", "far", "distance sensor")
+        ),
+        Tool(
+            name = "Barometer / Altitude Estimate",
+            description = "Read air pressure and estimate altitude with an explicit reference.",
+            icon = Icons.Filled.Speed,
+            route = ROUTE_BAROMETER,
+            category = ToolCategory.DEVICE,
+            content = { BarometerScreen(it) },
+            keywords = listOf("pressure", "barometer", "altitude estimate", "hPa")
+        ),
+        Tool(
+            name = "Battery Information",
+            description = "View battery readings reported by Android.",
+            icon = Icons.Filled.BatteryFull,
+            route = ROUTE_BATTERY_INFO,
+            category = ToolCategory.DEVICE,
+            content = { BatteryInfoScreen(it) },
+            keywords = listOf("battery", "charging", "voltage", "temperature", "current")
+        ),
+        Tool(
+            name = "Pitch Tuner",
+            description = "Estimate a sustained single note from microphone input.",
+            icon = Icons.Filled.Mic,
+            route = ROUTE_PITCH_TUNER,
+            category = ToolCategory.DEVICE,
+            content = { PitchTunerScreen(it) },
+            keywords = listOf("tuner", "pitch", "frequency", "note", "cents")
+        ),
+        Tool(
+            name = "Sound-level Meter",
+            description = "Read relative microphone levels in dBFS.",
+            icon = Icons.Filled.GraphicEq,
+            route = ROUTE_SOUND_METER,
+            category = ToolCategory.DEVICE,
+            content = { SoundMeterScreen(it) },
+            keywords = listOf("microphone", "audio", "dBFS", "RMS")
+        ),
         Tool(
             name = "Light Meter",
             description = "Read ambient illuminance from the device light sensor.",

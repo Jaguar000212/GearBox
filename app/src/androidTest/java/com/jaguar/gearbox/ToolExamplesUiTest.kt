@@ -2,20 +2,29 @@ package com.jaguar.gearbox
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.*
-import androidx.compose.ui.test.*
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.jaguar.gearbox.data.Tools
 import com.jaguar.gearbox.ui.components.LocalToolHandoff
 import com.jaguar.gearbox.ui.components.ToolScaffold
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
 class ToolExamplesUiTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
-    @Test fun openingAndCancellingDoNotImportAndConfirmImportsOnce() {
+    @Test
+    fun openingAndCancellingDoNotImportAndConfirmImportsOnce() {
         var imports = 0
         var route: String? = null
         compose.setContent {
@@ -49,7 +58,8 @@ class ToolExamplesUiTest {
         compose.onNodeWithText("Help: Average").assertDoesNotExist()
     }
 
-    @Test fun loanCatalogDescribesLoanRepaymentAndKeepsInterestAlias() {
+    @Test
+    fun loanCatalogDescribesLoanRepaymentAndKeepsInterestAlias() {
         val loan = Tools.byRoute(Tools.ROUTE_LOAN)!!
         assertEquals("Loan Calculator", loan.name)
         assertTrue(loan.description.contains("loan repayments"))

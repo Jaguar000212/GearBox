@@ -163,6 +163,13 @@ footers.
 
 ### Device snapshots
 
+- Pitch Tuner: play one steady tone, then move slightly flat and sharp to verify the pointer and
+  text agree. An unstable signal must not show a note. Light Meter: the ring shows a fraction of
+  the reported range, never a safety rating. Check no sensor, a valid 0 lux, very low and high
+  light, and no range metadata. Sound-level Meter: verify relative dBFS and peak values, silence
+  versus no reading yet, and the segment bar. Permission grants and returning from settings must
+  never start either microphone tool; stop and background still clear the readings.
+
 - Compass: verify the large degrees-and-direction readout, upright rotating scale and fixed top
   marker. At 90°, E should meet the marker and N should be left. Rotate through north and check the
   display never says 360°. Check **Data** for accuracy guidance and Focus view. An unavailable

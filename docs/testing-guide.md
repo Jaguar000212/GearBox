@@ -274,6 +274,8 @@ Follow [CI run consolidation and measurement](ci-efficiency.md). Verify unsigned
 
 ## Focus Timer: Pomodoro and intervals
 
+- On a fresh install, start a 25-minute focus session with one tap. After starting a custom routine, verify Start last routine preserves those settings. Confirm there is only one work period and no break or repeat. During a session the countdown and Pause/Resume are first, and quick start is hidden. Expand, edit, collapse, and reopen custom Pomodoro or intervals; the current draft stays intact. Confirm replacing an active routine still needs explicit confirmation.
+
 This is a separate tool, not a replacement for Timer & Stopwatch. Test both clocks running independently. A Focus session has a finite number of work rounds, with breaks only **between** rounds. Pomodoro uses a long break after every configured number of completed work rounds; the final work round ends the session without a trailing break. Interval mode uses the same work/rest duration each round.
 
 - Start with short durations for testing. Verify work → break → next work, long-break frequency, final completion, pause/resume, and confirmed reset/replacement. Merely opening the tool, changing a draft, following a shortcut or returning from a notification must not start a session.

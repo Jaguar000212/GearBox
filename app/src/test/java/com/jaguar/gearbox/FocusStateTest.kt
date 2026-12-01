@@ -16,6 +16,14 @@ class FocusStateTest {
         assertEquals(197, focusPhases(FocusConfig(rounds = 99)).size)
         assertFalse(focusPhases(interval).any { it.kind == FocusPhaseKind.LONG_BREAK })
     }
+    @Test fun quickStartFinishesAfterExactlyOne25MinuteWorkPeriod() {
+        assertEquals(listOf(FocusPhase(FocusPhaseKind.WORK, 1, 1_500_000L)), focusPhases(quickFocusConfig))
+        val start = startFocus(quickFocusConfig, 0, 4, 0)
+        assertEquals(1L, advanceFocus(start, 1_499_999L, 4).remainingMillis)
+        val finish = advanceFocus(start, 1_500_000L, 4)
+        assertEquals(FocusStatus.FINISHED, finish.status)
+        assertEquals(0, finish.phaseIndex)
+    }
     @Test fun exactAndDelayedCatchupUseElapsedClockAndDoNotBurstAlerts() {
         val start = startFocus(interval, 0, 4, 0)
         val boundary = advanceFocus(start, 2000, 4)

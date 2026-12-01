@@ -15,6 +15,9 @@ data class FocusConfig(
     fun isValid(): Boolean = workSeconds in 1..21600 && shortBreakSeconds in 1..21600 &&
         longBreakSeconds in 1..21600 && rounds in 1..99 && longBreakEvery in 1..20
 }
+/** A single 25-minute work period, without an automatic break or repeat. */
+internal val quickFocusConfig = FocusConfig(rounds = 1)
+
 data class FocusPhase(val kind: FocusPhaseKind, val round: Int, val durationMillis: Long)
 fun focusPhases(config: FocusConfig): List<FocusPhase> {
     require(config.isValid()) { "Invalid focus configuration" }

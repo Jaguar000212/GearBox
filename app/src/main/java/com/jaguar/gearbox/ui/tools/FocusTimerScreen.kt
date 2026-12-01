@@ -56,6 +56,7 @@ fun FocusTimerScreen(onNavigateBack: () -> Unit) {
     var longBreak by rememberSaveable { mutableStateOf("900") }
     var rounds by rememberSaveable { mutableStateOf("4") }
     var every by rememberSaveable { mutableStateOf("4") }
+    var customSetupVisible by rememberSaveable { mutableStateOf(false) }
     var setupLoaded by rememberSaveable { mutableStateOf(false) }
     var replaceConfig by remember { mutableStateOf<Pair<FocusConfig, Long>?>(null) }
     var resetConfirm by remember { mutableStateOf(false) }
@@ -145,27 +146,6 @@ fun FocusTimerScreen(onNavigateBack: () -> Unit) {
     val enabled = state != null && !busy && !permissionPending
     ToolScaffold(stringResource(R.string.focus_screen_title), Icons.Filled.Timelapse, onNavigateBack) {
         AdaptiveToolLayout(input = {
-            Text(stringResource(R.string.focus_setup), style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() })
-            CompactChoiceSelector(stringResource(R.string.focus_mode), mode, FocusMode.entries,
-                { context.getString(if (it == FocusMode.POMODORO) R.string.focus_pomodoro else R.string.focus_intervals) },
-                { if (enabled) modeName = it.name })
-            FocusNumberField(work, { work = it }, R.string.focus_work_seconds, enabled)
-            FocusNumberField(rest, { rest = it }, R.string.focus_rest_seconds, enabled)
-            FocusNumberField(rounds, { rounds = it }, R.string.focus_rounds, enabled)
-            if (mode == FocusMode.POMODORO) {
-                FocusNumberField(longBreak, { longBreak = it }, R.string.focus_long_seconds, enabled)
-                FocusNumberField(every, { every = it }, R.string.focus_long_every, enabled)
-            }
-            Text(stringResource(R.string.focus_setup_note), style = MaterialTheme.typography.bodySmall)
-            if (config == null) Text(stringResource(R.string.focus_invalid), color = MaterialTheme.colorScheme.error)
-            Button(enabled = enabled && config != null, onClick = {
-                config?.let { setup -> state?.let { observed ->
-                    if (observed.isActive) replaceConfig = setup to observed.generation
-                    else start(setup, observed.generation)
-                } }
-            }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.focus_start)) }
-        }, result = {
             Text(stringResource(R.string.focus_session_heading), style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() })
             val current = state
@@ -212,6 +192,16 @@ fun FocusTimerScreen(onNavigateBack: () -> Unit) {
                     Text(stringResource(R.string.focus_reset))
                 }
             }
+            state?.takeUnless { it.isActive }?.let { ready ->
+                val quick = ready.generation == 0L || ready.config == quickFocusConfig
+                Button(enabled = enabled, onClick = {
+                    start(if (quick) quickFocusConfig else ready.config, ready.generation)
+                }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(if (quick) R.string.focus_quick_start else R.string.focus_repeat_setup))
+                }
+                Text(stringResource(if (quick) R.string.focus_quick_note else R.string.focus_repeat_note),
+                    style = MaterialTheme.typography.bodySmall)
+            }
             if (failed) Text(stringResource(R.string.focus_failure), color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             if (!notificationsAllowed) Text(stringResource(R.string.focus_notifications_off))
@@ -220,6 +210,32 @@ fun FocusTimerScreen(onNavigateBack: () -> Unit) {
             Text(stringResource(R.string.focus_notification_note), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.focus_background_note), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.focus_local_note), style = MaterialTheme.typography.bodySmall)
+        }, result = {
+            Text(stringResource(R.string.focus_setup), style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() })
+            OutlinedButton(onClick = { customSetupVisible = !customSetupVisible }) {
+                Text(stringResource(if (customSetupVisible) R.string.focus_hide_custom else R.string.focus_show_custom))
+            }
+            if (customSetupVisible) {
+                CompactChoiceSelector(stringResource(R.string.focus_mode), mode, FocusMode.entries,
+                    { context.getString(if (it == FocusMode.POMODORO) R.string.focus_pomodoro else R.string.focus_intervals) },
+                    { if (enabled) modeName = it.name })
+                FocusNumberField(work, { work = it }, R.string.focus_work_seconds, enabled)
+                FocusNumberField(rest, { rest = it }, R.string.focus_rest_seconds, enabled)
+                FocusNumberField(rounds, { rounds = it }, R.string.focus_rounds, enabled)
+                if (mode == FocusMode.POMODORO) {
+                    FocusNumberField(longBreak, { longBreak = it }, R.string.focus_long_seconds, enabled)
+                    FocusNumberField(every, { every = it }, R.string.focus_long_every, enabled)
+                }
+                Text(stringResource(R.string.focus_setup_note), style = MaterialTheme.typography.bodySmall)
+                if (config == null) Text(stringResource(R.string.focus_invalid), color = MaterialTheme.colorScheme.error)
+                Button(enabled = enabled && config != null, onClick = {
+                    config?.let { setup -> state?.let { observed ->
+                        if (observed.isActive) replaceConfig = setup to observed.generation
+                        else start(setup, observed.generation)
+                    } }
+                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.focus_start)) }
+            }
         })
     }
     replaceConfig?.let { replacement ->
